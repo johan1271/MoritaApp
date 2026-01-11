@@ -1,0 +1,59 @@
+<div class="category-form">
+  <h2>{{ category() ? 'Edit Category' : 'New Category' }}</h2>
+  
+  <form (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label for="name">Name *</label>
+      <input
+        type="text"
+        id="name"
+        class="form-control"
+        [value]="formData().name"
+        (input)="updateField('name', $any($event.target).value)"
+        required
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea
+        id="description"
+        class="form-control"
+        rows="3"
+        [value]="formData().description"
+        (input)="updateField('description', $any($event.target).value)"
+      ></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="imageUrl">Image URL</label>
+      <input
+        type="url"
+        id="imageUrl"
+        class="form-control"
+        [value]="formData().imageUrl"
+        (input)="updateField('imageUrl', $any($event.target).value)"
+      >
+    </div>
+
+    <div class="form-group checkbox-group">
+      <label>
+        <input
+          type="checkbox"
+          [checked]="formData().active"
+          (change)="updateField('active', $any($event.target).checked)"
+        >
+        Active
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="loading() || !formData().name.trim()">
+        {{ loading() ? 'Saving...' : 'Save' }}
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="loading()">
+        Cancel
+      </button>
+    </div>
+  </form>
+</div>
