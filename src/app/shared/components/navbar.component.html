@@ -1,0 +1,17 @@
+<nav class="navbar">
+  <div class="navbar-brand">
+    <h2>MoritaApp</h2>
+  </div>
+  @if (authService.currentUserSig()) {
+    <div class="navbar-menu">
+      <a routerLink="/inventory" routerLinkActive="active" class="nav-link">Products</a>
+      <a routerLink="/categories" routerLinkActive="active" class="nav-link">Categories</a>
+      <a routerLink="/customers" routerLinkActive="active" class="nav-link">Customers</a>
+      <a routerLink="/sales" routerLinkActive="active" class="nav-link">Sales</a>
+    </div>
+    <div class="navbar-user">
+      <span class="user-name">{{ authService.currentUserSig()?.displayName || authService.currentUserSig()?.email }}</span>
+      <button class="btn btn-logout" (click)="logout()">Logout</button>
+    </div>
+  }
+</nav>

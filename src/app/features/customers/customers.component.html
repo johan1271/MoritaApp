@@ -1,0 +1,52 @@
+<div class="customers-container">
+  <div class="header">
+    <h1>Customers</h1>
+    <button class="btn btn-primary" (click)="toggleForm()">
+      {{ showForm() ? 'Cancel' : 'Add Customer' }}
+    </button>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="error-message">{{ errorMessage() }}</div>
+  }
+
+  @if (showForm()) {
+    <app-customer-form
+      [customer]="editingCustomer()"
+      [loading]="loading()"
+      (save)="handleSave($event)"
+      (cancel)="handleCancel()"
+    />
+  }
+
+  <div class="filter-section">
+    <label>Filter by type:</label>
+    <div class="filter-buttons">
+      <button 
+        class="btn btn-filter" 
+        [class.active]="filterType() === 'all'"
+        (click)="handleFilterChange('all')">
+        All
+      </button>
+      <button 
+        class="btn btn-filter" 
+        [class.active]="filterType() === 'individual'"
+        (click)="handleFilterChange('individual')">
+        Individual
+      </button>
+      <button 
+        class="btn btn-filter" 
+        [class.active]="filterType() === 'business'"
+        (click)="handleFilterChange('business')">
+        Business
+      </button>
+    </div>
+  </div>
+
+  <app-customer-list
+    [customers]="customers()"
+    [filterType]="filterType()"
+    (edit)="handleEdit($event)"
+    (delete)="handleDelete($event)"
+  />
+</div>
