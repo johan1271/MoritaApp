@@ -16,10 +16,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/inventory/inventory.component').then(m => m.InventoryComponent),
     canActivate: [authGuard]
   },
-  {
-    path: 'sales',
-    loadComponent: () => import('./features/sales/sales.component').then(m => m.SalesComponent),
-    canActivate: [authGuard]
-  },
+  // {
+  //   path: 'sales',
+  //   loadComponent: () => import('./features/sales/sales.component').then(m => m.SalesComponent),
+  //   canActivate: [authGuard]
+  // },
   { path: '**', redirectTo: '/auth/login' }
 ];

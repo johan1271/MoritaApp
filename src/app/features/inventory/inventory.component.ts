@@ -40,7 +40,7 @@ import { Product } from '../../core/models';
                   type="text"
                   id="category"
                   name="category"
-                  [(ngModel)]="formData.category"
+                  [(ngModel)]="formData.categoryName"
                   required
                   class="form-control"
                 />
@@ -146,7 +146,7 @@ import { Product } from '../../core/models';
                   }
                 </td>
                 <td>{{ product.name }}</td>
-                <td>{{ product.category }}</td>
+                <td>{{ product.categoryName }}</td>
                 <td>\${{ product.price.toFixed(2) }}</td>
                 <td [class.low-stock]="product.stock < 10">{{ product.stock }}</td>
                 <td class="actions">
@@ -410,12 +410,15 @@ export class InventoryComponent implements OnInit {
   imagePreview = signal<string>('');
   uploadProgress = signal<number>(0);
 
-  formData = {
+  formData: Omit<Product, 'id' | 'createdAt' | 'updatedAt'> = {
     name: '',
     description: '',
     price: 0,
     stock: 0,
-    category: '',
+    categoryId: '',
+    categoryName: '',
+    supplierId: '',
+    active: false,
     imageUrl: ''
   };
 
@@ -444,7 +447,10 @@ export class InventoryComponent implements OnInit {
       description: product.description,
       price: product.price,
       stock: product.stock,
-      category: product.category,
+      categoryId: product.categoryId,
+      categoryName: product.categoryName,
+      supplierId: product.supplierId,
+      active: product.active,
       imageUrl: product.imageUrl || ''
     };
     // If editing product has an image, show it as preview
@@ -540,7 +546,10 @@ export class InventoryComponent implements OnInit {
       description: '',
       price: 0,
       stock: 0,
-      category: '',
+      categoryId: '',
+      categoryName: '',
+      supplierId: '',
+      active: false,
       imageUrl: ''
     };
     this.editingProduct.set(null);

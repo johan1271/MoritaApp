@@ -55,7 +55,7 @@ export class SalesService {
 
   getTotalSales(): Observable<number> {
     return this.getSales().pipe(
-      map(sales => sales.reduce((sum, sale) => sum + sale.totalPrice, 0))
+      map(sales => sales.reduce((sum, sale) => sum + sale.total, 0))
     );
   }
 
