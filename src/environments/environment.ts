@@ -1,11 +1,11 @@
 export const environment = {
   production: false,
   firebase: {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_AUTH_DOMAIN",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_STORAGE_BUCKET",
-    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-    appId: "YOUR_APP_ID"
+    apiKey: "AIzaSyCUWG7q7obACiuHUCxmdt4Yvbtb5BPXAAw",
+    authDomain: "moritaapp-be075.firebaseapp.com",
+    projectId: "moritaapp-be075",
+    storageBucket: "moritaapp-be075.firebasestorage.app",
+    messagingSenderId: "175393842095",
+    appId: "1:175393842095:web:1ecc2c6d3e93bcc612c55a"
   }
 };
