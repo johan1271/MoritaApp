@@ -1,0 +1,85 @@
+<div class="inventory-container">
+  <div class="header">
+    <h1>Inventory Management</h1>
+    <button class="btn btn-primary" (click)="onNewProduct()">
+      <span class="icon">+</span> Add Product
+    </button>
+  </div>
+
+  <!-- Statistics -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Products</div>
+      <div class="stat-value">{{ filteredProducts().length }}</div>
+      <div class="stat-info">of {{ products().length }} total</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Value</div>
+      <div class="stat-value">\${{ totalValue().toFixed(2) }}</div>
+      <div class="stat-info">Inventory worth</div>
+    </div>
+    <div class="stat-card warning" *ngIf="lowStockCount() > 0">
+      <div class="stat-label">Low Stock Alert</div>
+      <div class="stat-value">{{ lowStockCount() }}</div>
+      <div class="stat-info">Products need restocking</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <div class="filter-group">
+      <label>Category:</label>
+      <div class="filter-buttons">
+        <button 
+          [class.active]="selectedCategoryFilter() === 'all'"
+          (click)="onFilterByCategory('all')">
+          All
+        </button>
+        @for (category of categories(); track category.id) {
+          <button 
+            [class.active]="selectedCategoryFilter() === category.id"
+            (click)="onFilterByCategory(category.id!)">
+            {{ category.name }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <button 
+        class="btn-toggle"
+        [class.active]="showLowStockOnly()"
+        (click)="onToggleLowStock()">
+        <span class="icon">⚠️</span> Low Stock Only
+      </button>
+    </div>
+
+    <button class="btn btn-secondary" (click)="onClearFilters()">
+      Clear Filters
+    </button>
+  </div>
+
+  <!-- Product Form Modal -->
+  @if (showForm()) {
+    <div class="modal-overlay" (click)="onCancelForm()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        @if (errorMessage()) {
+          <div class="error-alert">{{ errorMessage() }}</div>
+        }
+        <app-product-form
+          [product]="selectedProduct()"
+          [categories]="categories()"
+          (save)="onSaveProduct($event)"
+          (cancel)="onCancelForm()"
+        />
+      </div>
+    </div>
+  }
+
+  <!-- Products List -->
+  <app-product-list
+    [products]="filteredProducts()"
+    (edit)="onEditProduct($event)"
+    (delete)="onDeleteProduct($event)"
+  />
+</div>

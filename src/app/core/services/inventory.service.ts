@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Firestore, collection, collectionData, addDoc, updateDoc, deleteDoc, doc, query, orderBy, Timestamp } from '@angular/fire/firestore';
 import { Storage, ref, uploadBytes, getDownloadURL, deleteObject } from '@angular/fire/storage';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { Product } from '../models';
 
 @Injectable({
@@ -20,7 +20,11 @@ export class InventoryService {
         ...p,
         createdAt: (p as any).createdAt?.toDate() || new Date(),
         updatedAt: (p as any).updatedAt?.toDate() || new Date()
-      } as Product)))
+      } as Product))),
+      catchError((error) => {
+        console.error('Error fetching products:', error);
+        throw error;
+      })
     );
   }
 

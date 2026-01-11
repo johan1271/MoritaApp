@@ -1,0 +1,43 @@
+<div class="sale-list">
+  @if (sales().length === 0) {
+    <p class="empty-message">No sales found.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Customer</th>
+          <th>Items</th>
+          <th>Total</th>
+          <th>Payment</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (sale of sales(); track sale.id) {
+          <tr>
+            <td>{{ sale.date | date:'short' }}</td>
+            <td>{{ sale.customerName || 'N/A' }}</td>
+            <td>{{ sale.items.length }}</td>
+            <td>{{ sale.total | currency }}</td>
+            <td>{{ sale.paymentMethod }}</td>
+            <td>
+              <span class="status-badge" [class]="'status-' + sale.status">
+                {{ sale.status }}
+              </span>
+            </td>
+            <td>
+              <button type="button" class="btn-icon" (click)="view.emit(sale)" title="View details">
+                👁️
+              </button>
+              <button type="button" class="btn-icon btn-danger" (click)="delete.emit(sale.id!)" title="Delete sale">
+                🗑️
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

@@ -1,0 +1,81 @@
+<div class="sale-form">
+  <h3>{{ sale() ? 'Edit Sale' : 'New Sale' }}</h3>
+
+  <form>
+    <!-- Customer Selection -->
+    <div class="form-section">
+      <h4>Customer Information</h4>
+      
+      <div class="form-group">
+        <label for="customer">Customer <span class="required">*</span></label>
+        <select 
+          id="customer" 
+          [value]="formData().customerId" 
+          (change)="onCustomerChange($event)">
+          <option value="">Select a customer</option>
+          @for (customer of customers(); track customer.id) {
+            <option [value]="customer.id">{{ customer.name }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <!-- Payment Information -->
+    <div class="form-section">
+      <h4>Payment</h4>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="paymentMethod">Payment Method <span class="required">*</span></label>
+          <select 
+            id="paymentMethod" 
+            [value]="formData().paymentMethod" 
+            (change)="updateField('paymentMethod', $any($event.target).value)">
+            <option value="cash">Cash</option>
+            <option value="card">Card</option>
+            <option value="transfer">Transfer</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="status">Status <span class="required">*</span></label>
+          <select 
+            id="status" 
+            [value]="formData().status" 
+            (change)="updateField('status', $any($event.target).value)">
+            <option value="completed">Completed</option>
+            <option value="pending">Pending</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="form-section">
+      <div class="form-group">
+        <label for="notes">Notes</label>
+        <textarea 
+          id="notes" 
+          rows="3"
+          [value]="formData().notes"
+          (input)="updateField('notes', $any($event.target).value)">
+        </textarea>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" (click)="cancel.emit()">
+        Cancel
+      </button>
+      <button 
+        type="button" 
+        class="btn-primary" 
+        (click)="onSubmit()"
+        [disabled]="!isFormValid()">
+        Save Sale
+      </button>
+    </div>
+  </form>
+</div>

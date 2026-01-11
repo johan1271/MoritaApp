@@ -1,0 +1,210 @@
+<div class="product-form">
+  <h2>{{ product() ? 'Edit Product' : 'New Product' }}</h2>
+  
+  @if (errorMessage()) {
+    <div class="error-alert">{{ errorMessage() }}</div>
+  }
+  
+  <form (ngSubmit)="onSubmit()">
+    <!-- Basic Information -->
+    <div class="form-section">
+      <h3>Basic Information</h3>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="name">Product Name *</label>
+          <input
+            type="text"
+            id="name"
+            class="form-control"
+            [value]="formData().name"
+            (input)="updateField('name', $any($event.target).value)"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="category">Category *</label>
+          <select
+            id="category"
+            class="form-control"
+            [value]="formData().categoryId"
+            (change)="onCategoryChange($event)"
+            required
+          >
+            <option value="">Select a category</option>
+            @for (category of categories(); track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description *</label>
+        <textarea
+          id="description"
+          class="form-control"
+          rows="3"
+          [value]="formData().description"
+          (input)="updateField('description', $any($event.target).value)"
+          required
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Pricing & Stock -->
+    <div class="form-section">
+      <h3>Pricing & Stock</h3>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="price">Sale Price * ($)</label>
+          <input
+            type="number"
+            id="price"
+            class="form-control"
+            [value]="formData().price"
+            (input)="updateField('price', +$any($event.target).value)"
+            min="0"
+            step="0.01"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="cost">Cost ($)</label>
+          <input
+            type="number"
+            id="cost"
+            class="form-control"
+            [value]="formData().cost"
+            (input)="updateField('cost', +$any($event.target).value)"
+            min="0"
+            step="0.01"
+          >
+          <small class="form-text">Cost price for profit calculation</small>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="stock">Current Stock *</label>
+          <input
+            type="number"
+            id="stock"
+            class="form-control"
+            [value]="formData().stock"
+            (input)="updateField('stock', +$any($event.target).value)"
+            min="0"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="minStock">Minimum Stock (Alert)</label>
+          <input
+            type="number"
+            id="minStock"
+            class="form-control"
+            [value]="formData().minStock"
+            (input)="updateField('minStock', +$any($event.target).value)"
+            min="0"
+          >
+          <small class="form-text">Receive alerts when stock is below this level</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Codes -->
+    <div class="form-section">
+      <h3>Product Codes</h3>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="sku">SKU</label>
+          <input
+            type="text"
+            id="sku"
+            class="form-control"
+            [value]="formData().sku"
+            (input)="updateField('sku', $any($event.target).value)"
+          >
+          <small class="form-text">Stock Keeping Unit</small>
+        </div>
+
+        <div class="form-group">
+          <label for="barcode">Barcode</label>
+          <input
+            type="text"
+            id="barcode"
+            class="form-control"
+            [value]="formData().barcode"
+            (input)="updateField('barcode', $any($event.target).value)"
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- Image Upload -->
+    <div class="form-section">
+      <h3>Product Image</h3>
+      
+      <div class="form-group">
+        <label for="image">Choose Image</label>
+        <input
+          type="file"
+          id="image"
+          accept="image/*"
+          (change)="onFileSelected($event)"
+          class="form-control"
+        >
+        <small class="form-text">Maximum file size: 5MB</small>
+      </div>
+
+      @if (imagePreview()) {
+        <div class="image-preview">
+          <img [src]="imagePreview()" alt="Preview">
+          <button type="button" class="btn-remove" (click)="clearImage()">×</button>
+        </div>
+      }
+
+      @if (uploadProgress() > 0 && uploadProgress() < 100) {
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="uploadProgress()"></div>
+        </div>
+      }
+    </div>
+
+    <!-- Status -->
+    <div class="form-section">
+      <div class="form-group checkbox-group">
+        <label>
+          <input
+            type="checkbox"
+            [checked]="formData().active"
+            (change)="updateField('active', $any($event.target).checked)"
+          >
+          Active
+        </label>
+        <small class="form-text">Only active products are visible for sale</small>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button 
+        type="submit" 
+        class="btn btn-primary" 
+        [disabled]="loading() || !isFormValid()">
+        {{ loading() ? 'Saving...' : 'Save Product' }}
+      </button>
+      <button 
+        type="button" 
+        class="btn btn-secondary" 
+        (click)="onCancel()" 
+        [disabled]="loading()">
+        Cancel
+      </button>
+    </div>
+  </form>
+</div>

@@ -36,6 +36,8 @@ export interface Product {
   minStock?: number; // Minimum stock level for alerts
   categoryId: string; // Reference to Category
   categoryName: string; // Denormalized for quick access
+  sku?: string; // Stock Keeping Unit
+  barcode?: string; // Product barcode
   imageUrl?: string;
   supplierId?: string; // Reference to Supplier
   active: boolean;
@@ -90,7 +92,9 @@ export interface Sale {
   total: number;
   paymentMethod: 'cash' | 'card' | 'transfer' | 'credit';
   paymentStatus: 'paid' | 'pending' | 'partial';
+  status?: 'completed' | 'pending' | 'cancelled'; // Overall sale status
   notes?: string;
+  date: Date; // Alias for saleDate (for convenience)
   saleDate: Date;
   userId: string; // User who made the sale
   userName?: string; // Denormalized
@@ -105,7 +109,7 @@ export interface SaleItem {
   discount?: number; // Discount per item
   subtotal: number; // quantity * unitPrice - discount
   tax?: number;
-  total: number;
+  total?: number; // Made optional for flexibility
 }
 
 // ============================================

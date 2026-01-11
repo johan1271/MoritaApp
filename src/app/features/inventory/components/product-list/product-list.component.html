@@ -1,0 +1,77 @@
+<div class="product-list">
+  @if (products().length === 0) {
+    <div class="empty-state">
+      <p>No products found</p>
+      <small>Add your first product to get started</small>
+    </div>
+  } @else {
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>SKU</th>
+            <th>Price</th>
+            <th>Cost</th>
+            <th>Profit</th>
+            <th>Stock</th>
+            <th>Min Stock</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of products(); track product.id) {
+            <tr>
+              <td>
+                @if (product.imageUrl) {
+                  <img [src]="product.imageUrl" [alt]="product.name" class="product-image">
+                } @else {
+                  <div class="no-image">📦</div>
+                }
+              </td>
+              <td class="product-name">{{ product.name }}</td>
+              <td>
+                <span class="category-badge">{{ product.categoryName }}</span>
+              </td>
+              <td class="sku">{{ product.sku || '-' }}</td>
+              <td class="amount">\${{ product.price.toFixed(2) }}</td>
+              <td class="amount">\${{ (product.cost || 0).toFixed(2) }}</td>
+              <td [class]="'amount profit-' + (getProfit(product) > 0 ? 'positive' : 'negative')">
+                \${{ getProfit(product).toFixed(2) }}
+                @if (product.cost) {
+                  <small class="profit-margin">({{ getProfitMargin(product).toFixed(1) }}%)</small>
+                }
+              </td>
+              <td [class]="'stock ' + getStockClass(product)">
+                {{ product.stock }}
+              </td>
+              <td class="min-stock">{{ product.minStock || '-' }}</td>
+              <td>
+                <span [class]="'status ' + (product.active ? 'active' : 'inactive')">
+                  {{ product.active ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td class="actions">
+                <button 
+                  class="btn-icon edit" 
+                  (click)="onEdit(product)"
+                  title="Edit">
+                  ✏️
+                </button>
+                <button 
+                  class="btn-icon delete" 
+                  (click)="onDelete(product.id!)"
+                  title="Delete">
+                  🗑️
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
