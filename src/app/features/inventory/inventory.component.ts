@@ -2,8 +2,8 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { InventoryService } from '../../../core/services/inventory.service';
-import { Product } from '../../../core/models';
+import { InventoryService } from '../../core/services/inventory.service';
+import { Product } from '../../core/models';
 
 @Component({
   selector: 'app-inventory',

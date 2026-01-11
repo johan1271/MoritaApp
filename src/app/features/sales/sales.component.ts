@@ -2,10 +2,11 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { SalesService } from '../../../core/services/sales.service';
-import { InventoryService } from '../../../core/services/inventory.service';
-import { AuthService } from '../../../core/services/auth.service';
-import { Sale, Product } from '../../../core/models';
+import { SalesService } from '../../core/services/sales.service';
+import { InventoryService } from '../../core/services/inventory.service';
+import { AuthService } from '../../core/services/auth.service';
+import { Product, Sale } from '../../core/models';
+
 
 @Component({
   selector: 'app-sales',
