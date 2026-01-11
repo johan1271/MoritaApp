@@ -1,7 +1,7 @@
 export const environment = {
   production: false,
   firebase: {
-    apiKey: "AIzaSyCUWG7q7obACiuHUCxmdt4Yvbtb5BPXAAw",
+    apiKey: "AIzaSyCUWG7q7obACIuHUCxmdt4Yvbtb5BPXAAw",
     authDomain: "moritaapp-be075.firebaseapp.com",
     projectId: "moritaapp-be075",
     storageBucket: "moritaapp-be075.firebasestorage.app",
