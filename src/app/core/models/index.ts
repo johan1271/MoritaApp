@@ -51,9 +51,12 @@ export interface Customer {
   name: string;
   email?: string;
   phone?: string;
+  taxId?: string; // Tax ID or business registration number
+  type: 'individual' | 'business'; // Type of customer
   address?: string;
   city?: string;
   notes?: string;
+  totalPurchases?: number; // Total amount spent
   lastPurchaseDate?: Date;
   active: boolean;
   createdAt: Date;

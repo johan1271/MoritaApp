@@ -1,9 +1,9 @@
 import { Component, signal, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CustomerService } from '../../../core/services/customer.service';
-import { Customer } from '../../../core/models';
-import { CustomerListComponent } from './components/customer-list.component';
-import { CustomerFormComponent } from './components/customer-form.component';
+import { CustomerService } from '../../core/services/customer.service';
+import { Customer } from '../../core/models';
+import { CustomerListComponent } from './components/customer-list/customer-list.component';
+import { CustomerFormComponent } from './components/customer-form/customer-form.component';
 
 /**
  * Container Component - Manages state and business logic for customers

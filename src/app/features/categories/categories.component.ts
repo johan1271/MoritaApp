@@ -1,9 +1,9 @@
 import { Component, signal, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CategoryService } from '../../../core/services/category.service';
-import { Category } from '../../../core/models';
-import { CategoryListComponent } from './components/category-list.component';
-import { CategoryFormComponent } from './components/category-form.component';
+import { CategoryService } from '../../core/services/category.service';
+import { Category } from '../../core/models';
+import { CategoryListComponent } from './components/category-list/category-list.component';
+import { CategoryFormComponent } from './components/category-form/category-form.component';
 
 /**
  * Container Component - Manages state and business logic for categories
