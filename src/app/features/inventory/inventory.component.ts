@@ -88,14 +88,26 @@ import { Product } from '../../core/models';
             </div>
 
             <div class="form-group">
-              <label for="imageUrl">Image URL</label>
+              <label for="imageFile">Product Image</label>
               <input
-                type="url"
-                id="imageUrl"
-                name="imageUrl"
-                [(ngModel)]="formData.imageUrl"
+                type="file"
+                id="imageFile"
+                name="imageFile"
+                (change)="onFileSelected($event)"
+                accept="image/*"
                 class="form-control"
               />
+              @if (imagePreview()) {
+                <div class="image-preview">
+                  <img [src]="imagePreview()" alt="Preview" />
+                  <button type="button" class="btn btn-sm btn-danger" (click)="clearImage()">Remove</button>
+                </div>
+              }
+              @if (uploadProgress() > 0 && uploadProgress() < 100) {
+                <div class="progress-bar">
+                  <div class="progress-fill" [style.width.%]="uploadProgress()"></div>
+                </div>
+              }
             </div>
 
             @if (errorMessage()) {
@@ -115,6 +127,7 @@ import { Product } from '../../core/models';
         <table>
           <thead>
             <tr>
+              <th>Image</th>
               <th>Name</th>
               <th>Category</th>
               <th>Price</th>
@@ -125,6 +138,13 @@ import { Product } from '../../core/models';
           <tbody>
             @for (product of products(); track product.id) {
               <tr>
+                <td>
+                  @if (product.imageUrl) {
+                    <img [src]="product.imageUrl" alt="{{ product.name }}" class="product-thumbnail">
+                  } @else {
+                    <span class="no-image">No image</span>
+                  }
+                </td>
                 <td>{{ product.name }}</td>
                 <td>{{ product.category }}</td>
                 <td>\${{ product.price.toFixed(2) }}</td>
@@ -136,7 +156,7 @@ import { Product } from '../../core/models';
               </tr>
             } @empty {
               <tr>
-                <td colspan="5" class="empty-message">No products found. Add your first product!</td>
+                <td colspan="6" class="empty-message">No products found. Add your first product!</td>
               </tr>
             }
           </tbody>
@@ -244,6 +264,20 @@ import { Product } from '../../core/models';
       color: #495057;
     }
 
+    .product-thumbnail {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+    }
+
+    .no-image {
+      font-size: 0.75rem;
+      color: #6c757d;
+      font-style: italic;
+    }
+
     .low-stock {
       color: #dc3545;
       font-weight: 600;
@@ -314,6 +348,54 @@ import { Product } from '../../core/models';
       color: #6c757d;
       font-style: italic;
     }
+
+    .image-preview {
+      margin-top: 0.5rem;
+      position: relative;
+      display: inline-block;
+    }
+
+    .image-preview img {
+      max-width: 200px;
+      max-height: 200px;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+    }
+
+    .image-preview button {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .image-preview button:hover {
+      background: #c82333;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: #e9ecef;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #007bff;
+      transition: width 0.3s ease;
+    }
   `]
 })
 export class InventoryComponent implements OnInit {
@@ -324,6 +406,9 @@ export class InventoryComponent implements OnInit {
   loading = signal(false);
   errorMessage = signal('');
   editingProduct = signal<Product | null>(null);
+  selectedFile = signal<File | null>(null);
+  imagePreview = signal<string>('');
+  uploadProgress = signal<number>(0);
 
   formData = {
     name: '',
@@ -362,7 +447,46 @@ export class InventoryComponent implements OnInit {
       category: product.category,
       imageUrl: product.imageUrl || ''
     };
+    // If editing product has an image, show it as preview
+    if (product.imageUrl) {
+      this.imagePreview.set(product.imageUrl);
+    }
     this.showForm.set(true);
+  }
+
+  onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files[0]) {
+      const file = input.files[0];
+      
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        this.errorMessage.set('Please select an image file');
+        return;
+      }
+
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        this.errorMessage.set('Image size must be less than 5MB');
+        return;
+      }
+
+      this.selectedFile.set(file);
+
+      // Create preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        this.imagePreview.set(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  clearImage() {
+    this.selectedFile.set(null);
+    this.imagePreview.set('');
+    this.formData.imageUrl = '';
+    this.uploadProgress.set(0);
   }
 
   async onSubmit() {
@@ -370,6 +494,20 @@ export class InventoryComponent implements OnInit {
     this.errorMessage.set('');
 
     try {
+      // Upload image if a new file was selected
+      if (this.selectedFile()) {
+        this.uploadProgress.set(1);
+        const imageUrl = await this.inventoryService.uploadImage(this.selectedFile()!);
+        this.formData.imageUrl = imageUrl;
+        this.uploadProgress.set(100);
+        
+        // Delete old image if updating product
+        const editing = this.editingProduct();
+        if (editing && editing.imageUrl && editing.imageUrl !== imageUrl) {
+          await this.inventoryService.deleteImage(editing.imageUrl);
+        }
+      }
+
       const editing = this.editingProduct();
       if (editing && editing.id) {
         await this.inventoryService.updateProduct(editing.id, this.formData);
@@ -382,6 +520,7 @@ export class InventoryComponent implements OnInit {
       this.errorMessage.set(error.message || 'Error saving product');
     } finally {
       this.loading.set(false);
+      this.uploadProgress.set(0);
     }
   }
 
@@ -405,5 +544,6 @@ export class InventoryComponent implements OnInit {
       imageUrl: ''
     };
     this.editingProduct.set(null);
+    this.clearImage();
   }
 }
