@@ -69,12 +69,10 @@ export class LoginComponent {
     this.errorMessage.set('');
 
     try {
-      // El login ahora espera internamente a que el usuario esté autenticado
       const { email, password } = this.loginForm.getRawValue();
       await this.authService.login(email, password);
       
-      // Navegar después de que login confirme la autenticación
-      await this.router.navigateByUrl('/inventory');
+      this.router.navigateByUrl('/inventory');
     } catch (error: any) {
       this.errorMessage.set(error.message || 'Error al iniciar sesión. Por favor intenta de nuevo.');
     } finally {
