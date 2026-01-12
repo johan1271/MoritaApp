@@ -58,6 +58,7 @@
           <div class="error-alert">{{ errorMessage() }}</div>
         }
         <app-product-form
+          [suppliers]="suppliers()"
           [product]="selectedProduct()"
           [categories]="categories()"
           (save)="onSaveProduct($event)"

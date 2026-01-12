@@ -5,6 +5,7 @@ import { CategoryService } from '../../core/services/category.service';
 import { Product, Category } from '../../core/models';
 import { ProductListComponent } from './components/product-list/product-list.component';
 import { ProductFormComponent } from './components/product-form/product-form.component';
+import { SupplierService } from '../../core/services/supplier.service';
 
 @Component({
   selector: 'app-inventory',
@@ -16,10 +17,12 @@ import { ProductFormComponent } from './components/product-form/product-form.com
 export class InventoryComponent {
   private inventoryService = inject(InventoryService);
   private categoryService = inject(CategoryService);
+  private supplierService = inject(SupplierService);
 
   // State
   products = this.inventoryService.products$;
   categories = this.categoryService.categories$;
+  suppliers = this.supplierService.suppliers$;
 
   showForm = signal(false);
   selectedProduct = signal<Product | null>(null);
