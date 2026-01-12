@@ -5,7 +5,7 @@
     <div class="error-alert">{{ errorMessage() }}</div>
   }
   
-  <form (ngSubmit)="onSubmit()">
+  <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
     <!-- Información Básica -->
     <div class="form-section">
       <h3>Información Básica</h3>
@@ -16,40 +16,83 @@
           <input
             type="text"
             id="name"
+            formControlName="name"
             class="form-control"
-            [value]="formData().name"
-            (input)="updateField('name', $any($event.target).value)"
-            required
+            [class.invalid]="name.invalid && name.touched"
+            placeholder="Ej: Cadena Ref 001"
           >
+          @if (name.invalid && name.touched) {
+            <span class="error-text">{{ getErrorMessage('name') }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="code">Codigo *</label>
+          <input
+            type="text"
+            id="code"
+            formControlName="code"
+            class="form-control"
+            [class.invalid]="code.invalid && code.touched"
+            placeholder="Ej: Cadena Ref 001"
+          >
+          @if (code.invalid && code.touched) {
+            <span class="error-text">{{ getErrorMessage('code') }}</span>
+          }
         </div>
 
         <div class="form-group">
           <label for="category">Categoría *</label>
           <select
             id="category"
+            formControlName="categoryId"
             class="form-control"
-            [value]="formData().categoryId"
+            [class.invalid]="categoryId.invalid && categoryId.touched"
             (change)="onCategoryChange($event)"
-            required
           >
             <option value="">Selecciona una categoría</option>
             @for (category of categories(); track category.id) {
               <option [value]="category.id">{{ category.name }}</option>
             }
           </select>
+          @if (categoryId.invalid && categoryId.touched) {
+            <span class="error-text">{{ getErrorMessage('categoryId') }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="supplier">Proveedor *</label>
+          <select
+            id="supplier"
+            formControlName="supplierId"
+            class="form-control"
+            [class.invalid]="supplierId.invalid && supplierId.touched"
+            (change)="onSupplierChange($event)"
+          >
+            <option value="">Selecciona un proveedor</option>
+            @for (supplier of suppliers(); track supplier.id) {
+              <option [value]="supplier.id">{{ supplier.name }}</option>
+            }
+          </select>
+          @if (supplierId.invalid && supplierId.touched) {
+            <span class="error-text">{{ getErrorMessage('supplierId') }}</span>
+          }
         </div>
       </div>
 
       <div class="form-group">
-        <label for="description">Descripción *</label>
+        <label for="description">Descripción</label>
         <textarea
           id="description"
+          formControlName="description"
           class="form-control"
+          [class.invalid]="description.invalid && description.touched"
           rows="3"
-          [value]="formData().description"
-          (input)="updateField('description', $any($event.target).value)"
-          required
+          placeholder="Describe las características del producto..."
         ></textarea>
+        @if (description.invalid && description.touched) {
+          <span class="error-text">{{ getErrorMessage('description') }}</span>
+        }
       </div>
     </div>
 
@@ -63,13 +106,16 @@
           <input
             type="number"
             id="price"
+            formControlName="price"
             class="form-control"
-            [value]="formData().price"
-            (input)="updateField('price', +$any($event.target).value)"
+            [class.invalid]="price.invalid && price.touched"
             min="0"
             step="0.01"
-            required
+            placeholder="0.00"
           >
+          @if (price.invalid && price.touched) {
+            <span class="error-text">{{ getErrorMessage('price') }}</span>
+          }
         </div>
 
         <div class="form-group">
@@ -77,12 +123,16 @@
           <input
             type="number"
             id="cost"
+            formControlName="cost"
             class="form-control"
-            [value]="formData().cost"
-            (input)="updateField('cost', +$any($event.target).value)"
+            [class.invalid]="cost.invalid && cost.touched"
             min="0"
             step="0.01"
+            placeholder="0.00"
           >
+          @if (cost.invalid && cost.touched) {
+            <span class="error-text">{{ getErrorMessage('cost') }}</span>
+          }
           <small class="form-text">Precio de costo para cálculo de ganancia</small>
         </div>
       </div>
@@ -93,12 +143,15 @@
           <input
             type="number"
             id="stock"
+            formControlName="stock"
             class="form-control"
-            [value]="formData().stock"
-            (input)="updateField('stock', +$any($event.target).value)"
+            [class.invalid]="stock.invalid && stock.touched"
             min="0"
-            required
+            placeholder="0"
           >
+          @if (stock.invalid && stock.touched) {
+            <span class="error-text">{{ getErrorMessage('stock') }}</span>
+          }
         </div>
 
         <div class="form-group">
@@ -106,11 +159,15 @@
           <input
             type="number"
             id="minStock"
+            formControlName="minStock"
             class="form-control"
-            [value]="formData().minStock"
-            (input)="updateField('minStock', +$any($event.target).value)"
+            [class.invalid]="minStock.invalid && minStock.touched"
             min="0"
+            placeholder="0"
           >
+          @if (minStock.invalid && minStock.touched) {
+            <span class="error-text">{{ getErrorMessage('minStock') }}</span>
+          }
           <small class="form-text">Recibir alertas cuando el stock esté por debajo de este nivel</small>
         </div>
       </div>
@@ -152,8 +209,7 @@
         <label>
           <input
             type="checkbox"
-            [checked]="formData().active"
-            (change)="updateField('active', $any($event.target).checked)"
+            formControlName="active"
           >
           Activo
         </label>
@@ -165,7 +221,7 @@
       <button 
         type="submit" 
         class="btn btn-primary" 
-        [disabled]="loading() || !isFormValid()">
+        [disabled]="loading() || productForm.invalid">
         {{ loading() ? 'Guardando...' : 'Guardar Producto' }}
       </button>
       <button 
