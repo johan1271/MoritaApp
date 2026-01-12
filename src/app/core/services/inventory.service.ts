@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Firestore, collection, collectionData, addDoc, updateDoc, deleteDoc, doc, query, orderBy, Timestamp } from '@angular/fire/firestore';
 import { Storage, ref, uploadBytes, getDownloadURL, deleteObject } from '@angular/fire/storage';
 import { Observable } from 'rxjs';
@@ -13,19 +13,24 @@ export class InventoryService {
   private storage = inject(Storage);
   private productsCollection = collection(this.firestore, 'products');
 
-  getProducts(): Observable<Product[]> {
+  private privateProducts = signal<Product[]>([]);
+  products$ = this.privateProducts.asReadonly();
+
+  constructor() {
+    this.fetchAllProducts()
+  }
+
+  async fetchAllProducts() {
     const q = query(this.productsCollection, orderBy('name', 'asc'));
-    return collectionData(q, { idField: 'id' }).pipe(
-      map(products => products.map(p => ({
-        ...p,
-        createdAt: (p as any).createdAt?.toDate() || new Date(),
-        updatedAt: (p as any).updatedAt?.toDate() || new Date()
-      } as Product))),
-      catchError((error) => {
-        console.error('Error fetching products:', error);
-        throw error;
-      })
-    );
+    collectionData(q, { idField: 'id' }).subscribe({
+      next: (products) => {
+        this.privateProducts.set(products as Product[]);
+      },
+      error: (error) => {
+        console.error('Error loading products:', error);
+        this.privateProducts.set([]);
+      }
+    })
   }
 
   async addProduct(product: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>): Promise<void> {

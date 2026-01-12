@@ -38,7 +38,6 @@ export class CategoryService {
       orderBy('name', 'asc')
     );
 
-    // Subscribe to real-time updates and update signal
     collectionData(q, { idField: 'id' }).subscribe({
       next: (categories) => {
         this.privateCategories.set(categories as Category[]);
@@ -49,16 +48,6 @@ export class CategoryService {
     });
   }
 
-  /**
-   * Get all categories (returns Observable from signal)
-   */
-  getCategories(): Observable<Category[]> {
-    const q = query(
-      this.categoriesCollection,
-      orderBy('name', 'asc')
-    );
-    return collectionData(q, { idField: 'id' }) as Observable<Category[]>;
-  }
 
   /**
    * Get categories from signal (synchronous)
