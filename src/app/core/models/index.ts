@@ -36,8 +36,6 @@ export interface Product {
   minStock?: number; // Minimum stock level for alerts
   categoryId: string; // Reference to Category
   categoryName: string; // Denormalized for quick access
-  sku?: string; // Stock Keeping Unit
-  barcode?: string; // Product barcode
   imageUrl?: string;
   supplierId?: string; // Reference to Supplier
   active: boolean;
