@@ -28,6 +28,7 @@ export interface Category {
 // ============================================
 export interface Product {
   id?: string;
+  code: string; // Unique product code or SKU
   name: string;
   description: string;
   price: number;
