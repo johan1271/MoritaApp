@@ -35,11 +35,24 @@ export class SaleListComponent {
 
   getPaymentMethodLabel(method: string): string {
     const labels: { [key: string]: string } = {
-      'cash': 'Cash',
-      'card': 'Card',
-      'transfer': 'Transfer',
-      'credit': 'Credit'
+      'cash': 'Efectivo',
+      'card': 'Tarjeta',
+      'transfer': 'Transferencia',
+      'credit': 'Crédito'
     };
     return labels[method] || method;
+  }
+
+  getPaymentLabel(method: string): string {
+    return this.getPaymentMethodLabel(method);
+  }
+
+  getStatusLabel(status: string): string {
+    const labels: { [key: string]: string } = {
+      'completed': 'Completada',
+      'pending': 'Pendiente',
+      'cancelled': 'Cancelada'
+    };
+    return labels[status] || status;
   }
 }

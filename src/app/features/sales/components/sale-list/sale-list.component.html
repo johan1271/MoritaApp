@@ -1,17 +1,17 @@
 <div class="sale-list">
   @if (sales().length === 0) {
-    <p class="empty-message">No sales found.</p>
+    <p class="empty-message">No se encontraron ventas.</p>
   } @else {
     <table>
       <thead>
         <tr>
-          <th>Date</th>
-          <th>Customer</th>
-          <th>Items</th>
+          <th>Fecha</th>
+          <th>Cliente</th>
+          <th>Artículos</th>
           <th>Total</th>
-          <th>Payment</th>
-          <th>Status</th>
-          <th>Actions</th>
+          <th>Pago</th>
+          <th>Estado</th>
+          <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
@@ -20,19 +20,23 @@
             <td>{{ sale.date | date:'short' }}</td>
             <td>{{ sale.customerName || 'N/A' }}</td>
             <td>{{ sale.items.length }}</td>
-            <td>{{ sale.total | currency }}</td>
-            <td>{{ sale.paymentMethod }}</td>
+            <td>${{ sale.total.toFixed(2) }}</td>
             <td>
-              <span class="status-badge" [class]="'status-' + sale.status">
-                {{ sale.status }}
+              <span class="payment-badge payment-{{ sale.paymentMethod }}">
+                {{ getPaymentLabel(sale.paymentMethod) }}
               </span>
             </td>
             <td>
-              <button type="button" class="btn-icon" (click)="view.emit(sale)" title="View details">
-                👁️
+              <span class="status-badge status-{{ sale.status }}">
+                {{ getStatusLabel(sale.status) }}
+              </span>
+            </td>
+            <td class="actions">
+              <button type="button" class="btn btn-sm btn-secondary" (click)="view.emit(sale)" title="Ver detalles">
+                Ver
               </button>
-              <button type="button" class="btn-icon btn-danger" (click)="delete.emit(sale.id!)" title="Delete sale">
-                🗑️
+              <button type="button" class="btn btn-sm btn-danger" (click)="delete.emit(sale.id!)" title="Eliminar">
+                Eliminar
               </button>
             </td>
           </tr>

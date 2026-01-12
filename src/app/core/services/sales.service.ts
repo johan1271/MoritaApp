@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Sale } from '../models';
 import { InventoryService } from './inventory.service';
+import { deleteDoc } from 'firebase/firestore';
 
 @Injectable({
   providedIn: 'root'
@@ -49,6 +50,16 @@ export class SalesService {
       // This is simplified - in production you might want to use transactions
     } catch (error) {
       console.error('Error creating sale:', error);
+      throw error;
+    }
+  }
+
+  async deleteSale(saleId: string): Promise<void> {
+    try {
+      const saleDoc = doc(this.firestore, 'sales', saleId);
+      await deleteDoc(saleDoc);
+    } catch (error) {
+      console.error('Error deleting sale:', error);
       throw error;
     }
   }

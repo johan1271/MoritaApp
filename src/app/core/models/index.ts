@@ -90,7 +90,7 @@ export interface Sale {
   total: number;
   paymentMethod: 'cash' | 'card' | 'transfer' | 'credit';
   paymentStatus: 'paid' | 'pending' | 'partial';
-  status?: 'completed' | 'pending' | 'cancelled'; // Overall sale status
+  status: 'completed' | 'pending' | 'cancelled'; // Overall sale status
   notes?: string;
   date: Date; // Alias for saleDate (for convenience)
   saleDate: Date;
