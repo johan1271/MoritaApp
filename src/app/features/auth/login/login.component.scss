@@ -1,17 +1,19 @@
+@use '../../../../styles/variables' as *;
+
 .auth-container {
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: #F995D3;
-  padding: 1rem;
+  background: $primary-pink;
+  padding: $spacing-md;
 }
 
 .auth-card {
-  background: white;
-  padding: 2.5rem;
-  border-radius: 12px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  background: $white;
+  padding: $spacing-2xl;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-xl;
   width: 100%;
   max-width: 420px;
   animation: slideUp 0.4s ease-out;
@@ -28,42 +30,64 @@
   }
 
   h2 {
-    margin-bottom: 2rem;
-    color: #333;
+    margin-bottom: $spacing-xl;
+    color: $gray-800;
     text-align: center;
-    font-size: 1.75rem;
-    font-weight: 600;
+    font-size: $font-size-3xl;
+    font-weight: $font-weight-semibold;
   }
 }
 
 .form-group {
-  margin-bottom: 1.5rem;
+  margin-bottom: $spacing-lg;
 
   label {
     display: block;
-    margin-bottom: 0.5rem;
-    color: #555;
-    font-weight: 500;
-    font-size: 0.95rem;
+    margin-bottom: $spacing-sm;
+    color: $gray-600;
+    font-weight: $font-weight-medium;
+    font-size: $font-size-sm;
   }
 
   .form-control {
     width: 100%;
-    padding: 0.875rem;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    font-size: 1rem;
+    padding: $spacing-md;
+    border: 1px solid $border-default;
+    border-radius: $radius-default;
+    font-size: $font-size-base;
     box-sizing: border-box;
-    transition: all 0.3s;
+    transition: all $transition-base;
 
     &:focus {
       outline: none;
-      border-color: #667eea;
+      border-color: $border-focus;
       box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
     }
 
     &::placeholder {
-      color: #aaa;
+      color: $gray-400;
+    }
+
+    &.invalid {
+      border-color: $border-error;
+
+      &:focus {
+        border-color: $border-error;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+      }
+    }
+  }
+
+  .error-text {
+    display: block;
+    color: $error;
+    font-size: $font-size-xs;
+    margin-top: $spacing-xs;
+    animation: fadeIn 0.3s;
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   }
 }
@@ -71,14 +95,14 @@
 .auth-card {
   .btn {
     width: 100%;
-    padding: 0.875rem;
+    padding: $spacing-md;
     border: none;
-    border-radius: 6px;
-    font-size: 1rem;
-    font-weight: 600;
+    border-radius: $radius-default;
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
     cursor: pointer;
-    transition: all 0.3s;
-    margin-top: 0.5rem;
+    transition: all $transition-base;
+    margin-top: $spacing-sm;
 
     &:disabled {
       opacity: 0.6;
@@ -87,12 +111,12 @@
   }
 
   .btn-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    background: $primary-pink-dark;
+    color: $white;
 
     &:hover:not(:disabled) {
       transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+      box-shadow: $shadow-blue;
     }
 
     &:active:not(:disabled) {
@@ -101,13 +125,13 @@
   }
 
   .error-message {
-    color: #dc3545;
-    margin-bottom: 1rem;
-    padding: 0.75rem;
-    background: #f8d7da;
-    border-radius: 6px;
-    font-size: 0.9rem;
-    border-left: 4px solid #dc3545;
+    color: $error;
+    margin-bottom: $spacing-md;
+    padding: $spacing-sm $spacing-md;
+    background: $error-light;
+    border-radius: $radius-default;
+    font-size: $font-size-sm;
+    border-left: 4px solid $error;
     animation: shake 0.5s;
 
     @keyframes shake {
@@ -119,30 +143,30 @@
 
   .auth-link {
     text-align: center;
-    margin-top: 1.5rem;
-    color: #666;
-    font-size: 0.95rem;
+    margin-top: $spacing-lg;
+    color: $gray-600;
+    font-size: $font-size-sm;
 
     a {
-      color: #667eea;
+      color: $accent-blue;
       text-decoration: none;
-      font-weight: 600;
-      transition: color 0.3s;
+      font-weight: $font-weight-semibold;
+      transition: color $transition-base;
 
       &:hover {
-        color: #764ba2;
+        color: $secondary-purple;
         text-decoration: underline;
       }
     }
   }
 }
 
-@media (max-width: 480px) {
+@include xs {
   .auth-card {
-    padding: 2rem 1.5rem;
+    padding: $spacing-xl $spacing-lg;
 
     h2 {
-      font-size: 1.5rem;
+      font-size: $font-size-2xl;
     }
   }
 }
