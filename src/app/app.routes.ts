@@ -5,11 +5,11 @@ export const routes: Routes = [
   { path: '', redirectTo: '/auth/login', pathMatch: 'full' },
   {
     path: 'auth/login',
-    loadComponent: () => import('./features/auth/login.component').then(m => m.LoginComponent)
+    loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent),
   },
   {
     path: 'auth/register',
-    loadComponent: () => import('./features/auth/register.component').then(m => m.RegisterComponent)
+    loadComponent: () => import('./features/auth/register.component').then(m => m.RegisterComponent),
   },
   {
     path: 'inventory',
@@ -31,10 +31,5 @@ export const routes: Routes = [
     loadComponent: () => import('./features/sales/sales.component').then(m => m.SalesComponent),
     canActivate: [authGuard]
   },
-  // {
-  //   path: 'sales',
-  //   loadComponent: () => import('./features/sales/sales.component').then(m => m.SalesComponent),
-  //   canActivate: [authGuard]
-  // },
   { path: '**', redirectTo: '/auth/login' }
 ];
