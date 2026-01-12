@@ -1,0 +1,77 @@
+<div class="image-selector">
+
+  @if (!imagePreview()) {
+    <!-- Upload Area -->
+    <div 
+      class="upload-area"
+      [class.dragging]="isDragging()"
+      [class.disabled]="disabled()"
+      (click)="triggerFileInput()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <div class="upload-content">
+        <i-lucide [img]="Upload" [size]="48" class="upload-icon"></i-lucide>
+        <p class="upload-text">
+          <strong>Click para subir</strong> o arrastra y suelta
+        </p>
+        @if (helperText()) {
+          <p class="upload-helper">{{ helperText() }}</p>
+        }
+      </div>
+    </div>
+  } @else {
+    <!-- Image Preview -->
+    <div class="image-preview-container">
+      <div class="image-preview">
+        <img [src]="imagePreview()" alt="Vista previa" />
+        @if (!disabled()) {
+          <button 
+            type="button" 
+            class="btn-remove" 
+            (click)="clearImage($event)"
+            [attr.aria-label]="'Eliminar imagen'"
+          >
+            <i-lucide [img]="X" [size]="20"></i-lucide>
+          </button>
+        }
+      </div>
+      @if (!disabled()) {
+        <button 
+          type="button" 
+          class="btn-change"
+          (click)="triggerFileInput()"
+        >
+          <i-lucide [img]="ImageIcon" [size]="16"></i-lucide>
+          Cambiar imagen
+        </button>
+      }
+    </div>
+  }
+
+  <!-- Hidden File Input -->
+  <input
+    type="file"
+    id="image-upload"
+    [accept]="acceptedFormats()"
+    (change)="onFileSelected($event)"
+    [disabled]="disabled()"
+    class="hidden-input"
+  />
+
+  <!-- Progress Bar -->
+  @if (showProgress() && progress() > 0 && progress() < 100) {
+    <div class="progress-bar">
+      <div class="progress-fill" [style.width.%]="progress()"></div>
+      <span class="progress-text">{{ progress() }}%</span>
+    </div>
+  }
+
+  <!-- Error Message -->
+  @if (errorMessage()) {
+    <div class="error-message">
+      {{ errorMessage() }}
+    </div>
+  }
+</div>
