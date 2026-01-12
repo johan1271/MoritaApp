@@ -1,22 +1,26 @@
 <div class="categories-container">
   <div class="header">
-    <h1>Categories</h1>
+    <h1>Categorías</h1>
     <button class="btn btn-primary" (click)="toggleForm()">
-      {{ showForm() ? 'Cancel' : 'Add Category' }}
+      <span class="icon">+</span> Agregar Categoría
     </button>
   </div>
 
-  @if (errorMessage()) {
-    <div class="error-message">{{ errorMessage() }}</div>
-  }
-
+  <!-- Modal de Formulario de Categoría -->
   @if (showForm()) {
-    <app-category-form
-      [category]="editingCategory()"
-      [loading]="loading()"
-      (save)="handleSave($event)"
-      (cancel)="handleCancel()"
-    />
+    <div class="modal-overlay" (click)="handleCancel()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        @if (errorMessage()) {
+          <div class="error-alert">{{ errorMessage() }}</div>
+        }
+        <app-category-form
+          [category]="editingCategory()"
+          [loading]="loading()"
+          (save)="handleSave($event)"
+          (cancel)="handleCancel()"
+        />
+      </div>
+    </div>
   }
 
   <app-category-list

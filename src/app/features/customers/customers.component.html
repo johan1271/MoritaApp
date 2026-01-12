@@ -1,32 +1,36 @@
 <div class="customers-container">
   <div class="header">
-    <h1>Customers</h1>
+    <h1>Clientes</h1>
     <button class="btn btn-primary" (click)="toggleForm()">
-      {{ showForm() ? 'Cancel' : 'Add Customer' }}
+      <span class="icon">+</span> Agregar Cliente
     </button>
   </div>
 
-  @if (errorMessage()) {
-    <div class="error-message">{{ errorMessage() }}</div>
-  }
-
+  <!-- Modal de Formulario de Cliente -->
   @if (showForm()) {
-    <app-customer-form
-      [customer]="editingCustomer()"
-      [loading]="loading()"
-      (save)="handleSave($event)"
-      (cancel)="handleCancel()"
-    />
+    <div class="modal-overlay" (click)="handleCancel()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        @if (errorMessage()) {
+          <div class="error-alert">{{ errorMessage() }}</div>
+        }
+        <app-customer-form
+          [customer]="editingCustomer()"
+          [loading]="loading()"
+          (save)="handleSave($event)"
+          (cancel)="handleCancel()"
+        />
+      </div>
+    </div>
   }
 
   <div class="filter-section">
-    <label>Filter by type:</label>
+    <label>Filtrar por tipo:</label>
     <div class="filter-buttons">
       <button 
         class="btn btn-filter" 
         [class.active]="filterType() === 'all'"
         (click)="handleFilterChange('all')">
-        All
+        Todos
       </button>
       <button 
         class="btn btn-filter" 
@@ -38,7 +42,7 @@
         class="btn btn-filter" 
         [class.active]="filterType() === 'business'"
         (click)="handleFilterChange('business')">
-        Business
+        Empresa
       </button>
     </div>
   </div>

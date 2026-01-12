@@ -1,10 +1,10 @@
 <div class="customer-form">
-  <h2>{{ customer() ? 'Edit Customer' : 'New Customer' }}</h2>
+  <h2>{{ customer() ? 'Editar Cliente' : 'Nuevo Cliente' }}</h2>
   
   <form (ngSubmit)="onSubmit()">
     <div class="form-row">
       <div class="form-group">
-        <label for="name">Name *</label>
+        <label for="name">Nombre *</label>
         <input
           type="text"
           id="name"
@@ -16,7 +16,7 @@
       </div>
 
       <div class="form-group">
-        <label for="type">Type *</label>
+        <label for="type">Tipo *</label>
         <select
           id="type"
           class="form-control"
@@ -24,14 +24,14 @@
           (change)="updateField('type', $any($event.target).value)"
         >
           <option value="individual">Individual</option>
-          <option value="business">Business</option>
+          <option value="business">Empresa</option>
         </select>
       </div>
     </div>
 
     <div class="form-row">
       <div class="form-group">
-        <label for="email">Email</label>
+        <label for="email">Correo Electrónico</label>
         <input
           type="email"
           id="email"
@@ -42,7 +42,7 @@
       </div>
 
       <div class="form-group">
-        <label for="phone">Phone</label>
+        <label for="phone">Teléfono</label>
         <input
           type="tel"
           id="phone"
@@ -55,7 +55,7 @@
 
     <div class="form-row">
       <div class="form-group">
-        <label for="taxId">Tax ID / NIT</label>
+        <label for="taxId">NIT / Cédula</label>
         <input
           type="text"
           id="taxId"
@@ -66,7 +66,7 @@
       </div>
 
       <div class="form-group">
-        <label for="city">City</label>
+        <label for="city">Ciudad</label>
         <input
           type="text"
           id="city"
@@ -78,7 +78,7 @@
     </div>
 
     <div class="form-group">
-      <label for="address">Address</label>
+      <label for="address">Dirección</label>
       <input
         type="text"
         id="address"
@@ -89,7 +89,7 @@
     </div>
 
     <div class="form-group">
-      <label for="notes">Notes</label>
+      <label for="notes">Notas</label>
       <textarea
         id="notes"
         class="form-control"
@@ -106,16 +106,16 @@
           [checked]="formData().active"
           (change)="updateField('active', $any($event.target).checked)"
         >
-        Active
+        Activo
       </label>
     </div>
 
     <div class="form-actions">
       <button type="submit" class="btn btn-primary" [disabled]="loading() || !formData().name.trim()">
-        {{ loading() ? 'Saving...' : 'Save' }}
+        {{ loading() ? 'Guardando...' : 'Guardar' }}
       </button>
       <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="loading()">
-        Cancel
+        Cancelar
       </button>
     </div>
   </form>
