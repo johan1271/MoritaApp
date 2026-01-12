@@ -2,11 +2,11 @@
   <table>
     <thead>
       <tr>
-        <th>Image</th>
-        <th>Name</th>
-        <th>Description</th>
-        <th>Status</th>
-        <th>Actions</th>
+        <th>Imagen</th>
+        <th>Nombre</th>
+        <th>Descripción</th>
+        <th>Estado</th>
+        <th>Acciones</th>
       </tr>
     </thead>
     <tbody>
@@ -16,29 +16,29 @@
             @if (category.imageUrl) {
               <img [src]="category.imageUrl" [alt]="category.name" class="category-thumbnail">
             } @else {
-              <span class="no-image">No image</span>
+              <span class="no-image">Sin imagen</span>
             }
           </td>
           <td>{{ category.name }}</td>
           <td>{{ category.description || '-' }}</td>
           <td>
             <span class="status-badge" [class.active]="category.active">
-              {{ category.active ? 'Active' : 'Inactive' }}
+              {{ category.active ? 'Activo' : 'Inactivo' }}
             </span>
           </td>
           <td class="actions">
             <button class="btn btn-sm btn-secondary" (click)="onEdit(category)">
-              Edit
+              Editar
             </button>
             <button class="btn btn-sm btn-danger" (click)="onDelete(category.id!)">
-              Delete
+              Eliminar
             </button>
           </td>
         </tr>
       } @empty {
         <tr>
           <td colspan="5" class="empty-message">
-            No categories found. Add your first category!
+            No se encontraron categorías. ¡Agrega tu primera categoría!
           </td>
         </tr>
       }

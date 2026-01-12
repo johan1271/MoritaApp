@@ -110,11 +110,11 @@ export class InventoryComponent implements OnInit {
           await this.inventoryService.deleteImage(editing.imageUrl);
         }
       }
-
+      
+      delete productData.file; // Remove file from data
       const dataToSave = {
         ...productData,
         imageUrl,
-        file: undefined // Remove file from data
       };
 
       if (editing && editing.id) {

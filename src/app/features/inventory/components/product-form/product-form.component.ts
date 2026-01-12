@@ -30,8 +30,6 @@ export class ProductFormComponent implements OnInit {
     minStock: 0,
     categoryId: '',
     categoryName: '',
-    sku: '',
-    barcode: '',
     imageUrl: '',
     supplierId: '',
     active: true
@@ -65,8 +63,6 @@ export class ProductFormComponent implements OnInit {
         minStock: prod.minStock || 0,
         categoryId: prod.categoryId,
         categoryName: prod.categoryName,
-        sku: prod.sku || '',
-        barcode: prod.barcode || '',
         imageUrl: prod.imageUrl || '',
         supplierId: prod.supplierId || '',
         active: prod.active
@@ -143,7 +139,7 @@ export class ProductFormComponent implements OnInit {
         ...this.formData(),
         file: this.selectedFile()
       };
-
+      console.log('Submitting product data:', dataToSave);
       this.save.emit(dataToSave);
     } catch (error: any) {
       this.errorMessage.set(error.message || 'Error saving product');

@@ -1,18 +1,18 @@
 <div class="product-form">
-  <h2>{{ product() ? 'Edit Product' : 'New Product' }}</h2>
+  <h2>{{ product() ? 'Editar Producto' : 'Nuevo Producto' }}</h2>
   
   @if (errorMessage()) {
     <div class="error-alert">{{ errorMessage() }}</div>
   }
   
   <form (ngSubmit)="onSubmit()">
-    <!-- Basic Information -->
+    <!-- Información Básica -->
     <div class="form-section">
-      <h3>Basic Information</h3>
+      <h3>Información Básica</h3>
       
       <div class="form-row">
         <div class="form-group">
-          <label for="name">Product Name *</label>
+          <label for="name">Nombre del Producto *</label>
           <input
             type="text"
             id="name"
@@ -24,7 +24,7 @@
         </div>
 
         <div class="form-group">
-          <label for="category">Category *</label>
+          <label for="category">Categoría *</label>
           <select
             id="category"
             class="form-control"
@@ -32,7 +32,7 @@
             (change)="onCategoryChange($event)"
             required
           >
-            <option value="">Select a category</option>
+            <option value="">Selecciona una categoría</option>
             @for (category of categories(); track category.id) {
               <option [value]="category.id">{{ category.name }}</option>
             }
@@ -41,7 +41,7 @@
       </div>
 
       <div class="form-group">
-        <label for="description">Description *</label>
+        <label for="description">Descripción *</label>
         <textarea
           id="description"
           class="form-control"
@@ -53,13 +53,13 @@
       </div>
     </div>
 
-    <!-- Pricing & Stock -->
+    <!-- Precios e Inventario -->
     <div class="form-section">
-      <h3>Pricing & Stock</h3>
+      <h3>Precios e Inventario</h3>
       
       <div class="form-row">
         <div class="form-group">
-          <label for="price">Sale Price * ($)</label>
+          <label for="price">Precio de Venta * ($)</label>
           <input
             type="number"
             id="price"
@@ -73,7 +73,7 @@
         </div>
 
         <div class="form-group">
-          <label for="cost">Cost ($)</label>
+          <label for="cost">Costo ($)</label>
           <input
             type="number"
             id="cost"
@@ -83,13 +83,13 @@
             min="0"
             step="0.01"
           >
-          <small class="form-text">Cost price for profit calculation</small>
+          <small class="form-text">Precio de costo para cálculo de ganancia</small>
         </div>
       </div>
 
       <div class="form-row">
         <div class="form-group">
-          <label for="stock">Current Stock *</label>
+          <label for="stock">Stock Actual *</label>
           <input
             type="number"
             id="stock"
@@ -102,7 +102,7 @@
         </div>
 
         <div class="form-group">
-          <label for="minStock">Minimum Stock (Alert)</label>
+          <label for="minStock">Stock Mínimo (Alerta)</label>
           <input
             type="number"
             id="minStock"
@@ -111,17 +111,17 @@
             (input)="updateField('minStock', +$any($event.target).value)"
             min="0"
           >
-          <small class="form-text">Receive alerts when stock is below this level</small>
+          <small class="form-text">Recibir alertas cuando el stock esté por debajo de este nivel</small>
         </div>
       </div>
     </div>
 
-    <!-- Image Upload -->
+    <!-- Carga de Imagen -->
     <div class="form-section">
-      <h3>Product Image</h3>
+      <h3>Imagen del Producto</h3>
       
       <div class="form-group">
-        <label for="image">Choose Image</label>
+        <label for="image">Seleccionar Imagen</label>
         <input
           type="file"
           id="image"
@@ -129,12 +129,12 @@
           (change)="onFileSelected($event)"
           class="form-control"
         >
-        <small class="form-text">Maximum file size: 5MB</small>
+        <small class="form-text">Tamaño máximo de archivo: 5MB</small>
       </div>
 
       @if (imagePreview()) {
         <div class="image-preview">
-          <img [src]="imagePreview()" alt="Preview">
+          <img [src]="imagePreview()" alt="Vista previa">
           <button type="button" class="btn-remove" (click)="clearImage()">×</button>
         </div>
       }
@@ -146,7 +146,7 @@
       }
     </div>
 
-    <!-- Status -->
+    <!-- Estado -->
     <div class="form-section">
       <div class="form-group checkbox-group">
         <label>
@@ -155,9 +155,9 @@
             [checked]="formData().active"
             (change)="updateField('active', $any($event.target).checked)"
           >
-          Active
+          Activo
         </label>
-        <small class="form-text">Only active products are visible for sale</small>
+        <small class="form-text">Solo los productos activos son visibles para la venta</small>
       </div>
     </div>
 
@@ -166,14 +166,14 @@
         type="submit" 
         class="btn btn-primary" 
         [disabled]="loading() || !isFormValid()">
-        {{ loading() ? 'Saving...' : 'Save Product' }}
+        {{ loading() ? 'Guardando...' : 'Guardar Producto' }}
       </button>
       <button 
         type="button" 
         class="btn btn-secondary" 
         (click)="onCancel()" 
         [disabled]="loading()">
-        Cancel
+        Cancelar
       </button>
     </div>
   </form>

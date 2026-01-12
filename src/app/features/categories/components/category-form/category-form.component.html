@@ -1,9 +1,9 @@
 <div class="category-form">
-  <h2>{{ category() ? 'Edit Category' : 'New Category' }}</h2>
+  <h2>{{ category() ? 'Editar Categoría' : 'Nueva Categoría' }}</h2>
   
   <form (ngSubmit)="onSubmit()">
     <div class="form-group">
-      <label for="name">Name *</label>
+      <label for="name">Nombre *</label>
       <input
         type="text"
         id="name"
@@ -15,7 +15,7 @@
     </div>
 
     <div class="form-group">
-      <label for="description">Description</label>
+      <label for="description">Descripción</label>
       <textarea
         id="description"
         class="form-control"
@@ -26,7 +26,7 @@
     </div>
 
     <div class="form-group">
-      <label for="imageUrl">Image URL</label>
+      <label for="imageUrl">URL de Imagen</label>
       <input
         type="url"
         id="imageUrl"
@@ -43,16 +43,16 @@
           [checked]="formData().active"
           (change)="updateField('active', $any($event.target).checked)"
         >
-        Active
+        Activo
       </label>
     </div>
 
     <div class="form-actions">
       <button type="submit" class="btn btn-primary" [disabled]="loading() || !formData().name.trim()">
-        {{ loading() ? 'Saving...' : 'Save' }}
+        {{ loading() ? 'Guardando...' : 'Guardar' }}
       </button>
       <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="loading()">
-        Cancel
+        Cancelar
       </button>
     </div>
   </form>

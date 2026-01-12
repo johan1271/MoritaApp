@@ -1,39 +1,39 @@
 <div class="inventory-container">
   <div class="header">
-    <h1>Inventory Management</h1>
+    <h1>Gestión de Inventario</h1>
     <button class="btn btn-primary" (click)="onNewProduct()">
-      <span class="icon">+</span> Add Product
+      <span class="icon">+</span> Agregar Producto
     </button>
   </div>
 
-  <!-- Statistics -->
+  <!-- Estadísticas -->
   <div class="stats-grid">
     <div class="stat-card">
-      <div class="stat-label">Total Products</div>
+      <div class="stat-label">Total de Productos</div>
       <div class="stat-value">{{ filteredProducts().length }}</div>
-      <div class="stat-info">of {{ products().length }} total</div>
+      <div class="stat-info">de {{ products().length }} total</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Total Value</div>
-      <div class="stat-value">\${{ totalValue().toFixed(2) }}</div>
-      <div class="stat-info">Inventory worth</div>
+      <div class="stat-label">Valor Total</div>
+      <div class="stat-value">${{ totalValue().toFixed(2) }}</div>
+      <div class="stat-info">Valor del inventario</div>
     </div>
     <div class="stat-card warning" *ngIf="lowStockCount() > 0">
-      <div class="stat-label">Low Stock Alert</div>
+      <div class="stat-label">Alerta de Stock Bajo</div>
       <div class="stat-value">{{ lowStockCount() }}</div>
-      <div class="stat-info">Products need restocking</div>
+      <div class="stat-info">Productos necesitan reabastecimiento</div>
     </div>
   </div>
 
-  <!-- Filters -->
+  <!-- Filtros -->
   <div class="filters">
     <div class="filter-group">
-      <label>Category:</label>
+      <label>Categoría:</label>
       <div class="filter-buttons">
         <button 
           [class.active]="selectedCategoryFilter() === 'all'"
           (click)="onFilterByCategory('all')">
-          All
+          Todos
         </button>
         @for (category of categories(); track category.id) {
           <button 
@@ -50,16 +50,16 @@
         class="btn-toggle"
         [class.active]="showLowStockOnly()"
         (click)="onToggleLowStock()">
-        <span class="icon">⚠️</span> Low Stock Only
+        <span class="icon">⚠️</span> Solo Stock Bajo
       </button>
     </div>
 
     <button class="btn btn-secondary" (click)="onClearFilters()">
-      Clear Filters
+      Limpiar Filtros
     </button>
   </div>
 
-  <!-- Product Form Modal -->
+  <!-- Modal de Formulario de Producto -->
   @if (showForm()) {
     <div class="modal-overlay" (click)="onCancelForm()">
       <div class="modal-content" (click)="$event.stopPropagation()">
@@ -76,7 +76,7 @@
     </div>
   }
 
-  <!-- Products List -->
+  <!-- Lista de Productos -->
   <app-product-list
     [products]="filteredProducts()"
     (edit)="onEditProduct($event)"
