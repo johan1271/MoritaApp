@@ -1,0 +1,39 @@
+// ============================================
+// SHADOWS & ELEVATION
+// ============================================
+
+// SCSS Variables
+$shadow-none: none;
+$shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+$shadow-default: 0 4px 6px rgba(0, 0, 0, 0.1);
+$shadow-md: 0 6px 12px rgba(0, 0, 0, 0.15);
+$shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.2);
+$shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.3);
+$shadow-2xl: 0 25px 80px rgba(0, 0, 0, 0.35);
+$shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+
+// Colored Shadows
+$shadow-pink: 0 6px 20px rgba(249, 149, 211, 0.4);
+$shadow-purple: 0 6px 20px rgba(155, 89, 182, 0.4);
+$shadow-blue: 0 6px 20px rgba(102, 126, 234, 0.4);
+$shadow-teal: 0 6px 20px rgba(78, 205, 196, 0.4);
+
+// CSS Custom Properties
+:root {
+  --shadow-none: #{$shadow-none};
+  --shadow-xs: #{$shadow-xs};
+  --shadow-sm: #{$shadow-sm};
+  --shadow-default: #{$shadow-default};
+  --shadow-md: #{$shadow-md};
+  --shadow-lg: #{$shadow-lg};
+  --shadow-xl: #{$shadow-xl};
+  --shadow-2xl: #{$shadow-2xl};
+  --shadow-inner: #{$shadow-inner};
+
+  // Colored Shadows
+  --shadow-pink: #{$shadow-pink};
+  --shadow-purple: #{$shadow-purple};
+  --shadow-blue: #{$shadow-blue};
+  --shadow-teal: #{$shadow-teal};
+}
