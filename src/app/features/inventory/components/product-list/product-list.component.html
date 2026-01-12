@@ -1,24 +1,24 @@
 <div class="product-list">
   @if (products().length === 0) {
     <div class="empty-state">
-      <p>No products found</p>
-      <small>Add your first product to get started</small>
+      <p>No se encontraron productos</p>
+      <small>Agrega tu primer producto para comenzar</small>
     </div>
   } @else {
     <div class="table-container">
       <table>
         <thead>
           <tr>
-            <th>Image</th>
-            <th>Name</th>
-            <th>Category</th>
-            <th>Price</th>
-            <th>Cost</th>
-            <th>Profit</th>
+            <th>Imagen</th>
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th>Costo</th>
+            <th>Ganancia</th>
             <th>Stock</th>
-            <th>Min Stock</th>
-            <th>Status</th>
-            <th>Actions</th>
+            <th>Stock Mín.</th>
+            <th>Estado</th>
+            <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -49,20 +49,20 @@
               <td class="min-stock">{{ product.minStock || '-' }}</td>
               <td>
                 <span [class]="'status ' + (product.active ? 'active' : 'inactive')">
-                  {{ product.active ? 'Active' : 'Inactive' }}
+                  {{ product.active ? 'Activo' : 'Inactivo' }}
                 </span>
               </td>
               <td class="actions">
                 <button 
                   class="btn-icon edit" 
                   (click)="onEdit(product)"
-                  title="Edit">
+                  title="Editar">
                   ✏️
                 </button>
                 <button 
                   class="btn-icon delete" 
                   (click)="onDelete(product.id!)"
-                  title="Delete">
+                  title="Eliminar">
                   🗑️
                 </button>
               </td>

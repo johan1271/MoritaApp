@@ -31,7 +31,7 @@ export interface Product {
   name: string;
   description: string;
   price: number;
-  cost?: number; // Cost price for profit calculation
+  cost: number; // Cost price for profit calculation
   stock: number;
   minStock?: number; // Minimum stock level for alerts
   categoryId: string; // Reference to Category

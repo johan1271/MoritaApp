@@ -4,14 +4,14 @@
   </div>
   @if (authService.currentUserSig()) {
     <div class="navbar-menu">
-      <a routerLink="/inventory" routerLinkActive="active" class="nav-link">Products</a>
-      <a routerLink="/categories" routerLinkActive="active" class="nav-link">Categories</a>
-      <a routerLink="/customers" routerLinkActive="active" class="nav-link">Customers</a>
-      <a routerLink="/sales" routerLinkActive="active" class="nav-link">Sales</a>
+      <a routerLink="/inventory" routerLinkActive="active" class="nav-link">Productos</a>
+      <a routerLink="/categories" routerLinkActive="active" class="nav-link">Categorías</a>
+      <a routerLink="/customers" routerLinkActive="active" class="nav-link">Clientes</a>
+      <a routerLink="/sales" routerLinkActive="active" class="nav-link">Ventas</a>
     </div>
     <div class="navbar-user">
       <span class="user-name">{{ authService.currentUserSig()?.displayName || authService.currentUserSig()?.email }}</span>
-      <button class="btn btn-logout" (click)="logout()">Logout</button>
+      <button class="btn btn-logout" (click)="logout()">Cerrar sesión</button>
     </div>
   }
 </nav>

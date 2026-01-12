@@ -19,7 +19,7 @@ export class InventoryComponent implements OnInit {
 
   // State
   products = signal<Product[]>([]);
-  categories = signal<Category[]>([]);
+  categories = this.categoryService.categories$;
   showForm = signal(false);
   selectedProduct = signal<Product | null>(null);
   errorMessage = signal('');
@@ -45,7 +45,7 @@ export class InventoryComponent implements OnInit {
   });
 
   totalValue = computed(() => {
-    return this.filteredProducts().reduce((sum, p) => sum + (p.price * p.stock), 0);
+    return this.filteredProducts().reduce((sum, p) => sum + (p.cost * p.stock), 0);
   });
 
   lowStockCount = computed(() => {
@@ -60,7 +60,6 @@ export class InventoryComponent implements OnInit {
 
   ngOnInit() {
     this.loadProducts();
-    this.loadCategories();
   }
 
   private loadProducts() {
@@ -73,12 +72,6 @@ export class InventoryComponent implements OnInit {
     });
   }
 
-  private loadCategories() {
-    this.categoryService.getActiveCategories().subscribe({
-      next: (categories) => this.categories.set(categories),
-      error: (error) => console.error('Error loading categories:', error)
-    });
-  }
 
   onNewProduct() {
     this.selectedProduct.set(null);

@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import {
   Firestore,
   collection,
@@ -21,9 +21,36 @@ import { Category } from '../models';
 export class CategoryService {
   private firestore = inject(Firestore);
   private categoriesCollection = collection(this.firestore, 'categories');
+  private privateCategories = signal<Category[]>([]);
+
+  categories$ = this.privateCategories.asReadonly();
+
+  constructor() {
+    this.fetchCategories();
+  }
+  
+  /**
+   * Get all categories and store in signal
+   */
+  async fetchCategories() {
+    const q = query(
+      this.categoriesCollection,
+      orderBy('name', 'asc')
+    );
+
+    // Subscribe to real-time updates and update signal
+    collectionData(q, { idField: 'id' }).subscribe({
+      next: (categories) => {
+        this.privateCategories.set(categories as Category[]);
+      },
+      error: (error) => {
+        console.error('Error cargando categorías:', error);
+      }
+    });
+  }
 
   /**
-   * Get all categories
+   * Get all categories (returns Observable from signal)
    */
   getCategories(): Observable<Category[]> {
     const q = query(
@@ -31,6 +58,13 @@ export class CategoryService {
       orderBy('name', 'asc')
     );
     return collectionData(q, { idField: 'id' }) as Observable<Category[]>;
+  }
+
+  /**
+   * Get categories from signal (synchronous)
+   */
+  getCategoriesFromCache(): Category[] {
+    return this.privateCategories();
   }
 
   /**

@@ -14,7 +14,7 @@
       <div class="stat-info">de {{ products().length }} total</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Valor Total</div>
+      <div class="stat-label">Costo Total</div>
       <div class="stat-value">${{ totalValue().toFixed(2) }}</div>
       <div class="stat-info">Valor del inventario</div>
     </div>
@@ -43,15 +43,6 @@
           </button>
         }
       </div>
-    </div>
-
-    <div class="filter-group">
-      <button 
-        class="btn-toggle"
-        [class.active]="showLowStockOnly()"
-        (click)="onToggleLowStock()">
-        <span class="icon">⚠️</span> Solo Stock Bajo
-      </button>
     </div>
 
     <button class="btn btn-secondary" (click)="onClearFilters()">

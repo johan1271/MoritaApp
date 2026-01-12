@@ -15,26 +15,16 @@ import { CategoryFormComponent } from './components/category-form/category-form.
   templateUrl: './categories.component.html',
   styleUrl: './categories.component.scss'
 })
-export class CategoriesComponent implements OnInit {
+export class CategoriesComponent {
   private categoryService = inject(CategoryService);
 
   // State signals
-  categories = signal<Category[]>([]);
+  categories = this.categoryService.categories$;
   showForm = signal(false);
   loading = signal(false);
   errorMessage = signal('');
   editingCategory = signal<Category | null>(null);
 
-  ngOnInit() {
-    this.loadCategories();
-  }
-
-  loadCategories() {
-    this.categoryService.getCategories().subscribe({
-      next: (categories) => this.categories.set(categories),
-      error: (error) => this.errorMessage.set('Error loading categories: ' + error.message)
-    });
-  }
 
   toggleForm() {
     this.showForm.update(show => !show);
@@ -49,7 +39,7 @@ export class CategoriesComponent implements OnInit {
   }
 
   async handleDelete(id: string) {
-    if (confirm('Are you sure you want to delete this category?')) {
+    if (confirm('¿Estás seguro de que deseas eliminar esta categoría?')) {
       try {
         this.loading.set(true);
         await this.categoryService.deleteCategory(id);
@@ -78,7 +68,7 @@ export class CategoriesComponent implements OnInit {
       this.showForm.set(false);
       this.editingCategory.set(null);
     } catch (error: any) {
-      this.errorMessage.set(error.message || 'Error saving category');
+      this.errorMessage.set(error.message || 'Error al guardar la categoría');
     } finally {
       this.loading.set(false);
     }
