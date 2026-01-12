@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import {
   Firestore,
   collection,
@@ -21,16 +21,31 @@ import { Supplier } from '../models';
 export class SupplierService {
   private firestore = inject(Firestore);
   private suppliersCollection = collection(this.firestore, 'suppliers');
+  private privateSuppliers = signal<Supplier[]>([]);
+  suppliers$ = this.privateSuppliers.asReadonly();
+
+  constructor() {
+    this.fetchAllSuppliers();
+  }
 
   /**
    * Get all suppliers
    */
-  getSuppliers(): Observable<Supplier[]> {
+
+  async fetchAllSuppliers() {
     const q = query(
       this.suppliersCollection,
       orderBy('name', 'asc')
     );
-    return collectionData(q, { idField: 'id' }) as Observable<Supplier[]>;
+    collectionData(q, { idField: 'id' }).subscribe({
+      next: (suppliers) => {
+        this.privateSuppliers.set(suppliers as Supplier[]);
+      },
+      error: (error) => {
+        console.error('Error loading suppliers:', error);
+        this.privateSuppliers.set([]);
+      }
+    });
   }
 
   /**
