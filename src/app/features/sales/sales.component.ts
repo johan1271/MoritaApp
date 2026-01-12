@@ -31,7 +31,7 @@ export class SalesComponent implements OnInit {
   private inventoryService = inject(InventoryService);
 
   sales = signal<Sale[]>([]);
-  products = signal<Product[]>([]);
+  products = this.inventoryService.products$;
   customers = signal<Customer[]>([]);
   
   showForm = signal(false);
@@ -114,12 +114,6 @@ export class SalesComponent implements OnInit {
         console.error('Error loading sales:', error);
         this.errorMessage.set('Error al cargar ventas');
       }
-    });
-
-    // Load products
-    this.inventoryService.getProducts().subscribe({
-      next: (products) => this.products.set(products.filter(p => p.active && p.stock > 0)),
-      error: (error) => console.error('Error loading products:', error)
     });
 
     // Load customers

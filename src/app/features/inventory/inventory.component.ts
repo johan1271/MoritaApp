@@ -13,13 +13,14 @@ import { ProductFormComponent } from './components/product-form/product-form.com
   templateUrl: './inventory.component.html',
   styleUrls: ['./inventory.component.scss']
 })
-export class InventoryComponent implements OnInit {
+export class InventoryComponent {
   private inventoryService = inject(InventoryService);
   private categoryService = inject(CategoryService);
 
   // State
-  products = signal<Product[]>([]);
+  products = this.inventoryService.products$;
   categories = this.categoryService.categories$;
+
   showForm = signal(false);
   selectedProduct = signal<Product | null>(null);
   errorMessage = signal('');
@@ -55,20 +56,6 @@ export class InventoryComponent implements OnInit {
   constructor() {
     effect(() => {
       console.log(`Products: ${this.products().length}, Total Value: $${this.totalValue().toFixed(2)}, Low Stock: ${this.lowStockCount()}`);
-    });
-  }
-
-  ngOnInit() {
-    this.loadProducts();
-  }
-
-  private loadProducts() {
-    this.inventoryService.getProducts().subscribe({
-      next: (products) => this.products.set(products),
-      error: (error) => {
-        console.error('Error loading products:', error);
-        this.errorMessage.set('Error loading products');
-      }
     });
   }
 
@@ -119,7 +106,6 @@ export class InventoryComponent implements OnInit {
       this.showForm.set(false);
       this.selectedProduct.set(null);
       this.errorMessage.set('');
-      this.loadProducts();
     } catch (error: any) {
       this.errorMessage.set(error.message || 'Error saving product');
       throw error;
@@ -137,7 +123,6 @@ export class InventoryComponent implements OnInit {
         }
         
         await this.inventoryService.deleteProduct(productId);
-        this.loadProducts();
       } catch (error) {
         console.error('Error deleting product:', error);
         this.errorMessage.set('Error deleting product');
