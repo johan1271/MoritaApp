@@ -1,13 +1,15 @@
 import { Component, input, output, signal, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
-import { Product, Category } from '../../../../core/models';
+import { Product, Category, Supplier } from '../../../../core/models';
 import { ProductFormGroup } from '../../models/product-form';
+import { ImageSelectorComponent } from '../../../../shared/components/image-selector/image-selector.component';
+import { ToggleButtonComponent } from '../../../../shared/components/toggle-button/toggle-button.component';
 
 @Component({
   selector: 'app-product-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ImageSelectorComponent, ToggleButtonComponent],
   templateUrl: './product-form.component.html',
   styleUrls: ['./product-form.component.scss']
 })
@@ -19,9 +21,9 @@ export class ProductFormComponent implements OnInit {
     name: ['', [Validators.required, Validators.minLength(3)]],
     description: ['', [Validators.minLength(10)]],
     price: [0, [Validators.required, Validators.min(0.01)]],
-    cost: [0, [Validators.min(0)]],
-    stock: [0, [Validators.required, Validators.min(0)]],
-    minStock: [0, [Validators.min(0)]],
+    cost: [0, [Validators.required,Validators.min(1000)]],
+    stock: [0, [Validators.required, Validators.min(1)]],
+    minStock: [0, [Validators.required,Validators.min(1)]],
     categoryId: ['', [Validators.required]],
     imageUrl: [''],
     supplierId: [''],
@@ -30,7 +32,7 @@ export class ProductFormComponent implements OnInit {
 
   product = input<Product | null>(null);
   categories = input.required<Category[]>();
-  suppliers = input.required<any[]>(); 
+  suppliers = input.required<Supplier[]>(); 
   
   save = output<any>();
   cancel = output<void>();
@@ -111,33 +113,19 @@ export class ProductFormComponent implements OnInit {
     });
   }
 
-  onFileSelected(event: Event) {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files[0]) {
-      const file = input.files[0];
-      
-      // Validate file type
-      if (!file.type.startsWith('image/')) {
-        this.errorMessage.set('Please select an image file');
-        return;
-      }
+  onFileSelected(file: File): void {
+    this.selectedFile.set(file);
+    this.errorMessage.set('');
 
-      // Validate file size (max 5MB)
-      if (file.size > 5 * 1024 * 1024) {
-        this.errorMessage.set('Image size must be less than 5MB');
-        return;
-      }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      this.imagePreview.set(e.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+  }
 
-      this.selectedFile.set(file);
-      this.errorMessage.set('');
-
-      // Create preview
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        this.imagePreview.set(e.target?.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
+  onImageError(error: string): void {
+    this.errorMessage.set(error);
   }
 
   clearImage() {
