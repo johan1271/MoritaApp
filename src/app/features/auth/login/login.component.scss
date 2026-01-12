@@ -49,31 +49,79 @@
     font-size: $font-size-sm;
   }
 
-  .form-control {
-    width: 100%;
-    padding: $spacing-md;
-    border: 1px solid $border-default;
-    border-radius: $radius-default;
-    font-size: $font-size-base;
-    box-sizing: border-box;
-    transition: all $transition-base;
+  .input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
 
-    &:focus {
-      outline: none;
-      border-color: $border-focus;
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-    }
-
-    &::placeholder {
+    .input-icon {
+      position: absolute;
+      left: $spacing-md;
       color: $gray-400;
+      pointer-events: none;
+      transition: color $transition-base;
     }
 
-    &.invalid {
-      border-color: $border-error;
+    .form-control {
+      width: 100%;
+      padding: $spacing-md;
+      padding-left: 2.75rem;
+      border: 1px solid $border-default;
+      border-radius: $radius-default;
+      font-size: $font-size-base;
+      box-sizing: border-box;
+      transition: all $transition-base;
 
       &:focus {
+        outline: none;
+        border-color: $border-focus;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+
+        ~ .input-icon {
+          color: $accent-blue;
+        }
+      }
+
+      &::placeholder {
+        color: $gray-400;
+      }
+
+      &.invalid {
         border-color: $border-error;
-        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+
+        &:focus {
+          border-color: $border-error;
+          box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+      }
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: $spacing-md;
+      background: none;
+      border: none;
+      color: $gray-500;
+      cursor: pointer;
+      padding: $spacing-xs;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color $transition-base;
+      border-radius: $radius-sm;
+
+      &:hover {
+        color: $gray-700;
+        background: $gray-100;
+      }
+
+      &:focus {
+        outline: none;
+        color: $accent-blue;
+      }
+
+      &:active {
+        transform: scale(0.95);
       }
     }
   }
@@ -103,6 +151,10 @@
     cursor: pointer;
     transition: all $transition-base;
     margin-top: $spacing-sm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: $spacing-sm;
 
     &:disabled {
       opacity: 0.6;

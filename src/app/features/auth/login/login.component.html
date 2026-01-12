@@ -3,27 +3,52 @@
     <h2>Iniciar Sesión</h2>
     <form (ngSubmit)="onSubmit()" [formGroup]="loginForm">
       <div class="form-group">
-        <input
-          type="email"
-          id="email"
-          formControlName="email"
-          class="form-control"
-          [class.invalid]="email.invalid && email.touched"
-          placeholder="Email"
-        />
+        <div class="input-wrapper">
+          <i-lucide 
+            [img]="Mail" 
+            [size]="20" 
+            class="input-icon"
+          ></i-lucide>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            class="form-control"
+            [class.invalid]="email.invalid && email.touched"
+            placeholder="correo@ejemplo.com"
+          />
+        </div>
         @if (email.invalid && email.touched) {
           <span class="error-text">{{ getErrorMessage('email') }}</span>
         }
       </div>
       <div class="form-group">
-        <input
-          type="password"
-          id="password"
-          formControlName="password"
-          class="form-control"
-          [class.invalid]="password.invalid && password.touched"
-          placeholder="Password"
-        />
+        <div class="input-wrapper">
+          <i-lucide 
+            [img]="Lock" 
+            [size]="20" 
+            class="input-icon"
+          ></i-lucide>
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            formControlName="password"
+            class="form-control"
+            [class.invalid]="password.invalid && password.touched"
+            placeholder="Mínimo 6 caracteres"
+          />
+          <button 
+            type="button"
+            class="password-toggle"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          >
+            <i-lucide 
+              [img]="showPassword ? EyeOff : Eye" 
+              [size]="20"
+            ></i-lucide>
+          </button>
+        </div>
         @if (password.invalid && password.touched) {
           <span class="error-text">{{ getErrorMessage('password') }}</span>
         }
@@ -36,7 +61,12 @@
         class="btn btn-primary"
         [disabled]="loginForm.invalid || loading()"
       >
-        {{ loading() ? 'Cargando...' : 'INICIAR SESIÓN' }}
+        @if (loading()) {
+          <span>Cargando...</span>
+        } @else {
+          <i-lucide [img]="LogIn" [size]="20"></i-lucide>
+          <span>INICIAR SESIÓN</span>
+        }
       </button>
     </form>
   </div>

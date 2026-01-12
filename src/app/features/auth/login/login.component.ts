@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { Form, FormControl, FormGroup, FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { LucideAngularModule, Mail, Lock, LogIn, Eye, EyeOff } from 'lucide-angular';
+
 
 interface LoginForm {
   email: string;
@@ -17,7 +19,7 @@ interface LoginFormGroup {
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, RouterModule, ReactiveFormsModule, LucideAngularModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
@@ -26,6 +28,16 @@ export class LoginComponent {
   private router = inject(Router);
 
   fb = inject(NonNullableFormBuilder);
+
+  // Icons
+  readonly Mail = Mail;
+  readonly Lock = Lock;
+  readonly LogIn = LogIn;
+  readonly Eye = Eye;
+  readonly EyeOff = EyeOff;
+
+  // State
+  showPassword = false;
 
   loginForm: FormGroup<LoginFormGroup> = this.fb.group({
     email: this.fb.control('', [Validators.required, Validators.email]),
@@ -57,6 +69,10 @@ export class LoginComponent {
       return 'La contraseña debe tener al menos 6 caracteres';
     }
     return '';
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
   }
 
   async onSubmit() {
