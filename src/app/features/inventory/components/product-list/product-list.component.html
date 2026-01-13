@@ -1,6 +1,7 @@
 <div class="product-list">
   @if (products().length === 0) {
     <div class="empty-state">
+      <i-lucide [img]="Package" [size]="64" class="empty-icon"></i-lucide>
       <p>No se encontraron productos</p>
       <small>Agrega tu primer producto para comenzar</small>
     </div>
@@ -22,13 +23,15 @@
           </tr>
         </thead>
         <tbody>
-          @for (product of products(); track product.id) {
+          @for (product of paginatedProducts(); track product.id) {
             <tr>
               <td>
                 @if (product.imageUrl) {
                   <img [src]="product.imageUrl" [alt]="product.name" class="product-image">
                 } @else {
-                  <div class="no-image">📦</div>
+                  <div class="no-image">
+                    <i-lucide [img]="Package" [size]="24"></i-lucide>
+                  </div>
                 }
               </td>
               <td class="product-name">{{ product.name }}</td>
@@ -53,23 +56,78 @@
                 </span>
               </td>
               <td class="actions">
-                <button 
-                  class="btn-icon edit" 
-                  (click)="onEdit(product)"
-                  title="Editar">
-                  ✏️
-                </button>
-                <button 
-                  class="btn-icon delete" 
-                  (click)="onDelete(product.id!)"
-                  title="Eliminar">
-                  🗑️
-                </button>
+                <app-button
+                  variant="ghost"
+                  size="sm"
+                  [icon]="Edit"
+                  (clicked)="onEdit(product)"
+                />
+                <app-button
+                  variant="ghost"
+                  size="sm"
+                  [icon]="Trash2"
+                  (clicked)="onDelete(product.id!)"
+                />
               </td>
             </tr>
           }
         </tbody>
       </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container">
+      <div class="pagination-info">
+        Mostrando <strong>{{ startItem() }}</strong> a <strong>{{ endItem() }}</strong> de <strong>{{ products().length }}</strong> productos
+      </div>
+
+      <div class="pagination-controls">
+        <app-button
+          variant="ghost"
+          size="sm"
+          [icon]="ChevronsLeft"
+          [disabled]="currentPage() === 1"
+          (clicked)="goToFirstPage()"
+        />
+        <app-button
+          variant="ghost"
+          size="sm"
+          [icon]="ChevronLeft"
+          [disabled]="currentPage() === 1"
+          (clicked)="goToPreviousPage()"
+        />
+
+        <div class="page-numbers">
+          @for (page of getPageNumbers(); track $index) {
+            @if (page === -1) {
+              <span class="ellipsis">...</span>
+            } @else {
+              <button
+                class="page-number"
+                [class.active]="page === currentPage()"
+                (click)="goToPage(page)"
+              >
+                {{ page }}
+              </button>
+            }
+          }
+        </div>
+
+        <app-button
+          variant="ghost"
+          size="sm"
+          [icon]="ChevronRight"
+          [disabled]="currentPage() === totalPages()"
+          (clicked)="goToNextPage()"
+        />
+        <app-button
+          variant="ghost"
+          size="sm"
+          [icon]="ChevronsRight"
+          [disabled]="currentPage() === totalPages()"
+          (clicked)="goToLastPage()"
+        />
+      </div>
     </div>
   }
 </div>
