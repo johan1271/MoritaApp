@@ -1,59 +1,94 @@
 <div class="category-form">
   <h2>{{ category() ? 'Editar Categoría' : 'Nueva Categoría' }}</h2>
   
-  <form (ngSubmit)="onSubmit()">
-    <div class="form-group">
-      <label for="name">Nombre *</label>
-      <input
-        type="text"
-        id="name"
-        class="form-control"
-        [value]="formData().name"
-        (input)="updateField('name', $any($event.target).value)"
-        required
-      >
-    </div>
-
-    <div class="form-group">
-      <label for="description">Descripción</label>
-      <textarea
-        id="description"
-        class="form-control"
-        rows="3"
-        [value]="formData().description"
-        (input)="updateField('description', $any($event.target).value)"
-      ></textarea>
-    </div>
-
-    <div class="form-group">
-      <label for="imageUrl">URL de Imagen</label>
-      <input
-        type="url"
-        id="imageUrl"
-        class="form-control"
-        [value]="formData().imageUrl"
-        (input)="updateField('imageUrl', $any($event.target).value)"
-      >
-    </div>
-
-    <div class="form-group checkbox-group">
-      <label>
+  @if (errorMessage()) {
+    <div class="error-alert">{{ errorMessage() }}</div>
+  }
+  
+  <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()">
+    <!-- Información Básica -->
+    <div class="form-section">
+      <h3>Información Básica</h3>
+      
+      <div class="form-group">
+        <label for="name">Nombre de la Categoría *</label>
         <input
-          type="checkbox"
-          [checked]="formData().active"
-          (change)="updateField('active', $any($event.target).checked)"
+          type="text"
+          id="name"
+          formControlName="name"
+          class="form-control"
+          [class.invalid]="name.invalid && name.touched"
+          placeholder="Ej: Cadenas"
         >
-        Activo
-      </label>
+        @if (name.invalid && name.touched) {
+          <span class="error-text">{{ getErrorMessage('name') }}</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="description">Descripción</label>
+        <textarea
+          id="description"
+          formControlName="description"
+          class="form-control"
+          [class.invalid]="description.invalid && description.touched"
+          rows="3"
+          placeholder="Describe la categoría..."
+        ></textarea>
+        @if (description.invalid && description.touched) {
+          <span class="error-text">{{ getErrorMessage('description') }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Imagen de la Categoría</h3>
+      
+      <app-image-selector
+        helperText="Tamaño máximo: 5MB. Formatos: JPG, PNG, GIF, WebP"
+        [maxSizeMB]="5"
+        [previewUrl]="imagePreview()"
+        [showProgress]="uploadProgress() > 0 && uploadProgress() < 100"
+        [progress]="uploadProgress()"
+        (fileSelected)="onFileSelected($event)"
+        (imageCleared)="clearImage()"
+        (error)="onImageError($event)"
+      />
+    </div>
+
+    <!-- Estado -->
+    <div class="form-section">
+      <h3>Estado de la Categoría</h3>
+      <div class="form-group">
+        <app-toggle-button
+          label="Categoría Activa"
+          formControlName="active"
+          color="success"
+          size="md"
+        />
+        <small class="form-text">Solo las categorías activas son visibles</small>
+      </div>
     </div>
 
     <div class="form-actions">
-      <button type="submit" class="btn btn-primary" [disabled]="loading() || !formData().name.trim()">
-        {{ loading() ? 'Guardando...' : 'Guardar' }}
-      </button>
-      <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="loading()">
-        Cancelar
-      </button>
+      <app-button
+        type="submit"
+        variant="primary"
+        size="md"
+        [label]="loading() ? 'Guardando...' : 'Guardar Categoría'"
+        [icon]="Save"
+        [loading]="loading()"
+        [disabled]="categoryForm.invalid"
+      />
+      <app-button
+        type="button"
+        variant="outline"
+        size="md"
+        label="Cancelar"
+        [icon]="X"
+        [disabled]="loading()"
+        (clicked)="onCancel()"
+      />
     </div>
   </form>
 </div>
