@@ -73,10 +73,13 @@
     </div>
   }
 
+  <div class="list-section">
+    <app-product-list
+      [products]="filteredProducts()"
+      (edit)="onEditProduct($event)"
+      (delete)="onDeleteProduct($event)"
+    />
+  </div>
   <!-- Lista de Productos -->
-  <app-product-list
-    [products]="filteredProducts()"
-    (edit)="onEditProduct($event)"
-    (delete)="onDeleteProduct($event)"
-  />
+
 </div>
