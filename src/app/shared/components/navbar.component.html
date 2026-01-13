@@ -1,17 +1,38 @@
 <nav class="navbar">
   <div class="navbar-brand">
+    <i-lucide [img]="Sparkles" [size]="28" class="brand-icon"></i-lucide>
     <h2>MoritaApp</h2>
   </div>
   @if (authService.currentUserSig()) {
     <div class="navbar-menu">
-      <a routerLink="/inventory" routerLinkActive="active" class="nav-link">Productos</a>
-      <a routerLink="/categories" routerLinkActive="active" class="nav-link">Categorías</a>
-      <a routerLink="/customers" routerLinkActive="active" class="nav-link">Clientes</a>
-      <a routerLink="/sales" routerLinkActive="active" class="nav-link">Ventas</a>
+      <a routerLink="/inventory" routerLinkActive="active" class="nav-link">
+        <i-lucide [img]="Package" [size]="18"></i-lucide>
+        <span>Productos</span>
+      </a>
+      <a routerLink="/categories" routerLinkActive="active" class="nav-link">
+        <i-lucide [img]="Grid3x3" [size]="18"></i-lucide>
+        <span>Categorías</span>
+      </a>
+      <a routerLink="/customers" routerLinkActive="active" class="nav-link">
+        <i-lucide [img]="Users" [size]="18"></i-lucide>
+        <span>Clientes</span>
+      </a>
+      <a routerLink="/sales" routerLinkActive="active" class="nav-link">
+        <i-lucide [img]="ShoppingCart" [size]="18"></i-lucide>
+        <span>Ventas</span>
+      </a>
     </div>
     <div class="navbar-user">
-      <span class="user-name">{{ authService.currentUserSig()?.displayName || authService.currentUserSig()?.email }}</span>
-      <button class="btn btn-logout" (click)="logout()">Cerrar sesión</button>
+      <div class="user-info">
+        <span class="user-name">{{ authService.currentUserSig()?.displayName || authService.currentUserSig()?.email }}</span>
+      </div>
+      <app-button
+        variant="ghost"
+        size="sm"
+        label="Cerrar sesión"
+        [icon]="LogOut"
+        (clicked)="logout()"
+      />
     </div>
   }
 </nav>
