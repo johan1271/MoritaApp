@@ -1,17 +1,15 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Firestore, collection, collectionData, addDoc, updateDoc, deleteDoc, doc, query, orderBy, Timestamp } from '@angular/fire/firestore';
-import { Storage, ref, uploadBytes, getDownloadURL, deleteObject } from '@angular/fire/storage';
-import { Observable } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
 import { Product } from '../models';
+import { FileUploadService } from './file-upload.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class InventoryService {
   private firestore = inject(Firestore);
-  private storage = inject(Storage);
   private productsCollection = collection(this.firestore, 'products');
+  private fileUploadService = inject(FileUploadService);
 
   private privateProducts = signal<Product[]>([]);
   products$ = this.privateProducts.asReadonly();
@@ -82,32 +80,8 @@ export class InventoryService {
       throw error;
     }
   }
-
-  async uploadImage(file: File): Promise<string> {
-    try {
-      const timestamp = Date.now();
-      const fileName = `/uploads/iVGuS5bXG0OzJ7elJcdZQ7zsYgh1/products/${timestamp}_${file.name}`;
-      const storageRef = ref(this.storage, fileName);
-      
-      await uploadBytes(storageRef, file);
-      const downloadURL = await getDownloadURL(storageRef);
-      
-      return downloadURL;
-    } catch (error) {
-      console.error('Error uploading image:', error);
-      throw error;
-    }
-  }
-
-  async deleteImage(imageUrl: string): Promise<void> {
-    try {
-      if (!imageUrl) return;
-      
-      const imageRef = ref(this.storage, imageUrl);
-      await deleteObject(imageRef);
-    } catch (error) {
-      console.error('Error deleting image:', error);
-      // No throw error here as the image might already be deleted
-    }
-  }
 }
+
+  
+
+  
