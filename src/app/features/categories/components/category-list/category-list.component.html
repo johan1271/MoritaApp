@@ -1,47 +1,59 @@
-<div class="categories-table">
-  <table>
-    <thead>
-      <tr>
-        <th>Imagen</th>
-        <th>Nombre</th>
-        <th>Descripción</th>
-        <th>Estado</th>
-        <th>Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (category of categories(); track category.id) {
-        <tr>
-          <td>
-            @if (category.imageUrl) {
-              <img [src]="category.imageUrl" [alt]="category.name" class="category-thumbnail">
-            } @else {
-              <span class="no-image">Sin imagen</span>
-            }
-          </td>
-          <td>{{ category.name }}</td>
-          <td>{{ category.description || '-' }}</td>
-          <td>
-            <span class="status-badge" [class.active]="category.active">
-              {{ category.active ? 'Activo' : 'Inactivo' }}
-            </span>
-          </td>
-          <td class="actions">
-            <button class="btn btn-sm btn-secondary" (click)="onEdit(category)">
-              Editar
-            </button>
-            <button class="btn btn-sm btn-danger" (click)="onDelete(category.id!)">
-              Eliminar
-            </button>
-          </td>
-        </tr>
-      } @empty {
-        <tr>
-          <td colspan="5" class="empty-message">
-            No se encontraron categorías. ¡Agrega tu primera categoría!
-          </td>
-        </tr>
-      }
-    </tbody>
-  </table>
+<div class="category-list">
+  @if (categories().length === 0) {
+    <div class="empty-state">
+      <i-lucide [img]="ImageIcon" [size]="64" class="empty-icon"></i-lucide>
+      <p>No se encontraron categorías</p>
+      <small>Agrega tu primera categoría para comenzar</small>
+    </div>
+  } @else {
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Imagen</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (category of categories(); track category.id) {
+            <tr>
+              <td>
+                @if (category.imageUrl) {
+                  <img [src]="category.imageUrl" [alt]="category.name" class="category-image">
+                } @else {
+                  <div class="no-image">
+                    <i-lucide [img]="ImageIcon" [size]="24"></i-lucide>
+                  </div>
+                }
+              </td>
+              <td class="category-name">{{ category.name }}</td>
+              <td class="category-description">{{ category.description || '-' }}</td>
+              <td>
+                <span [class]="'status ' + (category.active ? 'active' : 'inactive')">
+                  {{ category.active ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td class="actions">
+                <app-button
+                  variant="ghost"
+                  size="sm"
+                  [icon]="Edit"
+                  (clicked)="onEdit(category)"
+                />
+                <app-button
+                  variant="ghost"
+                  size="sm"
+                  [icon]="Trash2"
+                  (clicked)="onDelete(category.id!)"
+                />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
 </div>
