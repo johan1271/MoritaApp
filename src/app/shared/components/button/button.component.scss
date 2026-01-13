@@ -1,4 +1,6 @@
 @use '../../../../styles/variables' as *;
+@use 'sass:color';
+
 
 .btn {
   display: inline-flex;
@@ -70,7 +72,7 @@
     box-shadow: $shadow-md;
 
     &:hover:not(:disabled):not(.btn-loading) {
-      background: linear-gradient(135deg, $primary-pink-dark 0%, darken($primary-pink-dark, 5%) 100%);
+      background: linear-gradient(135deg, $primary-pink-dark 0%, color.adjust($primary-pink-dark, $lightness: -5%) 100%);
       box-shadow: $shadow-lg;
       transform: translateY(-1px);
     }
@@ -87,7 +89,7 @@
     box-shadow: $shadow-md;
 
     &:hover:not(:disabled):not(.btn-loading) {
-      background: linear-gradient(135deg, $secondary-purple-dark 0%, darken($secondary-purple-dark, 5%) 100%);
+      background: linear-gradient(135deg, $secondary-purple-dark 0%, color.adjust($secondary-purple-dark, $lightness: -5%) 100%);
       box-shadow: $shadow-lg;
       transform: translateY(-1px);
     }
@@ -104,7 +106,7 @@
     box-shadow: $shadow-md;
 
     &:hover:not(:disabled):not(.btn-loading) {
-      background: linear-gradient(135deg, $error-dark 0%, darken($error-dark, 5%) 100%);
+      background: linear-gradient(135deg, $error-dark 0%, color.adjust($error-dark, $lightness: -5%) 100%);
       box-shadow: $shadow-lg;
       transform: translateY(-1px);
     }
@@ -121,7 +123,7 @@
     box-shadow: $shadow-md;
 
     &:hover:not(:disabled):not(.btn-loading) {
-      background: linear-gradient(135deg, $success-dark 0%, darken($success-dark, 5%) 100%);
+      background: linear-gradient(135deg, $success-dark 0%, color.adjust($success-dark, $lightness: -5%) 100%);
       box-shadow: $shadow-lg;
       transform: translateY(-1px);
     }
