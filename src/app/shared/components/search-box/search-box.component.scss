@@ -1,0 +1,102 @@
+@use '../../../../styles/variables' as *;
+
+.search-box {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  max-width: 500px;
+  background: $white;
+  border: 1px solid $border-default;
+  border-radius: $radius-default;
+  transition: all $transition-base;
+  padding: $spacing-sm;
+  &.focused {
+    border-color: $primary-pink;
+    box-shadow: 0 0 0 3px rgba(249, 149, 211, 0.1);
+
+    .search-icon {
+      color: $primary-pink;
+    }
+  }
+
+  &:hover:not(.focused) {
+    border-color: $gray-400;
+  }
+
+  .search-icon {
+    color: $gray-400;
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+    transition: all $transition-base;
+  }
+
+  .search-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: $font-size-base;
+    color: $gray-800;
+    outline: none;
+    transition: all $transition-base;
+
+    &::placeholder {
+      color: $gray-400;
+      transition: color $transition-base;
+    }
+
+    &:focus::placeholder {
+      color: $gray-300;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+
+  .clear-button {
+    position: absolute;
+    right: $spacing-sm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: $radius-full;
+    background: $gray-200;
+    cursor: pointer;
+    transition: all $transition-base;
+
+    &:hover:not(:disabled) {
+      background: $error-light;
+      transform: scale(1.1);
+
+      .clear-icon {
+        color: $error;
+      }
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .clear-icon {
+      color: $gray-500;
+      transition: color $transition-base;
+    }
+  }
+
+  @media (max-width: 768px) {
+    max-width: 100%;
+  }
+}

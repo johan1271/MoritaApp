@@ -1,0 +1,25 @@
+<div class="search-box" [class.focused]="isFocused()" [class.has-value]="value()">
+  <lucide-icon [img]="SearchIcon" [size]="'20px'" class="search-icon" />
+  
+  <input
+    type="text"
+    class="search-input"
+    [placeholder]="placeholder()"
+    [value]="value()"
+    [disabled]="disabled()"
+    (input)="onInputChange($any($event.target).value)"
+    (focus)="onFocus()"
+    (blur)="onBlur()"
+  >
+  
+  @if (value()) {
+    <button
+      type="button"
+      class="clear-button"
+      (click)="clearSearch()"
+      [disabled]="disabled()"
+    >
+      <lucide-icon [img]="XIcon" class="clear-icon" />
+    </button>
+  }
+</div>
