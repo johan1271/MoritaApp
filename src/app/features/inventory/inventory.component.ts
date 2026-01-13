@@ -6,6 +6,7 @@ import { Product, Category } from '../../core/models';
 import { ProductListComponent } from './components/product-list/product-list.component';
 import { ProductFormComponent } from './components/product-form/product-form.component';
 import { SupplierService } from '../../core/services/supplier.service';
+import { FileUploadService } from '../../core/services/file-upload.service';
 
 @Component({
   selector: 'app-inventory',
@@ -18,6 +19,7 @@ export class InventoryComponent {
   private inventoryService = inject(InventoryService);
   private categoryService = inject(CategoryService);
   private supplierService = inject(SupplierService);
+  private fileUploadService = inject(FileUploadService);
 
   // State
   products = this.inventoryService.products$;
@@ -86,11 +88,11 @@ export class InventoryComponent {
       // Upload image if provided
       let imageUrl = productData.imageUrl;
       if (productData.file) {
-        imageUrl = await this.inventoryService.uploadImage(productData.file);
+        imageUrl = await this.fileUploadService.uploadFile(productData.file, 'products');
         
         // Delete old image if updating
         if (editing && editing.imageUrl && editing.imageUrl !== imageUrl) {
-          await this.inventoryService.deleteImage(editing.imageUrl);
+          await this.fileUploadService.deleteFile(editing.imageUrl);
         }
       }
       
@@ -122,7 +124,7 @@ export class InventoryComponent {
         
         // Delete image if exists
         if (product?.imageUrl) {
-          await this.inventoryService.deleteImage(product.imageUrl);
+          await this.fileUploadService.deleteFile(product.imageUrl);
         }
         
         await this.inventoryService.deleteProduct(productId);
