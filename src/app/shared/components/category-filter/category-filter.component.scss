@@ -1,0 +1,65 @@
+@use '../../../../styles/variables' as *;
+
+.category-filter {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+
+  .filter-label {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $gray-700;
+  }
+
+  .filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-xs;
+
+    .filter-btn {
+      padding: $spacing-xs $spacing-md;
+      background: $white;
+      border: 2px solid $border-default;
+      border-radius: $radius-full;
+      color: $gray-700;
+      font-size: $font-size-sm;
+      font-weight: $font-weight-medium;
+      cursor: pointer;
+      transition: all $transition-base;
+      white-space: nowrap;
+
+      &:hover {
+        border-color: $primary-pink;
+        color: $primary-pink-dark;
+        background: $primary-pink-lighter;
+      }
+
+      &.active {
+        background: linear-gradient(135deg, $primary-pink 0%, $primary-pink-dark 100%);
+        color: $white;
+        border-color: $primary-pink-dark;
+        box-shadow: $shadow-sm;
+      }
+
+      &:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba($primary-pink, 0.2);
+      }
+
+      &:active {
+        transform: scale(0.98);
+      }
+    }
+  }
+}
+
+@include sm {
+  .category-filter {
+    .filter-buttons {
+      .filter-btn {
+        padding: $spacing-xs $spacing-sm;
+        font-size: $font-size-xs;
+      }
+    }
+  }
+}
