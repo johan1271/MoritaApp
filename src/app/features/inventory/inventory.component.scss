@@ -1,3 +1,5 @@
+@use '../../../styles/variables' as *;
+
 .inventory-container {
   padding: 2rem;
 
@@ -171,6 +173,17 @@
       &:hover {
         background: #5a6268;
       }
+    }
+  }
+
+  .list-section {
+    background: $white;
+    border-radius: $radius-md;
+    box-shadow: $shadow-sm;
+    padding: $spacing-lg;
+
+    @media (max-width: 768px) {
+      padding: $spacing-md;
     }
   }
 
