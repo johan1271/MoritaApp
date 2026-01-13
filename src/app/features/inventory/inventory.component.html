@@ -1,53 +1,58 @@
 <div class="inventory-container">
   <div class="header">
     <h1>Gestión de Inventario</h1>
-    <button class="btn btn-primary" (click)="onNewProduct()">
-      <span class="icon">+</span> Agregar Producto
-    </button>
+    <app-button
+      variant="primary"
+      size="md"
+      label="Agregar Producto"
+      [icon]="Plus"
+      (clicked)="onNewProduct()"
+    />
   </div>
 
   <!-- Estadísticas -->
   <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-label">Total de Productos</div>
-      <div class="stat-value">{{ filteredProducts().length }}</div>
-      <div class="stat-info">de {{ products().length }} total</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Costo Total</div>
-      <div class="stat-value">${{ totalValue().toFixed(2) }}</div>
-      <div class="stat-info">Valor del inventario</div>
-    </div>
-    <div class="stat-card warning" *ngIf="lowStockCount() > 0">
-      <div class="stat-label">Alerta de Stock Bajo</div>
-      <div class="stat-value">{{ lowStockCount() }}</div>
-      <div class="stat-info">Productos necesitan reabastecimiento</div>
-    </div>
+    <app-stats-card
+      label="Total de Productos"
+      [value]="filteredProducts().length"
+      [info]="'de ' + products().length + ' total'"
+      [icon]="Package"
+    />
+    
+    <app-stats-card
+      label="Costo Total"
+      [value]="'$' + totalValue().toFixed(2)"
+      info="Valor del inventario"
+      [icon]="DollarSign"
+      variant="success"
+    />
+    
+    @if (lowStockCount() > 0) {
+      <app-stats-card
+        label="Alerta de Stock Bajo"
+        [value]="lowStockCount()"
+        info="Productos necesitan reabastecimiento"
+        [icon]="null"
+        variant="warning"
+      />
+    }
   </div>
 
   <!-- Filtros -->
   <div class="filters">
-    <div class="filter-group">
-      <label>Categoría:</label>
-      <div class="filter-buttons">
-        <button 
-          [class.active]="selectedCategoryFilter() === 'all'"
-          (click)="onFilterByCategory('all')">
-          Todos
-        </button>
-        @for (category of categories(); track category.id) {
-          <button 
-            [class.active]="selectedCategoryFilter() === category.id"
-            (click)="onFilterByCategory(category.id!)">
-            {{ category.name }}
-          </button>
-        }
-      </div>
-    </div>
+    <app-category-filter
+      [categories]="categories()"
+      [selectedCategory]="selectedCategoryFilter()"
+      (categorySelected)="onFilterByCategory($event)"
+    />
 
-    <button class="btn btn-secondary" (click)="onClearFilters()">
-      Limpiar Filtros
-    </button>
+    <app-button
+      variant="outline"
+      size="sm"
+      label="Limpiar Filtros"
+      [icon]="FilterX"
+      (clicked)="onClearFilters()"
+    />
   </div>
 
   <!-- Modal de Formulario de Producto -->

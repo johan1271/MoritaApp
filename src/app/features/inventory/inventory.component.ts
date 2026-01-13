@@ -6,16 +6,26 @@ import { Product, Category } from '../../core/models';
 import { ProductListComponent } from './components/product-list/product-list.component';
 import { ProductFormComponent } from './components/product-form/product-form.component';
 import { SupplierService } from '../../core/services/supplier.service';
+import { ButtonComponent } from '../../shared/components/button/button.component';
+import { StatsCardComponent } from '../../shared/components/stats-card/stats-card.component';
+import { CategoryFilterComponent } from '../../shared/components/category-filter/category-filter.component';
+import { Plus, Package, DollarSign, FunnelX } from 'lucide-angular';
 import { FileUploadService } from '../../core/services/file-upload.service';
 
 @Component({
   selector: 'app-inventory',
   standalone: true,
-  imports: [CommonModule, ProductListComponent, ProductFormComponent],
+  imports: [CommonModule, ProductListComponent, ProductFormComponent, ButtonComponent, StatsCardComponent, CategoryFilterComponent],
   templateUrl: './inventory.component.html',
   styleUrls: ['./inventory.component.scss']
 })
 export class InventoryComponent {
+  // Icons
+  readonly Plus = Plus;
+  readonly Package = Package;
+  readonly DollarSign = DollarSign;
+  readonly FilterX = FunnelX;
+
   private inventoryService = inject(InventoryService);
   private categoryService = inject(CategoryService);
   private supplierService = inject(SupplierService);
