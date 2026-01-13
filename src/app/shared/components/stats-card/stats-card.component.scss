@@ -4,7 +4,7 @@
   background: $white;
   border-radius: $radius-lg;
   padding: $spacing-lg;
-  box-shadow: $shadow-md;
+  box-shadow: $shadow-sm;
   transition: all $transition-base;
   border: 2px solid transparent;
   display: flex;
@@ -12,7 +12,7 @@
   gap: $spacing-md;
 
   &:hover {
-    box-shadow: $shadow-lg;
+    box-shadow: $shadow-md;
     transform: translateY(-2px);
   }
 
