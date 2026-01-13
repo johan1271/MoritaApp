@@ -1,9 +1,13 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import { Component, signal, inject, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CustomerService } from '../../core/services/customer.service';
 import { Customer } from '../../core/models';
 import { CustomerListComponent } from './components/customer-list/customer-list.component';
 import { CustomerFormComponent } from './components/customer-form/customer-form.component';
+import { ButtonComponent } from '../../shared/components/button/button.component';
+import { SearchBoxComponent } from '../../shared/components/search-box/search-box.component';
+import { DatePickerComponent } from '../../shared/components/date-picker/date-picker.component';
+import { Plus } from 'lucide-angular';
 
 /**
  * Container Component - Manages state and business logic for customers
@@ -11,12 +15,22 @@ import { CustomerFormComponent } from './components/customer-form/customer-form.
 @Component({
   selector: 'app-customers',
   standalone: true,
-  imports: [CommonModule, CustomerListComponent, CustomerFormComponent],
+  imports: [
+    CommonModule,
+    CustomerListComponent,
+    CustomerFormComponent,
+    ButtonComponent,
+    SearchBoxComponent,
+    DatePickerComponent
+  ],
   templateUrl: './customers.component.html',
   styleUrl: './customers.component.scss'
 })
 export class CustomersComponent implements OnInit {
   private customerService = inject(CustomerService);
+
+  // Icons
+  PlusIcon = Plus;
 
   // State signals
   customers = signal<Customer[]>([]);
@@ -24,7 +38,54 @@ export class CustomersComponent implements OnInit {
   loading = signal(false);
   errorMessage = signal('');
   editingCustomer = signal<Customer | null>(null);
+  
+  // Filter signals
+  searchTerm = signal('');
   filterType = signal<'all' | 'individual' | 'business'>('all');
+  activeFilter = signal<'all' | 'active' | 'inactive'>('all');
+  dateFilter = signal<string>('');
+
+  // Computed filtered customers
+  filteredCustomers = computed(() => {
+    let filtered = this.customers();
+
+    // Search filter
+    const search = this.searchTerm().toLowerCase();
+    if (search) {
+      filtered = filtered.filter(customer =>
+        customer.name.toLowerCase().includes(search) ||
+        customer.email?.toLowerCase().includes(search) ||
+        customer.phone?.toLowerCase().includes(search) ||
+        customer.taxId?.toLowerCase().includes(search)
+      );
+    }
+
+    // Type filter
+    const type = this.filterType();
+    if (type !== 'all') {
+      filtered = filtered.filter(customer => customer.type === type);
+    }
+
+    // Active filter
+    const active = this.activeFilter();
+    if (active !== 'all') {
+      filtered = filtered.filter(customer =>
+        active === 'active' ? customer.active : !customer.active
+      );
+    }
+
+    // Date filter
+    const dateStr = this.dateFilter();
+    if (dateStr) {
+      const filterDate = new Date(dateStr);
+      filtered = filtered.filter(customer => {
+        const customerDate = new Date(customer.createdAt);
+        return customerDate >= filterDate;
+      });
+    }
+
+    return filtered;
+  });
 
   ngOnInit() {
     this.loadCustomers();
@@ -93,5 +154,28 @@ export class CustomersComponent implements OnInit {
 
   handleFilterChange(type: 'all' | 'individual' | 'business') {
     this.filterType.set(type);
+  }
+
+  onSearchChange(term: string) {
+    this.searchTerm.set(term);
+  }
+
+  onTypeFilterChange(type: string) {
+    this.filterType.set(type as 'all' | 'individual' | 'business');
+  }
+
+  onActiveFilterChange(filter: string) {
+    this.activeFilter.set(filter as 'all' | 'active' | 'inactive');
+  }
+
+  onDateFilterChange(date: string) {
+    this.dateFilter.set(date);
+  }
+
+  clearFilters() {
+    this.searchTerm.set('');
+    this.filterType.set('all');
+    this.activeFilter.set('all');
+    this.dateFilter.set('');
   }
 }

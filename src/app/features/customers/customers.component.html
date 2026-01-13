@@ -1,9 +1,75 @@
 <div class="customers-container">
-  <div class="header">
+  <!-- Sección 1: Header con título y botón -->
+  <div class="header-section">
     <h1>Clientes</h1>
-    <button class="btn btn-primary" (click)="toggleForm()">
-      <span class="icon">+</span> Agregar Cliente
-    </button>
+    <app-button
+      variant="primary"
+      size="md"
+      label="Agregar Cliente"
+      [icon]="PlusIcon"
+      (clicked)="toggleForm()"
+    />
+  </div>
+
+  <!-- Sección 2: Filtros -->
+  <div class="filters-section">
+    <app-search-box
+      placeholder="Buscar clientes..."
+      [value]="searchTerm()"
+      (searchChange)="onSearchChange($event)"
+    />
+
+    <div class="filter-group">
+      <label for="type-filter">Tipo:</label>
+      <select
+        id="type-filter"
+        class="filter-select"
+        [value]="filterType()"
+        (change)="onTypeFilterChange($any($event.target).value)"
+      >
+        <option value="all">Todos</option>
+        <option value="individual">Individual</option>
+        <option value="business">Empresa</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="active-filter">Estado:</label>
+      <select
+        id="active-filter"
+        class="filter-select"
+        [value]="activeFilter()"
+        (change)="onActiveFilterChange($any($event.target).value)"
+      >
+        <option value="all">Todos</option>
+        <option value="active">Activos</option>
+        <option value="inactive">Inactivos</option>
+      </select>
+    </div>
+
+    <app-date-picker
+      label="Desde:"
+      placeholder="Seleccionar fecha"
+      [value]="dateFilter()"
+      (dateChange)="onDateFilterChange($event)"
+    />
+
+    <app-button
+      variant="outline"
+      size="sm"
+      label="Limpiar Filtros"
+      (clicked)="clearFilters()"
+    />
+  </div>
+
+  <!-- Sección 3: Lista de clientes -->
+  <div class="list-section">
+    <app-customer-list
+      [customers]="filteredCustomers()"
+      [filterType]="filterType()"
+      (edit)="handleEdit($event)"
+      (delete)="handleDelete($event)"
+    />
   </div>
 
   <!-- Modal de Formulario de Cliente -->
@@ -22,35 +88,4 @@
       </div>
     </div>
   }
-
-  <div class="filter-section">
-    <label>Filtrar por tipo:</label>
-    <div class="filter-buttons">
-      <button 
-        class="btn btn-filter" 
-        [class.active]="filterType() === 'all'"
-        (click)="handleFilterChange('all')">
-        Todos
-      </button>
-      <button 
-        class="btn btn-filter" 
-        [class.active]="filterType() === 'individual'"
-        (click)="handleFilterChange('individual')">
-        Individual
-      </button>
-      <button 
-        class="btn btn-filter" 
-        [class.active]="filterType() === 'business'"
-        (click)="handleFilterChange('business')">
-        Empresa
-      </button>
-    </div>
-  </div>
-
-  <app-customer-list
-    [customers]="customers()"
-    [filterType]="filterType()"
-    (edit)="handleEdit($event)"
-    (delete)="handleDelete($event)"
-  />
 </div>
