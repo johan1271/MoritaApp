@@ -12,8 +12,9 @@ import {
   where,
   orderBy
 } from '@angular/fire/firestore';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { Category } from '../models';
+import { CategoryMapper } from '../mappers/category.mapper';
 
 @Injectable({
   providedIn: 'root'
@@ -28,7 +29,7 @@ export class CategoryService {
   constructor() {
     this.fetchCategories();
   }
-  
+
   /**
    * Get all categories and store in signal
    */
@@ -38,9 +39,11 @@ export class CategoryService {
       orderBy('name', 'asc')
     );
 
-    collectionData(q, { idField: 'id' }).subscribe({
+    collectionData(q, { idField: 'id' }).pipe(
+      map(data => CategoryMapper.fromFirestoreList(data))
+    ).subscribe({
       next: (categories) => {
-        this.privateCategories.set(categories as Category[]);
+        this.privateCategories.set(categories);
       },
       error: (error) => {
         console.error('Error cargando categorías:', error);
@@ -57,21 +60,9 @@ export class CategoryService {
   }
 
   /**
-   * Get only active categories
-   */
-  getActiveCategories(): Observable<Category[]> {
-    const q = query(
-      this.categoriesCollection,
-      where('active', '==', true),
-      orderBy('name', 'asc')
-    );
-    return collectionData(q, { idField: 'id' }) as Observable<Category[]>;
-  }
-
-  /**
    * Add a new category
    */
-  async addCategory(category: Omit<Category, 'id' | 'createdAt' | 'updatedAt'>): Promise<void> {
+  async addCategory(category: Partial<Category>): Promise<void> {
     const now = Timestamp.now();
     await addDoc(this.categoriesCollection, {
       ...category,
@@ -84,8 +75,8 @@ export class CategoryService {
    * Update an existing category
    */
   async updateCategory(id: string, category: Partial<Category>): Promise<void> {
-    const categoryDoc = doc(this.firestore, 'categories', id);
-    await updateDoc(categoryDoc, {
+    const data = CategoryMapper.toFirestore(category);
+    await updateDoc(data, {
       ...category,
       updatedAt: Timestamp.now()
     });
