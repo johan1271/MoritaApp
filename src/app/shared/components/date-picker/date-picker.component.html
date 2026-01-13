@@ -1,0 +1,37 @@
+<div class="date-picker-container">
+  @if (label()) {
+    <label class="date-label">{{ label() }}</label>
+  }
+  
+  <div class="date-picker" [class.focused]="isFocused()" [class.has-value]="value()">
+    <lucide-icon [img]="CalendarIcon" [size]="'20'" class="calendar-icon" />
+    
+    <input
+      type="date"
+      class="date-input"
+      [value]="value()"
+      [disabled]="disabled()"
+      [min]="minDate()"
+      [max]="maxDate()"
+      (change)="onDateChange($any($event.target).value)"
+      (focus)="onFocus()"
+      (blur)="onBlur()"
+    >
+    
+    @if (value()) {
+      <span class="date-display">{{ getFormattedDate() }}</span>
+    } @else {
+      <span class="date-placeholder">{{ placeholder() }}</span>
+    }
+    
+    @if (value() && !disabled()) {
+      <button
+        type="button"
+        class="clear-button"
+        (click)="clearDate()"
+      >
+        <lucide-icon [img]="XIcon" class="clear-icon" />
+      </button>
+    }
+  </div>
+</div>
