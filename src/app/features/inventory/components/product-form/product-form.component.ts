@@ -5,16 +5,22 @@ import { Product, Category, Supplier } from '../../../../core/models';
 import { ProductFormGroup } from '../../models/product-form';
 import { ImageSelectorComponent } from '../../../../shared/components/image-selector/image-selector.component';
 import { ToggleButtonComponent } from '../../../../shared/components/toggle-button/toggle-button.component';
+import { ButtonComponent } from '../../../../shared/components/button/button.component';
+import { Save, X } from 'lucide-angular';
 
 @Component({
   selector: 'app-product-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ImageSelectorComponent, ToggleButtonComponent],
+  imports: [CommonModule, ReactiveFormsModule, ImageSelectorComponent, ToggleButtonComponent, ButtonComponent],
   templateUrl: './product-form.component.html',
   styleUrls: ['./product-form.component.scss']
 })
 export class ProductFormComponent implements OnInit {
   fb = inject(NonNullableFormBuilder);
+
+  // Icons
+  readonly Save = Save;
+  readonly X = X;
 
   productForm: FormGroup<ProductFormGroup> = this.fb.group({
     code: ['', [Validators.required, Validators.minLength(3)]],

@@ -202,19 +202,24 @@
     </div>
 
     <div class="form-actions">
-      <button 
-        type="submit" 
-        class="btn btn-primary" 
-        [disabled]="loading() || productForm.invalid">
-        {{ loading() ? 'Guardando...' : 'Guardar Producto' }}
-      </button>
-      <button 
-        type="button" 
-        class="btn btn-secondary" 
-        (click)="onCancel()" 
-        [disabled]="loading()">
-        Cancelar
-      </button>
+      <app-button
+        type="submit"
+        variant="primary"
+        size="md"
+        [label]="loading() ? 'Guardando...' : 'Guardar Producto'"
+        [icon]="Save"
+        [loading]="loading()"
+        [disabled]="productForm.invalid"
+      />
+      <app-button
+        type="button"
+        variant="outline"
+        size="md"
+        label="Cancelar"
+        [icon]="X"
+        [disabled]="loading()"
+        (clicked)="onCancel()"
+      />
     </div>
   </form>
 </div>
