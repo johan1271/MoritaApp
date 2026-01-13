@@ -14,11 +14,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: $spacing-xl;
   padding: $spacing-lg;
   background: $white;
   border-radius: $radius-md;
-  box-shadow: $shadow-sm;
 
   @media (max-width: 768px) {
     flex-direction: column;
