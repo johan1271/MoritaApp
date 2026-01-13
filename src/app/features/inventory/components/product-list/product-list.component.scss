@@ -104,7 +104,7 @@
           transition: all $transition-base;
 
           &:hover {
-            background: $primary-pink-lighter;
+            background: $primary-pink-transparent;
           }
 
           &:last-child {
@@ -159,12 +159,6 @@
             transition: transform $transition-base;
             display: block;
             margin: 0 auto;
-
-            &:hover {
-              transform: scale(1.8);
-              box-shadow: $shadow-xl;
-              z-index: 10;
-            }
           }
 
           .no-image {
