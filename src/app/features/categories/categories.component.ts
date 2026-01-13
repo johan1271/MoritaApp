@@ -1,9 +1,15 @@
-import { Component, signal, inject, OnInit } from '@angular/core';
+import { Component, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { CategoryService } from '../../core/services/category.service';
+import { FileUploadService } from '../../core/services/file-upload.service';
 import { Category } from '../../core/models';
 import { CategoryListComponent } from './components/category-list/category-list.component';
 import { CategoryFormComponent } from './components/category-form/category-form.component';
+import { ButtonComponent } from '../../shared/components/button/button.component';
+import { SearchBoxComponent } from '../../shared/components/search-box/search-box.component';
+import { DatePickerComponent } from '../../shared/components/date-picker/date-picker.component';
+import { Plus } from 'lucide-angular';
 
 /**
  * Container Component - Manages state and business logic for categories
@@ -11,19 +17,84 @@ import { CategoryFormComponent } from './components/category-form/category-form.
 @Component({
   selector: 'app-categories',
   standalone: true,
-  imports: [CommonModule, CategoryListComponent, CategoryFormComponent],
+  imports: [CommonModule, FormsModule, CategoryListComponent, CategoryFormComponent, ButtonComponent, SearchBoxComponent, DatePickerComponent],
   templateUrl: './categories.component.html',
   styleUrl: './categories.component.scss'
 })
 export class CategoriesComponent {
   private categoryService = inject(CategoryService);
+  private fileUploadService = inject(FileUploadService);
+
+  // Icons
+  readonly PlusIcon = Plus;
 
   // State signals
   categories = this.categoryService.categories$;
   showForm = signal(false);
   loading = signal(false);
+  uploadProgress = signal(0);
   errorMessage = signal('');
   editingCategory = signal<Category | null>(null);
+
+  // Filter signals
+  searchTerm = signal('');
+  activeFilter = signal<'all' | 'active' | 'inactive'>('all');
+  dateFilter = signal<string>('');
+
+  // Computed filtered categories
+  filteredCategories = computed(() => {
+    let filtered = this.categories();
+
+    // Filter by search term
+    const search = this.searchTerm().toLowerCase().trim();
+    if (search) {
+      filtered = filtered.filter(cat => 
+        cat.name.toLowerCase().includes(search) ||
+        cat.description?.toLowerCase().includes(search)
+      );
+    }
+
+    // Filter by active status
+    const activeStatus = this.activeFilter();
+    if (activeStatus === 'active') {
+      filtered = filtered.filter(cat => cat.active === true);
+    } else if (activeStatus === 'inactive') {
+      filtered = filtered.filter(cat => cat.active === false);
+    }
+
+    // Filter by date
+    const dateFilterValue = this.dateFilter();
+    if (dateFilterValue) {
+      const filterDate = new Date(dateFilterValue);
+      filterDate.setHours(0, 0, 0, 0);
+      
+      filtered = filtered.filter(cat => {
+        const catDate = new Date(cat.createdAt);
+        catDate.setHours(0, 0, 0, 0);
+        return catDate >= filterDate;
+      });
+    }
+
+    return filtered;
+  });
+
+  onSearchChange(value: string): void {
+    this.searchTerm.set(value);
+  }
+
+  onActiveFilterChange(value: string): void {
+    this.activeFilter.set(value as 'all' | 'active' | 'inactive');
+  }
+
+  onDateFilterChange(value: string): void {
+    this.dateFilter.set(value);
+  }
+
+  clearFilters(): void {
+    this.searchTerm.set('');
+    this.activeFilter.set('all');
+    this.dateFilter.set('');
+  }
 
 
   toggleForm() {
@@ -51,22 +122,46 @@ export class CategoriesComponent {
     }
   }
 
-  async handleSave(categoryData: Partial<Category>) {
+  async handleSave(formData: any) {
     this.loading.set(true);
     this.errorMessage.set('');
+    this.uploadProgress.set(0);
 
     try {
+      let imageUrl = formData.imageUrl || '';
+
+      // Upload image if a file was selected
+      if (formData.file) {
+        imageUrl = await this.fileUploadService.uploadFile(
+          formData.file,
+          'categories',
+          (progress) => {
+            this.uploadProgress.set(progress.progress);
+          }
+        );
+      }
+
+      const categoryData: Partial<Category> = {
+        name: formData.name,
+        description: formData.description || '',
+        imageUrl,
+        active: formData.active
+      };
+
       const editing = this.editingCategory();
       if (editing && editing.id) {
+        // Delete old image if a new one was uploaded
+        if (formData.file && editing.imageUrl) {
+          await this.fileUploadService.deleteFile(editing.imageUrl);
+        }
         await this.categoryService.updateCategory(editing.id, categoryData);
       } else {
-        await this.categoryService.addCategory({
-          ...categoryData,
-          active: true
-        } as Omit<Category, 'id' | 'createdAt' | 'updatedAt'>);
+        await this.categoryService.addCategory(categoryData as Omit<Category, 'id' | 'createdAt' | 'updatedAt'>);
       }
+      
       this.showForm.set(false);
       this.editingCategory.set(null);
+      this.uploadProgress.set(0);
     } catch (error: any) {
       this.errorMessage.set(error.message || 'Error al guardar la categoría');
     } finally {

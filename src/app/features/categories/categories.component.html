@@ -1,9 +1,60 @@
 <div class="categories-container">
-  <div class="header">
+  <!-- Sección 1: Header con título y botón -->
+  <div class="header-section">
     <h1>Categorías</h1>
-    <button class="btn btn-primary" (click)="toggleForm()">
-      <span class="icon">+</span> Agregar Categoría
-    </button>
+    <app-button
+      variant="primary"
+      size="md"
+      label="Agregar Categoría"
+      [icon]="PlusIcon"
+      (clicked)="toggleForm()"
+    />
+  </div>
+
+  <!-- Sección 2: Filtros -->
+  <div class="filters-section">
+    <app-search-box
+      placeholder="Buscar categorías..."
+      [value]="searchTerm()"
+      (searchChange)="onSearchChange($event)"
+    />
+
+    <div class="filter-group">
+      <label for="active-filter">Estado:</label>
+      <select
+        id="active-filter"
+        class="filter-select"
+        [value]="activeFilter()"
+        (change)="onActiveFilterChange($any($event.target).value)"
+      >
+        <option value="all">Todos</option>
+        <option value="active">Activos</option>
+        <option value="inactive">Inactivos</option>
+      </select>
+    </div>
+
+    <app-date-picker
+      label="Desde:"
+      placeholder="Seleccionar fecha"
+      [value]="dateFilter()"
+      (dateChange)="onDateFilterChange($event)"
+    />
+
+    <app-button
+      variant="outline"
+      size="sm"
+      label="Limpiar Filtros"
+      (clicked)="clearFilters()"
+    />
+  </div>
+
+  <!-- Sección 3: Lista de categorías -->
+  <div class="list-section">
+    <app-category-list
+      [categories]="filteredCategories()"
+      (edit)="handleEdit($event)"
+      (delete)="handleDelete($event)"
+    />
   </div>
 
   <!-- Modal de Formulario de Categoría -->
@@ -22,10 +73,4 @@
       </div>
     </div>
   }
-
-  <app-category-list
-    [categories]="categories()"
-    (edit)="handleEdit($event)"
-    (delete)="handleDelete($event)"
-  />
 </div>
