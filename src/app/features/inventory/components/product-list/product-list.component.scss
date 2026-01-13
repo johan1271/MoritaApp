@@ -3,7 +3,6 @@
 .product-list {
   background: $white;
   border-radius: $radius-lg;
-  box-shadow: $shadow-lg;
   overflow: hidden;
 
   .empty-state {
@@ -39,15 +38,11 @@
       table-layout: fixed;
 
       thead {
-        background: linear-gradient(
-          135deg,
-          rgba($primary-pink-lighter, 0%),
-          rgba($primary-pink, 0.1) 100%
-        );
+        background: $primary-pink-transparent;
         border-bottom: 2px solid $primary-pink;
 
         th {
-          padding: $spacing-sm $spacing-md;
+          padding: $spacing-md $spacing-lg;
           text-align: left;
           font-weight: $font-weight-bold;
           color: $primary-pink-dark;
@@ -308,7 +303,6 @@
     justify-content: space-between;
     align-items: center;
     padding: $spacing-lg $spacing-xl;
-    background: $gray-50;
     border-top: 1px solid $border-default;
     flex-wrap: wrap;
     gap: $spacing-md;
