@@ -3,7 +3,8 @@ import { CommonModule } from '@angular/common';
 import { Form, FormControl, FormGroup, FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
-import { LucideAngularModule, Mail, Lock, LogIn, Eye, EyeOff } from 'lucide-angular';
+import { LucideAngularModule, Mail, Lock, LogIn, Eye, EyeOff, Sparkles } from 'lucide-angular';
+import { ButtonComponent } from '../../../shared/components/button/button.component';
 
 
 interface LoginForm {
@@ -19,22 +20,23 @@ interface LoginFormGroup {
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, ReactiveFormsModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterModule, ReactiveFormsModule, LucideAngularModule, ButtonComponent],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
 export class LoginComponent {
+  // Icons
+  readonly Mail = Mail;
+  readonly Lock = Lock;
+  readonly Eye = Eye;
+  readonly EyeOff = EyeOff;
+  readonly LogIn = LogIn;
+  readonly Sparkles = Sparkles;
+
   private authService = inject(AuthService);
   private router = inject(Router);
 
   fb = inject(NonNullableFormBuilder);
-
-  // Icons
-  readonly Mail = Mail;
-  readonly Lock = Lock;
-  readonly LogIn = LogIn;
-  readonly Eye = Eye;
-  readonly EyeOff = EyeOff;
 
   // State
   showPassword = false;
