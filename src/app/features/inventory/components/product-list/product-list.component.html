@@ -76,58 +76,12 @@
     </div>
 
     <!-- Pagination -->
-    <div class="pagination-container">
-      <div class="pagination-info">
-        Mostrando <strong>{{ startItem() }}</strong> a <strong>{{ endItem() }}</strong> de <strong>{{ products().length }}</strong> productos
-      </div>
-
-      <div class="pagination-controls">
-        <app-button
-          variant="ghost"
-          size="sm"
-          [icon]="ChevronsLeft"
-          [disabled]="currentPage() === 1"
-          (clicked)="goToFirstPage()"
-        />
-        <app-button
-          variant="ghost"
-          size="sm"
-          [icon]="ChevronLeft"
-          [disabled]="currentPage() === 1"
-          (clicked)="goToPreviousPage()"
-        />
-
-        <div class="page-numbers">
-          @for (page of getPageNumbers(); track $index) {
-            @if (page === -1) {
-              <span class="ellipsis">...</span>
-            } @else {
-              <button
-                class="page-number"
-                [class.active]="page === currentPage()"
-                (click)="goToPage(page)"
-              >
-                {{ page }}
-              </button>
-            }
-          }
-        </div>
-
-        <app-button
-          variant="ghost"
-          size="sm"
-          [icon]="ChevronRight"
-          [disabled]="currentPage() === totalPages()"
-          (clicked)="goToNextPage()"
-        />
-        <app-button
-          variant="ghost"
-          size="sm"
-          [icon]="ChevronsRight"
-          [disabled]="currentPage() === totalPages()"
-          (clicked)="goToLastPage()"
-        />
-      </div>
-    </div>
+    <app-pagination
+      [totalItems]="products().length"
+      [currentPage]="currentPage()"
+      [itemsPerPage]="itemsPerPage()"
+      itemLabel="productos"
+      (pageChange)="onPageChange($event)"
+    />
   }
 </div>
