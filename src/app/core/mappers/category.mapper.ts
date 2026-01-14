@@ -1,15 +1,30 @@
 import { Category } from '../models';
+import { BaseMapper } from './base.mapper';
+
+/**
+ * External Category Model
+ * Representa la estructura de datos tal como viene de la fuente externa
+ */
+export interface ExternalCategory {
+  id?: string;
+  name: string;
+  description?: string;
+  imageUrl?: string;
+  active: boolean;
+  createdAt: any; // Timestamp object with toDate() method
+  updatedAt: any; // Timestamp object with toDate() method
+}
 
 /**
  * Category Mapper
- * Transforma datos entre Firebase y el modelo de dominio de la aplicación
+ * Transforma datos entre fuentes externas y el modelo de dominio de categorías
  */
-export class CategoryMapper {
+export class CategoryMapper extends BaseMapper<Category, ExternalCategory> {
   /**
-   * Convierte datos de Firebase (con Timestamp) a modelo de dominio (con Date)
-   * Maneja diferentes formatos de fecha que puedan venir del backend
+   * Convierte datos externos a modelo de categoría
+   * Maneja diferentes formatos de fecha que puedan venir de la fuente externa
    */
-  static fromFirestore(data: any): Category {
+  fromExternal(data: ExternalCategory): Category {
     return {
       id: data.id,
       name: data.name || '',
@@ -22,47 +37,10 @@ export class CategoryMapper {
   }
 
   /**
-   * Convierte lista de datos de Firebase a modelos de dominio
+   * Prepara modelo de categoría para enviar a fuente externa
+   * Remueve campos que se manejan automáticamente (id, timestamps)
    */
-  static fromFirestoreList(dataList: any[]): Category[] {
-    return dataList.map(data => this.fromFirestore(data));
-  }
-
-  /**
-   * Prepara datos del modelo de dominio para enviar a Firebase
-   * Remueve campos que Firebase maneja automáticamente
-   */
-  static toFirestore(category: Partial<Category>): any {
-    const { id, createdAt, updatedAt, ...data } = category as any;
-    return data;
-  }
-
-  /**
-   * Convierte diferentes formatos de fecha a Date
-   * Soporta: Timestamp de Firestore, ISO string, number, Date
-   */
-  private static toDate(dateValue: any): Date {
-    // Si no existe, retorna fecha actual
-    if (!dateValue) {
-      return new Date();
-    }
-
-    // Si es un Timestamp de Firestore (tiene método toDate)
-    if (dateValue?.toDate && typeof dateValue.toDate === 'function') {
-      return dateValue.toDate();
-    }
-
-    // Si es un string ISO o timestamp numérico
-    if (typeof dateValue === 'string' || typeof dateValue === 'number') {
-      return new Date(dateValue);
-    }
-
-    // Si ya es un Date
-    if (dateValue instanceof Date) {
-      return dateValue;
-    }
-
-    // Fallback
-    return new Date();
+  toExternal(category: Partial<Category>): Partial<ExternalCategory> {
+    return this.removeFields(category as any, ['id', 'createdAt', 'updatedAt']);
   }
 }
