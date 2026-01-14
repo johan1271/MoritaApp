@@ -1,0 +1,95 @@
+@use '../../../../styles/variables' as *;
+
+.pagination-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $spacing-lg $spacing-xl;
+  border-top: 1px solid $border-default;
+  flex-wrap: wrap;
+  gap: $spacing-md;
+
+  .pagination-info {
+    color: $gray-600;
+    font-size: $font-size-sm;
+
+    strong {
+      color: $primary-pink-dark;
+      font-weight: $font-weight-bold;
+    }
+  }
+
+  .pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+
+    .page-numbers {
+      display: flex;
+      gap: $spacing-xs;
+      align-items: center;
+
+      .ellipsis {
+        color: $gray-500;
+        padding: 0 $spacing-xs;
+        font-weight: $font-weight-bold;
+      }
+
+      .page-number {
+        min-width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: $white;
+        border: 2px solid $border-default;
+        border-radius: $radius-default;
+        color: $gray-700;
+        font-weight: $font-weight-semibold;
+        font-size: $font-size-sm;
+        cursor: pointer;
+        transition: all $transition-base;
+
+        &:hover:not(.active) {
+          border-color: $primary-pink;
+          color: $primary-pink-dark;
+          background: $primary-pink-lighter;
+        }
+
+        &.active {
+          background: linear-gradient(
+            135deg,
+            $primary-pink 0%,
+            $primary-pink-dark 100%
+          );
+          color: $white;
+          border-color: $primary-pink-dark;
+          box-shadow: $shadow-pink;
+          cursor: default;
+        }
+
+        &:active:not(.active) {
+          transform: scale(0.95);
+        }
+      }
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .pagination-container {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: $spacing-md;
+
+    .pagination-controls {
+      .page-numbers .page-number {
+        min-width: 32px;
+        height: 32px;
+        font-size: $font-size-xs;
+      }
+    }
+  }
+}
