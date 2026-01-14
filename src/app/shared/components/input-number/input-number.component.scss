@@ -1,0 +1,116 @@
+@use '../../../../styles/variables' as *;
+
+.input-number-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+
+  label {
+    display: block;
+    margin-bottom: $spacing-xs;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $gray-700;
+
+    .required {
+      color: $error;
+      margin-left: $spacing-xs;
+    }
+  }
+
+  .input-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    .prefix,
+    .suffix {
+      position: absolute;
+      font-size: $font-size-sm;
+      font-weight: $font-weight-semibold;
+      color: $gray-600;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .prefix {
+      left: $spacing-md;
+    }
+
+    .suffix {
+      right: $spacing-md;
+    }
+  }
+
+  input {
+    width: 100%;
+    padding: $spacing-sm $spacing-md;
+    border: 2px solid $border-default;
+    border-radius: $radius-default;
+    font-size: $font-size-sm;
+    color: $gray-700;
+    transition: all $transition-base;
+    font-family: inherit;
+
+    &.has-prefix {
+      padding-left: calc($spacing-md + 20px);
+    }
+
+    &.has-suffix {
+      padding-right: calc($spacing-md + 30px);
+    }
+
+    &::placeholder {
+      color: $gray-400;
+    }
+
+    &:focus,
+    &.focused {
+      outline: none;
+      border-color: $primary-pink;
+      box-shadow: $shadow-pink;
+    }
+
+    &.error {
+      border-color: $error;
+      
+      &:focus {
+        box-shadow: 0 0 0 3px rgba($error, 0.1);
+      }
+    }
+
+    &:disabled {
+      background: $gray-100;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    // Remove default number input spinners in Chrome/Safari
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    // Remove default number input spinners in Firefox
+    &[type='number'] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+  }
+
+  .helper-text {
+    display: block;
+    margin-top: $spacing-xs;
+    font-size: $font-size-xs;
+    color: $gray-500;
+  }
+
+  .error-message {
+    display: block;
+    margin-top: $spacing-xs;
+    font-size: $font-size-xs;
+    color: $error;
+    font-weight: $font-weight-medium;
+  }
+}
