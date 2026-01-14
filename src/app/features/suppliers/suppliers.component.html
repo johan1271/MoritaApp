@@ -1,5 +1,4 @@
 <div class="suppliers-container">
-  <!-- Sección 1: Header con título y botón -->
   <div class="header-section">
     <h1>Proveedores</h1>
     <app-button
@@ -11,7 +10,6 @@
     />
   </div>
 
-  <!-- Sección 2: Filtros -->
   <div class="filters-section">
     <app-search-box
       placeholder="Buscar proveedores..."
@@ -48,7 +46,6 @@
     />
   </div>
 
-  <!-- Sección 3: Lista de proveedores -->
   <div class="list-section">
     <app-supplier-list
       [suppliers]="filteredSuppliers()"
@@ -57,7 +54,6 @@
     />
   </div>
 
-  <!-- Modal de Formulario de Proveedor -->
   @if (showForm()) {
     <div class="modal-overlay" (click)="handleCancel()">
       <div class="modal-content" (click)="$event.stopPropagation()">
