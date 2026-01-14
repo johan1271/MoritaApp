@@ -12,8 +12,9 @@ import {
   where,
   orderBy
 } from '@angular/fire/firestore';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { Customer } from '../models';
+import { CustomerMapper, ExternalCustomer } from '../mappers/customer.mapper';
 
 @Injectable({
   providedIn: 'root'
@@ -30,7 +31,9 @@ export class CustomerService {
       this.customersCollection,
       orderBy('name', 'asc')
     );
-    return collectionData(q, { idField: 'id' }) as Observable<Customer[]>;
+    return collectionData(q, { idField: 'id' }).pipe(
+      map(data => new CustomerMapper().fromExternalList(data as ExternalCustomer[]))
+    );
   }
 
   /**
@@ -42,7 +45,9 @@ export class CustomerService {
       where('active', '==', true),
       orderBy('name', 'asc')
     );
-    return collectionData(q, { idField: 'id' }) as Observable<Customer[]>;
+    return collectionData(q, { idField: 'id' }).pipe(
+      map(data => new CustomerMapper().fromExternalList(data as ExternalCustomer[]))
+    );
   }
 
   /**
@@ -55,7 +60,9 @@ export class CustomerService {
       where('active', '==', true),
       orderBy('name', 'asc')
     );
-    return collectionData(q, { idField: 'id' }) as Observable<Customer[]>;
+    return collectionData(q, { idField: 'id' }).pipe(
+      map(data => new CustomerMapper().fromExternalList(data as ExternalCustomer[]))
+    );
   }
 
   /**
@@ -75,8 +82,9 @@ export class CustomerService {
    */
   async updateCustomer(id: string, customer: Partial<Customer>): Promise<void> {
     const customerDoc = doc(this.firestore, 'customers', id);
+    const data = new CustomerMapper().toExternal(customer);
     await updateDoc(customerDoc, {
-      ...customer,
+      ...data,
       updatedAt: Timestamp.now()
     });
   }

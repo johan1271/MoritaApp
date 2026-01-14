@@ -14,7 +14,7 @@ import {
 } from '@angular/fire/firestore';
 import { Observable, map } from 'rxjs';
 import { Category } from '../models';
-import { CategoryMapper } from '../mappers/category.mapper';
+import { CategoryMapper, ExternalCategory } from '../mappers/category.mapper';
 
 @Injectable({
   providedIn: 'root'
@@ -40,7 +40,7 @@ export class CategoryService {
     );
 
     collectionData(q, { idField: 'id' }).pipe(
-      map(data => CategoryMapper.fromFirestoreList(data))
+      map(data => new CategoryMapper().fromExternalList(data as ExternalCategory[]))
     ).subscribe({
       next: (categories) => {
         this.privateCategories.set(categories);
@@ -75,9 +75,10 @@ export class CategoryService {
    * Update an existing category
    */
   async updateCategory(id: string, category: Partial<Category>): Promise<void> {
-    const data = CategoryMapper.toFirestore(category);
-    await updateDoc(data, {
-      ...category,
+    const categoryDoc = doc(this.firestore, 'categories', id);
+    const data = new CategoryMapper().toExternal(category);
+    await updateDoc(categoryDoc, {
+      ...data,
       updatedAt: Timestamp.now()
     });
   }
