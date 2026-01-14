@@ -49,7 +49,6 @@ export class ProductFormComponent implements OnInit {
   imagePreview = signal<string>('');
   uploadProgress = signal(0);
   loading = signal(false);
-  errorMessage = signal('');
 
   // Getters for form controls
   get code() { return this.productForm.controls.code; }
@@ -123,17 +122,12 @@ export class ProductFormComponent implements OnInit {
 
   onFileSelected(file: File): void {
     this.selectedFile.set(file);
-    this.errorMessage.set('');
 
     const reader = new FileReader();
     reader.onload = (e) => {
       this.imagePreview.set(e.target?.result as string);
     };
     reader.readAsDataURL(file);
-  }
-
-  onImageError(error: string): void {
-    this.errorMessage.set(error);
   }
 
   clearImage() {
@@ -145,12 +139,10 @@ export class ProductFormComponent implements OnInit {
   async onSubmit() {
     if (this.productForm.invalid) {
       this.productForm.markAllAsTouched();
-      this.errorMessage.set('Por favor completa todos los campos requeridos correctamente');
       return;
     }
 
     this.loading.set(true);
-    this.errorMessage.set('');
 
     try {
       const dataToSave = {
@@ -159,7 +151,6 @@ export class ProductFormComponent implements OnInit {
       };
       this.save.emit(dataToSave);
     } catch (error: any) {
-      this.errorMessage.set(error.message || 'Error saving product');
       this.loading.set(false);
     }
   }

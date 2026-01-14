@@ -4,10 +4,6 @@
     <h2>{{ product() ? 'Editar Producto' : 'Agregar Producto' }}</h2>
   </div>
 
-  @if (errorMessage()) {
-    <div class="error-alert">{{ errorMessage() }}</div>
-  }
-  
   <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
 
     <div class="form-content">
@@ -138,7 +134,6 @@
         [progress]="uploadProgress()"
         (fileSelected)="onFileSelected($event)"
         (imageCleared)="clearImage()"
-        (error)="onImageError($event)"
       />
     </div>
 
