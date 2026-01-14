@@ -8,14 +8,15 @@ import { ProductFormComponent } from './components/product-form/product-form.com
 import { SupplierService } from '../../core/services/supplier.service';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { StatsCardComponent } from '../../shared/components/stats-card/stats-card.component';
-import { CategoryFilterComponent } from '../../shared/components/category-filter/category-filter.component';
+import { SearchBoxComponent } from '../../shared/components/search-box/search-box.component';
+import { SelectComponent, SelectOption } from '../../shared/components/select/select.component';
 import { Plus, Package, DollarSign, FunnelX } from 'lucide-angular';
 import { FileUploadService } from '../../core/services/file-upload.service';
 
 @Component({
   selector: 'app-inventory',
   standalone: true,
-  imports: [CommonModule, ProductListComponent, ProductFormComponent, ButtonComponent, StatsCardComponent, CategoryFilterComponent],
+  imports: [CommonModule, ProductListComponent, ProductFormComponent, ButtonComponent, StatsCardComponent, SearchBoxComponent, SelectComponent],
   templateUrl: './inventory.component.html',
   styleUrls: ['./inventory.component.scss']
 })
@@ -39,12 +40,23 @@ export class InventoryComponent {
   showForm = signal(false);
   selectedProduct = signal<Product | null>(null);
   errorMessage = signal('');
+  searchTerm = signal('');
   selectedCategoryFilter = signal<string>('all');
-  showLowStockOnly = signal(false);
+  stockFilter = signal<string>('all');
 
   // Computed
   filteredProducts = computed(() => {
     let filtered = this.products();
+
+    // Filter by search term
+    const search = this.searchTerm().toLowerCase();
+    if (search) {
+      filtered = filtered.filter(p => 
+        p.name.toLowerCase().includes(search) ||
+        p.code?.toLowerCase().includes(search) ||
+        p.description?.toLowerCase().includes(search)
+      );
+    }
 
     // Filter by category
     const categoryId = this.selectedCategoryFilter();
@@ -52,13 +64,34 @@ export class InventoryComponent {
       filtered = filtered.filter(p => p.categoryId === categoryId);
     }
 
-    // Filter by low stock
-    if (this.showLowStockOnly()) {
+    // Filter by stock status
+    const stockStatus = this.stockFilter();
+    if (stockStatus === 'low') {
       filtered = filtered.filter(p => p.minStock && p.stock <= p.minStock);
+    } else if (stockStatus === 'out') {
+      filtered = filtered.filter(p => p.stock === 0);
+    } else if (stockStatus === 'available') {
+      filtered = filtered.filter(p => p.stock > 0);
     }
 
     return filtered.sort((a, b) => a.name.localeCompare(b.name));
   });
+
+  // Computed options for select
+  categoryOptions = computed<SelectOption[]>(() => {
+    const categories = this.categories();
+    return [
+      { label: 'Todas las categorías', value: 'all' },
+      ...categories.map(c => ({ label: c.name, value: c.id! }))
+    ];
+  });
+
+  stockOptions = computed<SelectOption[]>(() => [
+    { label: 'Todos', value: 'all' },
+    { label: 'Disponible', value: 'available' },
+    { label: 'Stock Bajo', value: 'low' },
+    { label: 'Agotado', value: 'out' }
+  ]);
 
   totalValue = computed(() => {
     return this.filteredProducts().reduce((sum, p) => sum + (p.cost * p.stock), 0);
@@ -110,6 +143,7 @@ export class InventoryComponent {
       const dataToSave = {
         ...productData,
         imageUrl,
+        categoryName: this.categories().find(c => c.id === productData.categoryId)?.name || ''
       };
 
       if (editing && editing.id) {
@@ -145,16 +179,21 @@ export class InventoryComponent {
     }
   }
 
-  onFilterByCategory(categoryId: string) {
+  onSearchChange(search: string) {
+    this.searchTerm.set(search);
+  }
+
+  onCategoryFilterChange(categoryId: string) {
     this.selectedCategoryFilter.set(categoryId);
   }
 
-  onToggleLowStock() {
-    this.showLowStockOnly.update(show => !show);
+  onStockFilterChange(status: string) {
+    this.stockFilter.set(status);
   }
 
   onClearFilters() {
+    this.searchTerm.set('');
     this.selectedCategoryFilter.set('all');
-    this.showLowStockOnly.set(false);
+    this.stockFilter.set('all');
   }
 }
