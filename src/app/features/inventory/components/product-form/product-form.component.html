@@ -15,35 +15,21 @@
       <h3>Información Básica</h3>
       
       <div class="form-row">
-        <div class="form-group">
-          <label for="name">Nombre del Producto *</label>
-          <input
-            type="text"
-            id="name"
-            formControlName="name"
-            class="form-control"
-            [class.invalid]="name.invalid && name.touched"
-            placeholder="Ej: Cadena Ref 001"
-          >
-          @if (name.invalid && name.touched) {
-            <span class="error-text">{{ getErrorMessage('name') }}</span>
-          }
-        </div>
+        <app-input-text
+          label="Nombre del Producto"
+          placeholder="Ej: Cadena Ref 001"
+          [required]="true"
+          [errorMessage]="getErrorMessage('name')"
+          formControlName="name"
+        />
 
-        <div class="form-group">
-          <label for="code">Codigo *</label>
-          <input
-            type="text"
-            id="code"
-            formControlName="code"
-            class="form-control"
-            [class.invalid]="code.invalid && code.touched"
-            placeholder="Ej: Cadena Ref 001"
-          >
-          @if (code.invalid && code.touched) {
-            <span class="error-text">{{ getErrorMessage('code') }}</span>
-          }
-        </div>
+        <app-input-text
+          label="Código"
+          placeholder="Ej: PROD-001"
+          [required]="true"
+          [errorMessage]="getErrorMessage('code')"
+          formControlName="code"
+        />
 
         <div class="form-group">
           <label for="category">Categoría *</label>
@@ -84,20 +70,13 @@
         </div>
       </div>
 
-      <div class="form-group">
-        <label for="description">Descripción</label>
-        <textarea
-          id="description"
-          formControlName="description"
-          class="form-control"
-          [class.invalid]="description.invalid && description.touched"
-          rows="3"
-          placeholder="Describe las características del producto..."
-        ></textarea>
-        @if (description.invalid && description.touched) {
-          <span class="error-text">{{ getErrorMessage('description') }}</span>
-        }
-      </div>
+      <app-input-text
+        label="Descripción"
+        placeholder="Describe las características del producto..."
+        [rows]="3"
+        [errorMessage]="getErrorMessage('description')"
+        formControlName="description"
+      />
     </div>
 
     <!-- Precios e Inventario -->
@@ -105,74 +84,46 @@
       <h3>Precios e Inventario</h3>
       
       <div class="form-row">
-        <div class="form-group">
-          <label for="price">Precio de Venta * ($)</label>
-          <input
-            type="number"
-            id="price"
-            formControlName="price"
-            class="form-control"
-            [class.invalid]="price.invalid && price.touched"
-            min="0"
-            step="0.01"
-            placeholder="0.00"
-          >
-          @if (price.invalid && price.touched) {
-            <span class="error-text">{{ getErrorMessage('price') }}</span>
-          }
-        </div>
+        <app-input-number
+          label="Precio de Venta"
+          placeholder="0.00"
+          [required]="true"
+          [min]="0.01"
+          [step]="0.01"
+          prefix="$"
+          [errorMessage]="getErrorMessage('price')"
+          formControlName="price"
+        />
 
-        <div class="form-group">
-          <label for="cost">Costo ($)</label>
-          <input
-            type="number"
-            id="cost"
-            formControlName="cost"
-            class="form-control"
-            [class.invalid]="cost.invalid && cost.touched"
-            min="0"
-            placeholder="0"
-          >
-          @if (cost.invalid && cost.touched) {
-            <span class="error-text">{{ getErrorMessage('cost') }}</span>
-          }
-          <small class="form-text">Precio de costo para cálculo de ganancia</small>
-        </div>
+        <app-input-number
+          label="Costo"
+          placeholder="0"
+          [min]="0"
+          prefix="$"
+          helperText="Precio de costo para cálculo de ganancia"
+          [errorMessage]="getErrorMessage('cost')"
+          formControlName="cost"
+        />
       </div>
 
       <div class="form-row">
-        <div class="form-group">
-          <label for="stock">Stock Actual *</label>
-          <input
-            type="number"
-            id="stock"
-            formControlName="stock"
-            class="form-control"
-            [class.invalid]="stock.invalid && stock.touched"
-            min="0"
-            placeholder="0"
-          >
-          @if (stock.invalid && stock.touched) {
-            <span class="error-text">{{ getErrorMessage('stock') }}</span>
-          }
-        </div>
+        <app-input-number
+          label="Stock Actual"
+          placeholder="0"
+          [required]="true"
+          [min]="0"
+          [errorMessage]="getErrorMessage('stock')"
+          formControlName="stock"
+        />
 
-        <div class="form-group">
-          <label for="minStock">Stock Mínimo (Alerta)</label>
-          <input
-            type="number"
-            id="minStock"
-            formControlName="minStock"
-            class="form-control"
-            [class.invalid]="minStock.invalid && minStock.touched"
-            min="0"
-            placeholder="0"
-          >
-          @if (minStock.invalid && minStock.touched) {
-            <span class="error-text">{{ getErrorMessage('minStock') }}</span>
-          }
-          <small class="form-text">Recibir alertas cuando el stock esté por debajo de este nivel</small>
-        </div>
+        <app-input-number
+          label="Stock Mínimo (Alerta)"
+          placeholder="0"
+          [min]="0"
+          helperText="Recibir alertas cuando el stock esté por debajo de este nivel"
+          [errorMessage]="getErrorMessage('minStock')"
+          formControlName="minStock"
+        />
       </div>
     </div>
 
