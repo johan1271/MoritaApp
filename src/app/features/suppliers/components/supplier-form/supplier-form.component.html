@@ -9,66 +9,44 @@
       <div class="form-section">
         <h3>Información Básica</h3>
         
-        <div class="form-group">
-          <label for="name">Nombre <span class="required">*</span></label>
-          <input
-            type="text"
-            id="name"
-            formControlName="name"
-            placeholder="Ej: Distribuidora ABC"
-            [class.error]="name.invalid && name.touched"
+        <app-input-text
+          label="Nombre"
+          placeholder="Ej: Distribuidora ABC"
+          [required]="true"
+          [errorMessage]="getErrorMessage('name')"
+          formControlName="name"
+        />
+
+        <div class="form-row">
+          <app-input-text
+            label="Persona de Contacto"
+            placeholder="Ej: Juan Pérez"
+            formControlName="contactPerson"
           />
-          @if (name.invalid && name.touched) {
-            <span class="error-message">{{ getErrorMessage('name') }}</span>
-          }
+
+          <app-input-text
+            label="Teléfono"
+            type="tel"
+            placeholder="Ej: +57 300 123 4567"
+            formControlName="phone"
+          />
         </div>
 
         <div class="form-row">
-          <div class="form-group">
-            <label for="contactPerson">Persona de Contacto</label>
-            <input
-              type="text"
-              id="contactPerson"
-              formControlName="contactPerson"
-              placeholder="Ej: Juan Pérez"
-            />
-          </div>
+          <app-input-text
+            label="Email"
+            type="email"
+            placeholder="ejemplo@correo.com"
+            [errorMessage]="getErrorMessage('email')"
+            formControlName="email"
+          />
 
-          <div class="form-group">
-            <label for="phone">Teléfono</label>
-            <input
-              type="tel"
-              id="phone"
-              formControlName="phone"
-              placeholder="Ej: +57 300 123 4567"
-            />
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="email">Email</label>
-            <input
-              type="email"
-              id="email"
-              formControlName="email"
-              placeholder="ejemplo@correo.com"
-              [class.error]="email.invalid && email.touched"
-            />
-            @if (email.invalid && email.touched) {
-              <span class="error-message">{{ getErrorMessage('email') }}</span>
-            }
-          </div>
-
-          <div class="form-group">
-            <label for="website">Sitio Web</label>
-            <input
-              type="url"
-              id="website"
-              formControlName="website"
-              placeholder="https://ejemplo.com"
-            />
-          </div>
+          <app-input-text
+            label="Sitio Web"
+            type="url"
+            placeholder="https://ejemplo.com"
+            formControlName="website"
+          />
         </div>
       </div>
 
@@ -76,36 +54,24 @@
       <div class="form-section">
         <h3>Ubicación</h3>
         
-        <div class="form-group">
-          <label for="address">Dirección</label>
-          <input
-            type="text"
-            id="address"
-            formControlName="address"
-            placeholder="Calle, número, detalles"
-          />
-        </div>
+        <app-input-text
+          label="Dirección"
+          placeholder="Calle, número, detalles"
+          formControlName="address"
+        />
 
         <div class="form-row">
-          <div class="form-group">
-            <label for="city">Ciudad</label>
-            <input
-              type="text"
-              id="city"
-              formControlName="city"
-              placeholder="Ej: Bogotá"
-            />
-          </div>
+          <app-input-text
+            label="Ciudad"
+            placeholder="Ej: Bogotá"
+            formControlName="city"
+          />
 
-          <div class="form-group">
-            <label for="country">País</label>
-            <input
-              type="text"
-              id="country"
-              formControlName="country"
-              placeholder="Ej: Colombia"
-            />
-          </div>
+          <app-input-text
+            label="País"
+            placeholder="Ej: Colombia"
+            formControlName="country"
+          />
         </div>
       </div>
 
@@ -113,15 +79,12 @@
       <div class="form-section">
         <h3>Información Adicional</h3>
         
-        <div class="form-group">
-          <label for="notes">Notas</label>
-          <textarea
-            id="notes"
-            formControlName="notes"
-            rows="4"
-            placeholder="Información adicional sobre el proveedor..."
-          ></textarea>
-        </div>
+        <app-input-text
+          label="Notas"
+          placeholder="Información adicional sobre el proveedor..."
+          [rows]="4"
+          formControlName="notes"
+        />
 
         <div class="form-group">
           <label>Estado</label>

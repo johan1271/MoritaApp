@@ -4,6 +4,7 @@ import { FormGroup, ReactiveFormsModule, NonNullableFormBuilder, Validators } fr
 import { Supplier } from '../../../../core/models';
 import { ToggleButtonComponent } from '../../../../shared/components/toggle-button/toggle-button.component';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
+import { InputTextComponent } from '../../../../shared/components/input-text/input-text.component';
 import { Save, X } from 'lucide-angular';
 
 interface SupplierFormGroup {
@@ -25,7 +26,7 @@ interface SupplierFormGroup {
 @Component({
   selector: 'app-supplier-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ToggleButtonComponent, ButtonComponent],
+  imports: [CommonModule, ReactiveFormsModule, ToggleButtonComponent, ButtonComponent, InputTextComponent],
   templateUrl: './supplier-form.component.html',
   styleUrl: './supplier-form.component.scss'
 })

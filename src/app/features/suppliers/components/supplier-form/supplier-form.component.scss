@@ -20,8 +20,8 @@
   }
 
   .form-section {
-    margin-bottom: $spacing-2xl;
-
+    display: flex;
+    flex-direction: column;
     &:last-child {
       margin-bottom: 0;
     }
@@ -46,6 +46,10 @@
     }
   }
 
+  app-input-text {
+    margin-bottom: $spacing-lg;
+  }
+
   .form-group {
     margin-bottom: $spacing-lg;
 
@@ -55,58 +59,6 @@
       font-size: $font-size-sm;
       font-weight: $font-weight-semibold;
       color: $gray-700;
-
-      .required {
-        color: $error;
-        margin-left: $spacing-xs;
-      }
-    }
-
-    input,
-    textarea {
-      width: 100%;
-      padding: $spacing-sm $spacing-md;
-      border: 2px solid $border-default;
-      border-radius: $radius-default;
-      font-size: $font-size-sm;
-      color: $gray-700;
-      transition: all $transition-base;
-
-      &::placeholder {
-        color: $gray-400;
-      }
-
-      &:focus {
-        outline: none;
-        border-color: $primary-pink;
-        box-shadow: $shadow-pink;
-      }
-
-      &.error {
-        border-color: $error;
-        
-        &:focus {
-          box-shadow: 0 0 0 3px rgba($error, 0.1);
-        }
-      }
-
-      &:disabled {
-        background: $gray-100;
-        cursor: not-allowed;
-      }
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 80px;
-      font-family: inherit;
-    }
-
-    .error-message {
-      display: block;
-      margin-top: $spacing-xs;
-      font-size: $font-size-xs;
-      color: $error;
     }
   }
 
