@@ -1,6 +1,9 @@
-import { Component, input, output, computed } from '@angular/core';
+import { Component, input, output, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Customer } from '../../../../core/models';
+import { ButtonComponent } from '../../../../shared/components/button/button.component';
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
+import { LucideAngularModule, Edit, Trash2, User } from 'lucide-angular';
 
 /**
  * Presentational Component - Customer List
@@ -8,16 +11,25 @@ import { Customer } from '../../../../core/models';
 @Component({
   selector: 'app-customer-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ButtonComponent, PaginationComponent, LucideAngularModule],
   templateUrl: './customer-list.component.html',
   styleUrl: './customer-list.component.scss'
 })
 export class CustomerListComponent {
+  // Icons
+  readonly Edit = Edit;
+  readonly Trash2 = Trash2;
+  readonly User = User;
+
   customers = input.required<Customer[]>();
   filterType = input<'all' | 'individual' | 'business'>('all');
   
   edit = output<Customer>();
   delete = output<string>();
+
+  // Pagination
+  currentPage = signal(1);
+  itemsPerPage = signal(10);
 
   filteredCustomers = computed(() => {
     const filter = this.filterType();
@@ -26,6 +38,17 @@ export class CustomerListComponent {
     if (filter === 'all') return customers;
     return customers.filter(c => c.type === filter);
   });
+
+  // Paginated customers
+  paginatedCustomers = computed(() => {
+    const start = (this.currentPage() - 1) * this.itemsPerPage();
+    const end = start + this.itemsPerPage();
+    return this.filteredCustomers().slice(start, end);
+  });
+
+  onPageChange(page: number) {
+    this.currentPage.set(page);
+  }
 
   onEdit(customer: Customer) {
     this.edit.emit(customer);

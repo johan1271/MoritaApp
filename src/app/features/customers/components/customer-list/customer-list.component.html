@@ -1,60 +1,79 @@
-<div class="customers-table">
-  <table>
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Type</th>
-        <th>Email</th>
-        <th>Phone</th>
-        <th>City</th>
-        <th>Total Purchases</th>
-        <th>Last Purchase</th>
-        <th>Status</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (customer of filteredCustomers(); track customer.id) {
-        <tr>
-          <td>
-            <div class="customer-name">
-              <strong>{{ customer.name }}</strong>
-              @if (customer.taxId) {
-                <span class="tax-id">{{ customer.taxId }}</span>
-              }
-            </div>
-          </td>
-          <td>
-            <span class="type-badge" [class.business]="customer.type === 'business'">
-              {{ customer.type === 'business' ? 'Business' : 'Individual' }}
-            </span>
-          </td>
-          <td>{{ customer.email || '-' }}</td>
-          <td>{{ customer.phone || '-' }}</td>
-          <td>{{ customer.city || '-' }}</td>
-          <td class="currency">{{ formatCurrency(customer.totalPurchases) }}</td>
-          <td>{{ formatDate(customer.lastPurchaseDate) }}</td>
-          <td>
-            <span class="status-badge" [class.active]="customer.active">
-              {{ customer.active ? 'Active' : 'Inactive' }}
-            </span>
-          </td>
-          <td class="actions">
-            <button class="btn btn-sm btn-secondary" (click)="onEdit(customer)">
-              Edit
-            </button>
-            <button class="btn btn-sm btn-danger" (click)="onDelete(customer.id!)">
-              Delete
-            </button>
-          </td>
-        </tr>
-      } @empty {
-        <tr>
-          <td colspan="9" class="empty-message">
-            No customers found. Add your first customer!
-          </td>
-        </tr>
-      }
-    </tbody>
-  </table>
+<div class="customer-list">
+  @if (filteredCustomers().length === 0) {
+    <div class="empty-state">
+      <i-lucide [img]="User" [size]="64" class="empty-icon"></i-lucide>
+      <p>No se encontraron clientes</p>
+      <small>Agrega tu primer cliente para comenzar</small>
+    </div>
+  } @else {
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Tipo</th>
+            <th>Email</th>
+            <th>Teléfono</th>
+            <th>Ciudad</th>
+            <th>Compras Totales</th>
+            <th>Última Compra</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (customer of paginatedCustomers(); track customer.id) {
+            <tr>
+              <td class="customer-name">
+                <div>
+                  <strong>{{ customer.name }}</strong>
+                  @if (customer.taxId) {
+                    <small class="tax-id">{{ customer.taxId }}</small>
+                  }
+                </div>
+              </td>
+              <td>
+                <span class="type-badge" [class.business]="customer.type === 'business'">
+                  {{ customer.type === 'business' ? 'Empresa' : 'Individual' }}
+                </span>
+              </td>
+              <td class="email">{{ customer.email || '-' }}</td>
+              <td>{{ customer.phone || '-' }}</td>
+              <td>{{ customer.city || '-' }}</td>
+              <td class="currency">${{ (customer.totalPurchases || 0).toFixed(2) }}</td>
+              <td class="date">{{ formatDate(customer.lastPurchaseDate) }}</td>
+              <td>
+                <span [class]="'status ' + (customer.active ? 'active' : 'inactive')">
+                  {{ customer.active ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td class="actions">
+                <app-button
+                  variant="ghost"
+                  size="sm"
+                  [icon]="Edit"
+                  (clicked)="onEdit(customer)"
+                />
+                <app-button
+                  variant="ghost"
+                  size="sm"
+                  [icon]="Trash2"
+                  (clicked)="onDelete(customer.id!)"
+                />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <app-pagination
+      [totalItems]="filteredCustomers().length"
+      [currentPage]="currentPage()"
+      [itemsPerPage]="itemsPerPage()"
+      itemLabel="clientes"
+      (pageChange)="onPageChange($event)"
+    />
+  }
 </div>
