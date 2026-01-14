@@ -1,0 +1,30 @@
+<div class="select-wrapper">
+  @if (label()) {
+    <label [for]="id() || 'select'">
+      {{ label() }}
+      @if (required()) {
+        <span class="required">*</span>
+      }
+    </label>
+  }
+
+  <select
+    [id]="id() || 'select'"
+    [value]="value() ?? internalValue() ?? ''"
+    [disabled]="disabled()"
+    [class.error]="errorMessage()"
+    [class.focused]="focused()"
+    (change)="onSelectChange($event)"
+    (blur)="onBlur()"
+    (focus)="onFocus()"
+  >
+    <option value="">{{ placeholder() }}</option>
+    @for (option of options(); track option.value) {
+      <option [value]="option.value">{{ option.label }}</option>
+    }
+  </select>
+
+  @if (errorMessage() && touched()) {
+    <span class="error-message">{{ errorMessage() }}</span>
+  }
+</div>
