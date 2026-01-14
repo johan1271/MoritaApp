@@ -1,0 +1,216 @@
+@use '../../../../../styles/variables' as *;
+
+.supplier-list {
+  background: $white;
+  border-radius: $radius-lg;
+  overflow: hidden;
+
+  .empty-state {
+    padding: $spacing-5xl $spacing-2xl;
+    text-align: center;
+    color: $gray-500;
+
+    .empty-icon {
+      color: $gray-300;
+      margin-bottom: $spacing-lg;
+    }
+
+    p {
+      font-size: $font-size-xl;
+      font-weight: $font-weight-semibold;
+      color: $gray-700;
+      margin-bottom: $spacing-sm;
+    }
+
+    small {
+      font-size: $font-size-base;
+      color: $gray-500;
+    }
+  }
+
+  .table-container {
+    overflow-x: auto;
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: $font-size-sm;
+      table-layout: fixed;
+
+      thead {
+        background: $primary-pink-transparent;
+        border-bottom: 2px solid $primary-pink;
+
+        th {
+          padding: $spacing-md $spacing-lg;
+          text-align: left;
+          font-weight: $font-weight-bold;
+          color: $primary-pink-dark;
+          text-transform: uppercase;
+          font-size: $font-size-xs;
+          letter-spacing: 0.5px;
+          white-space: nowrap;
+          vertical-align: middle;
+
+          &:nth-child(1) { width: 180px; } // Nombre
+          &:nth-child(2) { width: 150px; } // Contacto
+          &:nth-child(3) { width: 180px; } // Email
+          &:nth-child(4) { width: 130px; } // Teléfono
+          &:nth-child(5) { width: 180px; } // Sitio Web
+          &:nth-child(6) { width: 150px; } // Ubicación
+          &:nth-child(7) { width: 100px; text-align: center; } // Estado
+          &:nth-child(8) { width: 120px; text-align: center; } // Acciones
+        }
+      }
+
+      tbody {
+        tr {
+          border-bottom: 1px solid $border-default;
+          transition: all $transition-base;
+
+          &:hover {
+            background: $primary-pink-transparent;
+          }
+
+          &:last-child {
+            border-bottom: none;
+          }
+        }
+
+        td {
+          padding: $spacing-md $spacing-lg;
+          color: $gray-700;
+          vertical-align: middle;
+
+          &:nth-child(7) { text-align: center; } // Estado
+          &:nth-child(8) { text-align: center; } // Acciones
+
+          &.supplier-name {
+            strong {
+              font-weight: $font-weight-semibold;
+              color: $gray-900;
+            }
+          }
+
+          &.contact-person {
+            color: $gray-600;
+            font-size: $font-size-xs;
+          }
+
+          &.email {
+            color: $gray-600;
+            font-size: $font-size-xs;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+
+          &.website {
+            font-size: $font-size-xs;
+            
+            a {
+              color: $accent-blue;
+              text-decoration: none;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+              display: block;
+
+              &:hover {
+                color: $accent-blue-dark;
+                text-decoration: underline;
+              }
+            }
+          }
+
+          &.location {
+            color: $gray-600;
+            font-size: $font-size-xs;
+          }
+
+          .status {
+            display: inline-block;
+            padding: $spacing-xs $spacing-md;
+            border-radius: $radius-full;
+            font-size: $font-size-xs;
+            font-weight: $font-weight-bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+
+            &.active {
+              background: linear-gradient(
+                135deg,
+                $success-light 0%,
+                rgba($success, 0.1) 100%
+              );
+              color: $success-dark;
+              border: 1px solid $success;
+            }
+
+            &.inactive {
+              background: linear-gradient(
+                135deg,
+                $error-light 0%,
+                rgba($error, 0.1) 100%
+              );
+              color: $error-dark;
+              border: 1px solid $error;
+            }
+          }
+
+          &.actions {
+            text-align: center;
+            white-space: nowrap;
+
+            app-button {
+              display: inline-block;
+              margin: 0 2px;
+
+              ::ng-deep .btn {
+                min-height: 36px;
+                padding: $spacing-xs;
+                color: $accent-blue;
+
+                &:hover:not(:disabled) {
+                  background: $accent-blue-light;
+                  color: $accent-blue-dark;
+                }
+              }
+
+              &:last-child ::ng-deep .btn {
+                color: $error;
+
+                &:hover:not(:disabled) {
+                  background: $error-light;
+                  color: $error-dark;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Responsive
+  @media (max-width: 1024px) {
+    .table-container table {
+      thead th,
+      tbody td {
+        padding: $spacing-sm;
+        font-size: $font-size-xs;
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    .table-container table {
+      table-layout: auto;
+
+      thead th {
+        width: auto !important;
+        font-size: 0.65rem;
+      }
+    }
+  }
+}

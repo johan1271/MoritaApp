@@ -70,7 +70,15 @@ export interface Customer {
 export interface Supplier {
   id?: string;
   name: string;
+  email?: string;
+  phone?: string;
   website?: string;
+  address?: string;
+  city?: string;
+  country?: string;
+  contactPerson?: string;
+  notes?: string;
+  active: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

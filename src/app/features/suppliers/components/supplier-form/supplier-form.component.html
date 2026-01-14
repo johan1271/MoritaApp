@@ -1,0 +1,156 @@
+<div class="supplier-form">
+  <div class="form-header">
+    <h2>{{ supplier() ? 'Editar Proveedor' : 'Agregar Proveedor' }}</h2>
+  </div>
+
+  <form [formGroup]="supplierForm" (ngSubmit)="onSubmit()">
+    <div class="form-content">
+      <!-- Información Básica -->
+      <div class="form-section">
+        <h3>Información Básica</h3>
+        
+        <div class="form-group">
+          <label for="name">Nombre <span class="required">*</span></label>
+          <input
+            type="text"
+            id="name"
+            formControlName="name"
+            placeholder="Ej: Distribuidora ABC"
+            [class.error]="name.invalid && name.touched"
+          />
+          @if (name.invalid && name.touched) {
+            <span class="error-message">{{ getErrorMessage('name') }}</span>
+          }
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="contactPerson">Persona de Contacto</label>
+            <input
+              type="text"
+              id="contactPerson"
+              formControlName="contactPerson"
+              placeholder="Ej: Juan Pérez"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Teléfono</label>
+            <input
+              type="tel"
+              id="phone"
+              formControlName="phone"
+              placeholder="Ej: +57 300 123 4567"
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              formControlName="email"
+              placeholder="ejemplo@correo.com"
+              [class.error]="email.invalid && email.touched"
+            />
+            @if (email.invalid && email.touched) {
+              <span class="error-message">{{ getErrorMessage('email') }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="website">Sitio Web</label>
+            <input
+              type="url"
+              id="website"
+              formControlName="website"
+              placeholder="https://ejemplo.com"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Ubicación -->
+      <div class="form-section">
+        <h3>Ubicación</h3>
+        
+        <div class="form-group">
+          <label for="address">Dirección</label>
+          <input
+            type="text"
+            id="address"
+            formControlName="address"
+            placeholder="Calle, número, detalles"
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="city">Ciudad</label>
+            <input
+              type="text"
+              id="city"
+              formControlName="city"
+              placeholder="Ej: Bogotá"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="country">País</label>
+            <input
+              type="text"
+              id="country"
+              formControlName="country"
+              placeholder="Ej: Colombia"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Notas -->
+      <div class="form-section">
+        <h3>Información Adicional</h3>
+        
+        <div class="form-group">
+          <label for="notes">Notas</label>
+          <textarea
+            id="notes"
+            formControlName="notes"
+            rows="4"
+            placeholder="Información adicional sobre el proveedor..."
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Estado</label>
+          <app-toggle-button
+            [label]="'Proveedor Activo'"
+            formControlName="active"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <app-button
+        type="button"
+        variant="outline"
+        size="md"
+        label="Cancelar"
+        [icon]="X"
+        (clicked)="onCancel()"
+        [disabled]="loading()"
+      />
+      <app-button
+        type="submit"
+        variant="primary"
+        size="md"
+        label="Guardar"
+        [icon]="Save"
+        [disabled]="loading() || supplierForm.invalid"
+      />
+    </div>
+  </form>
+</div>

@@ -12,8 +12,9 @@ import {
   where,
   orderBy
 } from '@angular/fire/firestore';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { Supplier } from '../models';
+import { SupplierMapper } from '../mappers/supplier.mapper';
 
 @Injectable({
   providedIn: 'root'
@@ -37,9 +38,11 @@ export class SupplierService {
       this.suppliersCollection,
       orderBy('name', 'asc')
     );
-    collectionData(q, { idField: 'id' }).subscribe({
+    collectionData(q, { idField: 'id' }).pipe(
+      map((data: any) => new SupplierMapper().fromExternalList(data))
+    ).subscribe({
       next: (suppliers) => {
-        this.privateSuppliers.set(suppliers as Supplier[]);
+        this.privateSuppliers.set(suppliers);
       },
       error: (error) => {
         console.error('Error loading suppliers:', error);
@@ -57,7 +60,9 @@ export class SupplierService {
       where('active', '==', true),
       orderBy('name', 'asc')
     );
-    return collectionData(q, { idField: 'id' }) as Observable<Supplier[]>;
+    return collectionData(q, { idField: 'id' }).pipe(
+      map((data: any) => new SupplierMapper().fromExternalList(data))
+    );
   }
 
   /**
@@ -77,8 +82,9 @@ export class SupplierService {
    */
   async updateSupplier(id: string, supplier: Partial<Supplier>): Promise<void> {
     const supplierDoc = doc(this.firestore, 'suppliers', id);
+    const data = new SupplierMapper().toExternal(supplier);
     await updateDoc(supplierDoc, {
-      ...supplier,
+      ...data,
       updatedAt: Timestamp.now()
     });
   }

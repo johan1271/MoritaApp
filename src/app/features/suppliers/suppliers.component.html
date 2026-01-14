@@ -1,0 +1,76 @@
+<div class="suppliers-container">
+  <!-- Sección 1: Header con título y botón -->
+  <div class="header-section">
+    <h1>Proveedores</h1>
+    <app-button
+      variant="primary"
+      size="md"
+      label="Agregar Proveedor"
+      [icon]="PlusIcon"
+      (clicked)="toggleForm()"
+    />
+  </div>
+
+  <!-- Sección 2: Filtros -->
+  <div class="filters-section">
+    <app-search-box
+      placeholder="Buscar proveedores..."
+      [value]="searchTerm()"
+      (searchChange)="onSearchChange($event)"
+    />
+
+    <div class="filter-group">
+      <label for="active-filter">Estado:</label>
+      <select
+        id="active-filter"
+        class="filter-select"
+        [value]="activeFilter()"
+        (change)="onActiveFilterChange($any($event.target).value)"
+      >
+        <option value="all">Todos</option>
+        <option value="active">Activos</option>
+        <option value="inactive">Inactivos</option>
+      </select>
+    </div>
+
+    <app-date-picker
+      label="Desde:"
+      placeholder="Seleccionar fecha"
+      [value]="dateFilter()"
+      (dateChange)="onDateFilterChange($event)"
+    />
+
+    <app-button
+      variant="outline"
+      size="sm"
+      label="Limpiar Filtros"
+      (clicked)="clearFilters()"
+    />
+  </div>
+
+  <!-- Sección 3: Lista de proveedores -->
+  <div class="list-section">
+    <app-supplier-list
+      [suppliers]="filteredSuppliers()"
+      (edit)="handleEdit($event)"
+      (delete)="handleDelete($event)"
+    />
+  </div>
+
+  <!-- Modal de Formulario de Proveedor -->
+  @if (showForm()) {
+    <div class="modal-overlay" (click)="handleCancel()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        @if (errorMessage()) {
+          <div class="error-alert">{{ errorMessage() }}</div>
+        }
+        <app-supplier-form
+          [supplier]="editingSupplier()"
+          [loading]="loading()"
+          (save)="handleSave($event)"
+          (cancel)="handleCancel()"
+        />
+      </div>
+    </div>
+  }
+</div>
