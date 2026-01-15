@@ -151,9 +151,23 @@
             object-fit: cover;
             border-radius: $radius-md;
             border: 2px solid $border-default;
-            transition: transform $transition-base;
+            transition: all $transition-base;
             display: block;
             margin: 0 auto;
+            
+            &.clickable {
+              cursor: pointer;
+              
+              &:hover {
+                transform: scale(1.1);
+                box-shadow: $shadow-md;
+                border-color: $primary-pink;
+              }
+              
+              &:active {
+                transform: scale(1.05);
+              }
+            }
           }
 
           .no-image {

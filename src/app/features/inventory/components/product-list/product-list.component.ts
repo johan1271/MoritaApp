@@ -3,12 +3,13 @@ import { CommonModule } from '@angular/common';
 import { Product } from '../../../../core/models';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
+import { ImagePreviewComponent } from '../../../../shared/components/image-preview/image-preview.component';
 import { LucideAngularModule, Edit, Trash2, Package } from 'lucide-angular';
 
 @Component({
   selector: 'app-product-list',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, PaginationComponent, LucideAngularModule],
+  imports: [CommonModule, ButtonComponent, PaginationComponent, ImagePreviewComponent, LucideAngularModule],
   templateUrl: './product-list.component.html',
   styleUrls: ['./product-list.component.scss']
 })
@@ -21,6 +22,11 @@ export class ProductListComponent {
   products = input.required<Product[]>();
   edit = output<Product>();
   delete = output<string>();
+
+  // Image preview
+  showImagePreview = signal(false);
+  previewImageUrl = signal('');
+  previewImageAlt = signal('');
 
   // Pagination
   currentPage = signal(1);
@@ -68,5 +74,19 @@ export class ProductListComponent {
     if (this.isLowStock(product)) return 'low-stock';
     if (product.stock === 0) return 'out-of-stock';
     return '';
+  }
+
+  onImageClick(product: Product) {
+    if (product.imageUrl) {
+      this.previewImageUrl.set(product.imageUrl);
+      this.previewImageAlt.set(product.name);
+      this.showImagePreview.set(true);
+    }
+  }
+
+  onClosePreview() {
+    this.showImagePreview.set(false);
+    this.previewImageUrl.set('');
+    this.previewImageAlt.set('');
   }
 }

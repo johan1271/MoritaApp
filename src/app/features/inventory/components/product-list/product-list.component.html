@@ -27,7 +27,13 @@
             <tr>
               <td>
                 @if (product.imageUrl) {
-                  <img [src]="product.imageUrl" [alt]="product.name" class="product-image">
+                  <img 
+                    [src]="product.imageUrl" 
+                    [alt]="product.name" 
+                    class="product-image clickable" 
+                    (click)="onImageClick(product)"
+                    title="Click para ampliar"
+                  >
                 } @else {
                   <div class="no-image">
                     <i-lucide [img]="Package" [size]="24"></i-lucide>
@@ -84,4 +90,14 @@
       (pageChange)="onPageChange($event)"
     />
   }
+
+  <!-- Image Preview Modal -->
+  <app-image-preview
+    [imageUrl]="previewImageUrl()"
+    [altText]="previewImageAlt()"
+    [isOpen]="showImagePreview()"
+    [showControls]="true"
+    [showDownload]="true"
+    (close)="onClosePreview()"
+  />
 </div>
