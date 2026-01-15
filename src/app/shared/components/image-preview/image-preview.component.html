@@ -1,0 +1,95 @@
+@if (isOpen() && imageUrl()) {
+  <div 
+    class="preview-overlay" 
+    (click)="onOverlayClick()"
+    (mouseup)="onMouseUp()"
+    (mousemove)="onMouseMove($event)"
+  >
+    
+    <!-- Close Button -->
+    <button 
+      class="close-btn" 
+      (click)="onClose()" 
+      type="button" 
+      aria-label="Cerrar vista previa"
+    >
+      <lucide-angular [img]="X" [size]="24" />
+    </button>
+
+    <!-- Controls -->
+    @if (showControls()) {
+      <div class="controls" (click)="$event.stopPropagation()">
+        <button 
+          class="control-btn" 
+          (click)="onControlClick($event, zoomOut.bind(this))" 
+          type="button"
+          [disabled]="scale <= 0.5"
+          aria-label="Alejar"
+        >
+          <lucide-angular [img]="ZoomOut" [size]="20" />
+        </button>
+        
+        <span class="zoom-level">{{ (scale * 100).toFixed(0) }}%</span>
+        
+        <button 
+          class="control-btn" 
+          (click)="onControlClick($event, zoomIn.bind(this))" 
+          type="button"
+          [disabled]="scale >= 3"
+          aria-label="Acercar"
+        >
+          <lucide-angular [img]="ZoomIn" [size]="20" />
+        </button>
+        
+        <div class="separator"></div>
+        
+        <button 
+          class="control-btn" 
+          (click)="onControlClick($event, rotate.bind(this))" 
+          type="button"
+          aria-label="Rotar"
+        >
+          <lucide-angular [img]="RotateCw" [size]="20" />
+        </button>
+        
+        @if (showDownload()) {
+          <div class="separator"></div>
+          
+          <button 
+            class="control-btn" 
+            (click)="onControlClick($event, downloadImage.bind(this))" 
+            type="button"
+            aria-label="Descargar"
+          >
+            <lucide-angular [img]="Download" [size]="20" />
+          </button>
+        }
+      </div>
+    }
+
+    <!-- Image Container -->
+    <div class="image-container">
+      <img
+        [src]="imageUrl()"
+        [alt]="altText()"
+        [style.transform]="getTransform()"
+        [style.cursor]="scale > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default'"
+        (click)="onImageClick($event)"
+        (mousedown)="onMouseDown($event)"
+        (wheel)="onWheel($event)"
+        class="preview-image"
+      />
+    </div>
+
+    <!-- Helper Text -->
+    <div class="helper-text">
+      <small>
+        @if (scale > 1) {
+          Arrastra para mover • 
+        }
+        Rueda del ratón para zoom • ESC para cerrar
+      </small>
+    </div>
+
+  </div>
+}
