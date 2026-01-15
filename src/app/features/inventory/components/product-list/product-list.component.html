@@ -11,13 +11,13 @@
         <thead>
           <tr>
             <th>Imagen</th>
+            <th>Código</th>
             <th>Nombre</th>
             <th>Categoría</th>
             <th>Precio</th>
             <th>Costo</th>
             <th>Ganancia</th>
             <th>Stock</th>
-            <th>Stock Mín.</th>
             <th>Estado</th>
             <th>Acciones</th>
           </tr>
@@ -40,6 +40,7 @@
                   </div>
                 }
               </td>
+              <td class="product-code">{{ product.code }}</td>
               <td class="product-name">{{ product.name }}</td>
               <td>
                 <span class="category-badge">{{ product.categoryName }}</span>
@@ -55,7 +56,6 @@
               <td [class]="'stock ' + getStockClass(product)">
                 {{ product.stock }}
               </td>
-              <td class="min-stock">{{ product.minStock || '-' }}</td>
               <td>
                 <span [class]="'status ' + (product.active ? 'active' : 'inactive')">
                   {{ product.active ? 'Activo' : 'Inactivo' }}
