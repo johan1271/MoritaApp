@@ -93,6 +93,18 @@
       (delete)="onDeleteProduct($event)"
     />
   </div>
-  <!-- Lista de Productos -->
+
+  <!-- Confirmation Modal -->
+  <app-confirmation-modal
+    [isOpen]="showDeleteModal()"
+    [title]="'Desactivar Producto'"
+    [message]="'¿Estás seguro de que deseas desactivar este producto?\n\nEl producto quedará oculto pero se mantendrá en el historial de ventas y podrás reactivarlo más tarde.'"
+    [confirmText]="'Desactivar'"
+    [cancelText]="'Cancelar'"
+    [variant]="'warning'"
+    [icon]="Trash2"
+    (confirm)="onConfirmDelete()"
+    (cancel)="onCancelDelete()"
+  />
 
 </div>

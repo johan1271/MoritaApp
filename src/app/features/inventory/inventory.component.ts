@@ -10,13 +10,14 @@ import { ButtonComponent } from '../../shared/components/button/button.component
 import { StatsCardComponent } from '../../shared/components/stats-card/stats-card.component';
 import { SearchBoxComponent } from '../../shared/components/search-box/search-box.component';
 import { SelectComponent, SelectOption } from '../../shared/components/select/select.component';
-import { Plus, Package, DollarSign, FunnelX } from 'lucide-angular';
+import { ConfirmationModalComponent } from '../../shared/components/confirmation-modal/confirmation-modal.component';
+import { Plus, Package, DollarSign, FunnelX, Trash2 } from 'lucide-angular';
 import { FileUploadService } from '../../core/services/file-upload.service';
 
 @Component({
   selector: 'app-inventory',
   standalone: true,
-  imports: [CommonModule, ProductListComponent, ProductFormComponent, ButtonComponent, StatsCardComponent, SearchBoxComponent, SelectComponent],
+  imports: [CommonModule, ProductListComponent, ProductFormComponent, ButtonComponent, StatsCardComponent, SearchBoxComponent, SelectComponent, ConfirmationModalComponent],
   templateUrl: './inventory.component.html',
   styleUrls: ['./inventory.component.scss']
 })
@@ -26,6 +27,7 @@ export class InventoryComponent {
   readonly Package = Package;
   readonly DollarSign = DollarSign;
   readonly FilterX = FunnelX;
+  readonly Trash2 = Trash2;
 
   private inventoryService = inject(InventoryService);
   private categoryService = inject(CategoryService);
@@ -43,6 +45,8 @@ export class InventoryComponent {
   searchTerm = signal('');
   selectedCategoryFilter = signal<string>('all');
   stockFilter = signal<string>('all');
+  showDeleteModal = signal(false);
+  productToDelete = signal<string | null>(null);
 
   // Computed
   filteredProducts = computed(() => {
@@ -161,22 +165,28 @@ export class InventoryComponent {
     }
   }
 
-  async onDeleteProduct(productId: string) {
-    if (confirm('Are you sure you want to delete this product?')) {
-      try {
-        const product = this.products().find(p => p.id === productId);
-        
-        // Delete image if exists
-        if (product?.imageUrl) {
-          await this.fileUploadService.deleteFile(product.imageUrl);
-        }
-        
-        await this.inventoryService.deleteProduct(productId);
-      } catch (error) {
-        console.error('Error deleting product:', error);
-        this.errorMessage.set('Error deleting product');
-      }
+  onDeleteProduct(productId: string) {
+    this.productToDelete.set(productId);
+    this.showDeleteModal.set(true);
+  }
+
+  async onConfirmDelete() {
+    const productId = this.productToDelete();
+    if (!productId) return;
+
+    try {
+      await this.inventoryService.deleteProduct(productId);
+      this.showDeleteModal.set(false);
+      this.productToDelete.set(null);
+    } catch (error) {
+      console.error('Error deleting product:', error);
+      this.errorMessage.set('Error al desactivar el producto');
     }
+  }
+
+  onCancelDelete() {
+    this.showDeleteModal.set(false);
+    this.productToDelete.set(null);
   }
 
   onSearchChange(search: string) {
