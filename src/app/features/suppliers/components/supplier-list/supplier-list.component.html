@@ -1,10 +1,11 @@
 <div class="supplier-list">
   @if (suppliers().length === 0) {
-    <div class="empty-state">
-      <i-lucide [img]="Truck" [size]="64" class="empty-icon"></i-lucide>
-      <p>No se encontraron proveedores</p>
-      <small>Agrega tu primer proveedor para comenzar</small>
-    </div>
+    <app-empty-state
+      [icon]="Truck"
+      [iconSize]="64"
+      title="No se encontraron proveedores"
+      description="Agrega tu primer proveedor para gestionar tus compras"
+    />
   } @else {
     <div class="table-container">
       <table>
@@ -51,17 +52,10 @@
                 </span>
               </td>
               <td class="actions">
-                <app-button
-                  variant="ghost"
+                <app-table-actions
                   size="sm"
-                  [icon]="Edit"
-                  (clicked)="onEdit(supplier)"
-                />
-                <app-button
-                  variant="ghost"
-                  size="sm"
-                  [icon]="Trash2"
-                  (clicked)="onDelete(supplier.id!)"
+                  (edit)="onEdit(supplier)"
+                  (delete)="onDelete(supplier.id!)"
                 />
               </td>
             </tr>

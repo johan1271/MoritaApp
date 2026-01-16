@@ -7,6 +7,7 @@ import { CustomerFormComponent } from './components/customer-form/customer-form.
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { SearchBoxComponent } from '../../shared/components/search-box/search-box.component';
 import { DatePickerComponent } from '../../shared/components/date-picker/date-picker.component';
+import { SelectComponent } from '../../shared/components/select/select.component';
 import { Plus } from 'lucide-angular';
 
 /**
@@ -21,7 +22,8 @@ import { Plus } from 'lucide-angular';
     CustomerFormComponent,
     ButtonComponent,
     SearchBoxComponent,
-    DatePickerComponent
+    DatePickerComponent,
+    SelectComponent
   ],
   templateUrl: './customers.component.html',
   styleUrl: './customers.component.scss'

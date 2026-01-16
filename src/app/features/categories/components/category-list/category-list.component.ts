@@ -1,8 +1,11 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Category } from '../../../../core/models';
-import { ButtonComponent } from '../../../../shared/components/button/button.component';
-import { Edit, Trash2, Image, LucideAngularModule } from 'lucide-angular';
+import { TableActionsComponent } from '../../../../shared/components/table-actions/table-actions.component';
+import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
+import { ImagePreviewComponent } from '../../../../shared/components/image-preview/image-preview.component';
+import { Image, LucideAngularModule } from 'lucide-angular';
 
 /**
  * Presentational Component - Category List
@@ -10,20 +13,50 @@ import { Edit, Trash2, Image, LucideAngularModule } from 'lucide-angular';
 @Component({
   selector: 'app-category-list',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, LucideAngularModule],
+  imports: [CommonModule, TableActionsComponent, EmptyStateComponent, PaginationComponent, ImagePreviewComponent, LucideAngularModule],
   templateUrl: './category-list.component.html',
   styleUrl: './category-list.component.scss'
 })
 export class CategoryListComponent {
   // Icons
-  readonly Edit = Edit;
-  readonly Trash2 = Trash2;
   readonly ImageIcon = Image;
 
   categories = input.required<Category[]>();
   
   edit = output<Category>();
   delete = output<string>();
+
+  // Image preview
+  showImagePreview = signal(false);
+  previewImageUrl = signal('');
+  previewImageAlt = signal('');
+
+  // Pagination
+  currentPage = signal(1);
+  itemsPerPage = signal(10);
+
+  // Paginated categories
+  paginatedCategories = computed(() => {
+    const start = (this.currentPage() - 1) * this.itemsPerPage();
+    const end = start + this.itemsPerPage();
+    return this.categories().slice(start, end);
+  });
+
+  onPageChange(page: number) {
+    this.currentPage.set(page);
+  }
+
+  onImageClick(category: Category) {
+    if (category.imageUrl) {
+      this.previewImageUrl.set(category.imageUrl);
+      this.previewImageAlt.set(category.name);
+      this.showImagePreview.set(true);
+    }
+  }
+
+  onClosePreview() {
+    this.showImagePreview.set(false);
+  }
 
   onEdit(category: Category) {
     this.edit.emit(category);

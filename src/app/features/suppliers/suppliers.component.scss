@@ -70,26 +70,6 @@
       color: $gray-700;
     }
 
-    .filter-select {
-      padding: $spacing-sm $spacing-md;
-      border: 2px solid $border-default;
-      border-radius: $radius-default;
-      font-size: $font-size-sm;
-      color: $gray-700;
-      background: $white;
-      cursor: pointer;
-      transition: all $transition-base;
-
-      &:hover {
-        border-color: $primary-pink;
-      }
-
-      &:focus {
-        outline: none;
-        border-color: $primary-pink;
-        box-shadow: $shadow-pink;
-      }
-    }
   }
 }
 

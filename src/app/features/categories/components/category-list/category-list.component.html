@@ -1,10 +1,11 @@
 <div class="category-list">
   @if (categories().length === 0) {
-    <div class="empty-state">
-      <i-lucide [img]="ImageIcon" [size]="64" class="empty-icon"></i-lucide>
-      <p>No se encontraron categorías</p>
-      <small>Agrega tu primera categoría para comenzar</small>
-    </div>
+    <app-empty-state
+      [icon]="ImageIcon"
+      [iconSize]="64"
+      title="No se encontraron categorías"
+      description="Agrega tu primera categoría para organizar tus productos"
+    />
   } @else {
     <div class="table-container">
       <table>
@@ -18,11 +19,17 @@
           </tr>
         </thead>
         <tbody>
-          @for (category of categories(); track category.id) {
+          @for (category of paginatedCategories(); track category.id) {
             <tr>
               <td>
                 @if (category.imageUrl) {
-                  <img [src]="category.imageUrl" [alt]="category.name" class="category-image">
+                  <img 
+                    [src]="category.imageUrl" 
+                    [alt]="category.name" 
+                    class="category-image clickable"
+                    (click)="onImageClick(category)"
+                    title="Click para ampliar"
+                  >
                 } @else {
                   <div class="no-image">
                     <i-lucide [img]="ImageIcon" [size]="24"></i-lucide>
@@ -37,17 +44,10 @@
                 </span>
               </td>
               <td class="actions">
-                <app-button
-                  variant="ghost"
+                <app-table-actions
                   size="sm"
-                  [icon]="Edit"
-                  (clicked)="onEdit(category)"
-                />
-                <app-button
-                  variant="ghost"
-                  size="sm"
-                  [icon]="Trash2"
-                  (clicked)="onDelete(category.id!)"
+                  (edit)="onEdit(category)"
+                  (delete)="onDelete(category.id!)"
                 />
               </td>
             </tr>
@@ -55,5 +55,24 @@
         </tbody>
       </table>
     </div>
+
+    <!-- Pagination -->
+    <app-pagination
+      [totalItems]="categories().length"
+      [currentPage]="currentPage()"
+      [itemsPerPage]="itemsPerPage()"
+      itemLabel="categorías"
+      (pageChange)="onPageChange($event)"
+    />
   }
+
+  <!-- Image Preview Modal -->
+  <app-image-preview
+    [imageUrl]="previewImageUrl()"
+    [altText]="previewImageAlt()"
+    [isOpen]="showImagePreview()"
+    [showControls]="true"
+    [showDownload]="true"
+    (close)="onClosePreview()"
+  />
 </div>

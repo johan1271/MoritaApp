@@ -1,10 +1,11 @@
 <div class="customer-list">
   @if (filteredCustomers().length === 0) {
-    <div class="empty-state">
-      <i-lucide [img]="User" [size]="64" class="empty-icon"></i-lucide>
-      <p>No se encontraron clientes</p>
-      <small>Agrega tu primer cliente para comenzar</small>
-    </div>
+    <app-empty-state
+      [icon]="User"
+      [iconSize]="64"
+      title="No se encontraron clientes"
+      description="Agrega tu primer cliente para comenzar a gestionar tus ventas"
+    />
   } @else {
     <div class="table-container">
       <table>
@@ -48,17 +49,10 @@
                 </span>
               </td>
               <td class="actions">
-                <app-button
-                  variant="ghost"
+                <app-table-actions
                   size="sm"
-                  [icon]="Edit"
-                  (clicked)="onEdit(customer)"
-                />
-                <app-button
-                  variant="ghost"
-                  size="sm"
-                  [icon]="Trash2"
-                  (clicked)="onDelete(customer.id!)"
+                  (edit)="onEdit(customer)"
+                  (delete)="onDelete(customer.id!)"
                 />
               </td>
             </tr>

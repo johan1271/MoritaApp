@@ -1,9 +1,10 @@
 import { Component, input, output, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Customer } from '../../../../core/models';
-import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
-import { LucideAngularModule, Edit, Trash2, User } from 'lucide-angular';
+import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
+import { TableActionsComponent } from '../../../../shared/components/table-actions/table-actions.component';
+import { LucideAngularModule, User } from 'lucide-angular';
 
 /**
  * Presentational Component - Customer List
@@ -11,14 +12,12 @@ import { LucideAngularModule, Edit, Trash2, User } from 'lucide-angular';
 @Component({
   selector: 'app-customer-list',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, PaginationComponent, LucideAngularModule],
+  imports: [CommonModule, PaginationComponent, EmptyStateComponent, TableActionsComponent, LucideAngularModule],
   templateUrl: './customer-list.component.html',
   styleUrl: './customer-list.component.scss'
 })
 export class CustomerListComponent {
   // Icons
-  readonly Edit = Edit;
-  readonly Trash2 = Trash2;
   readonly User = User;
 
   customers = input.required<Customer[]>();

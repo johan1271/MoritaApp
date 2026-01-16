@@ -1,22 +1,21 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Product } from '../../../../core/models';
-import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { ImagePreviewComponent } from '../../../../shared/components/image-preview/image-preview.component';
-import { LucideAngularModule, Edit, Trash2, Package } from 'lucide-angular';
+import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
+import { TableActionsComponent } from '../../../../shared/components/table-actions/table-actions.component';
+import { LucideAngularModule, Package } from 'lucide-angular';
 
 @Component({
   selector: 'app-product-list',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, PaginationComponent, ImagePreviewComponent, LucideAngularModule],
+  imports: [CommonModule, PaginationComponent, ImagePreviewComponent, EmptyStateComponent, TableActionsComponent, LucideAngularModule],
   templateUrl: './product-list.component.html',
   styleUrls: ['./product-list.component.scss']
 })
 export class ProductListComponent {
   // Icons
-  readonly Edit = Edit;
-  readonly Trash2 = Trash2;
   readonly Package = Package;
 
   products = input.required<Product[]>();

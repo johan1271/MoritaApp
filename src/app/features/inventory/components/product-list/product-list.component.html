@@ -1,23 +1,24 @@
 <div class="product-list">
   @if (products().length === 0) {
-    <div class="empty-state">
-      <i-lucide [img]="Package" [size]="64" class="empty-icon"></i-lucide>
-      <p>No se encontraron productos</p>
-      <small>Agrega tu primer producto para comenzar</small>
-    </div>
+    <app-empty-state
+      [icon]="Package"
+      [iconSize]="64"
+      title="No se encontraron productos"
+      description="Agrega tu primer producto para comenzar a gestionar tu inventario"
+    />
   } @else {
     <div class="table-container">
       <table>
         <thead>
           <tr>
             <th>Imagen</th>
+            <th>Código</th>
             <th>Nombre</th>
             <th>Categoría</th>
             <th>Precio</th>
             <th>Costo</th>
             <th>Ganancia</th>
             <th>Stock</th>
-            <th>Stock Mín.</th>
             <th>Estado</th>
             <th>Acciones</th>
           </tr>
@@ -40,6 +41,7 @@
                   </div>
                 }
               </td>
+              <td class="product-code">{{ product.code }}</td>
               <td class="product-name">{{ product.name }}</td>
               <td>
                 <span class="category-badge">{{ product.categoryName }}</span>
@@ -55,24 +57,16 @@
               <td [class]="'stock ' + getStockClass(product)">
                 {{ product.stock }}
               </td>
-              <td class="min-stock">{{ product.minStock || '-' }}</td>
               <td>
                 <span [class]="'status ' + (product.active ? 'active' : 'inactive')">
                   {{ product.active ? 'Activo' : 'Inactivo' }}
                 </span>
               </td>
               <td class="actions">
-                <app-button
-                  variant="ghost"
-                  size="sm"
-                  [icon]="Edit"
-                  (clicked)="onEdit(product)"
-                />
-                <app-button
-                  variant="ghost"
-                  size="sm"
-                  [icon]="Trash2"
-                  (clicked)="onDelete(product.id!)"
+                <app-table-actions
+                  size="md"
+                  (edit)="onEdit(product)"
+                  (delete)="onDelete(product.id!)"
                 />
               </td>
             </tr>
