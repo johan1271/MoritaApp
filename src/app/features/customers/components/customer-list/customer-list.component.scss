@@ -1,168 +1,151 @@
-@use '../../../../../styles/variables' as *;
+@use "../../../../../styles/variables" as *;
+@use "../../../../../styles/table" as *;
 
 .customer-list {
-  background: $white;
-  border-radius: $radius-lg;
-  overflow: hidden;
+  @extend %table-list-container;
 
-  .table-container {
-    overflow-x: auto;
+  .table-container table {
+    @extend %base-table;
+    thead th {
+      &:nth-child(1) {
+        width: 200px;
+      } // Nombre
+      &:nth-child(2) {
+        width: 120px;
+      } // Tipo
+      &:nth-child(3) {
+        width: 180px;
+      } // Email
+      &:nth-child(4) {
+        width: 130px;
+      } // Teléfono
+      &:nth-child(5) {
+        width: 120px;
+      } // Ciudad
+      &:nth-child(6) {
+        width: 140px;
+        text-align: right;
+      } // Compras Totales
+      &:nth-child(7) {
+        width: 130px;
+      } // Última Compra
+      &:nth-child(8) {
+        width: 100px;
+        text-align: center;
+      } // Estado
+      &:nth-child(9) {
+        width: 120px;
+        text-align: center;
+      } // Acciones
+    }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: $font-size-sm;
-      table-layout: fixed;
+    tbody td {
+      &:nth-child(6) {
+        text-align: right;
+      } // Compras Totales
+      &:nth-child(8) {
+        text-align: center;
+      } // Estado
+      &:nth-child(9) {
+        text-align: center;
+      } // Acciones
 
-      thead {
-        background: $primary-pink-transparent;
-        border-bottom: 2px solid $primary-pink;
+      &.customer-name {
+        div {
+          display: flex;
+          flex-direction: column;
+          gap: $spacing-xs;
 
-        th {
-          padding: $spacing-md $spacing-lg;
-          text-align: left;
-          font-weight: $font-weight-bold;
-          color: $primary-pink-dark;
-          text-transform: uppercase;
+          strong {
+            font-weight: $font-weight-semibold;
+            color: $gray-900;
+          }
+
+          .tax-id {
+            font-size: $font-size-xs;
+            color: $gray-500;
+          }
+        }
+
+        .type-badge {
+          display: inline-block;
+          padding: $spacing-xs $spacing-md;
+          background: linear-gradient(
+            135deg,
+            $accent-blue-light 0%,
+            rgba($accent-blue, 0.1) 100%
+          );
+          color: $accent-blue-dark;
+          border-radius: $radius-full;
           font-size: $font-size-xs;
+          font-weight: $font-weight-bold;
+          text-transform: uppercase;
           letter-spacing: 0.5px;
+          border: 1px solid rgba($accent-blue, 0.2);
           white-space: nowrap;
-          vertical-align: middle;
 
-          &:nth-child(1) { width: 200px; } // Nombre
-          &:nth-child(2) { width: 120px; } // Tipo
-          &:nth-child(3) { width: 180px; } // Email
-          &:nth-child(4) { width: 130px; } // Teléfono
-          &:nth-child(5) { width: 120px; } // Ciudad
-          &:nth-child(6) { width: 140px; text-align: right; } // Compras Totales
-          &:nth-child(7) { width: 130px; } // Última Compra
-          &:nth-child(8) { width: 100px; text-align: center; } // Estado
-          &:nth-child(9) { width: 120px; text-align: center; } // Acciones
-        }
-      }
-
-      tbody {
-        tr {
-          border-bottom: 1px solid $border-default;
-          transition: all $transition-base;
-
-          &:hover {
-            background: $primary-pink-transparent;
-          }
-
-          &:last-child {
-            border-bottom: none;
-          }
-        }
-
-        td {
-          padding: $spacing-md $spacing-lg;
-          color: $gray-700;
-          vertical-align: middle;
-
-          &:nth-child(6) { text-align: right; } // Compras Totales
-          &:nth-child(8) { text-align: center; } // Estado
-          &:nth-child(9) { text-align: center; } // Acciones
-
-          &.customer-name {
-            div {
-              display: flex;
-              flex-direction: column;
-              gap: $spacing-xs;
-
-              strong {
-                font-weight: $font-weight-semibold;
-                color: $gray-900;
-              }
-
-              .tax-id {
-                font-size: $font-size-xs;
-                color: $gray-500;
-              }
-            }
-          }
-
-          .type-badge {
-            display: inline-block;
-            padding: $spacing-xs $spacing-md;
+          &.business {
             background: linear-gradient(
               135deg,
-              $accent-blue-light 0%,
-              rgba($accent-blue, 0.1) 100%
+              #e9d5ff 0%,
+              rgba(#8b5cf6, 0.1) 100%
             );
-            color: $accent-blue-dark;
-            border-radius: $radius-full;
-            font-size: $font-size-xs;
-            font-weight: $font-weight-bold;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            border: 1px solid rgba($accent-blue, 0.2);
-            white-space: nowrap;
+            color: #6b21a8;
+            border-color: rgba(#8b5cf6, 0.3);
+          }
+        }
 
-            &.business {
-              background: linear-gradient(
-                135deg,
-                #e9d5ff 0%,
-                rgba(#8b5cf6, 0.1) 100%
-              );
-              color: #6b21a8;
-              border-color: rgba(#8b5cf6, 0.3);
-            }
+        &.email {
+          color: $gray-600;
+          font-size: $font-size-xs;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        &.currency {
+          font-weight: $font-weight-bold;
+          color: $success;
+        }
+
+        &.date {
+          color: $gray-600;
+          font-size: $font-size-xs;
+        }
+
+        .status {
+          display: inline-block;
+          padding: $spacing-xs $spacing-md;
+          border-radius: $radius-full;
+          font-size: $font-size-xs;
+          font-weight: $font-weight-bold;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+
+          &.active {
+            background: linear-gradient(
+              135deg,
+              $success-light 0%,
+              rgba($success, 0.1) 100%
+            );
+            color: $success-dark;
+            border: 1px solid $success;
           }
 
-          &.email {
-            color: $gray-600;
-            font-size: $font-size-xs;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+          &.inactive {
+            background: linear-gradient(
+              135deg,
+              $error-light 0%,
+              rgba($error, 0.1) 100%
+            );
+            color: $error-dark;
+            border: 1px solid $error;
           }
+        }
 
-          &.currency {
-            font-weight: $font-weight-bold;
-            color: $success;
-          }
-
-          &.date {
-            color: $gray-600;
-            font-size: $font-size-xs;
-          }
-
-          .status {
-            display: inline-block;
-            padding: $spacing-xs $spacing-md;
-            border-radius: $radius-full;
-            font-size: $font-size-xs;
-            font-weight: $font-weight-bold;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-
-            &.active {
-              background: linear-gradient(
-                135deg,
-                $success-light 0%,
-                rgba($success, 0.1) 100%
-              );
-              color: $success-dark;
-              border: 1px solid $success;
-            }
-
-            &.inactive {
-              background: linear-gradient(
-                135deg,
-                $error-light 0%,
-                rgba($error, 0.1) 100%
-              );
-              color: $error-dark;
-              border: 1px solid $error;
-            }
-          }
-
-          &.actions {
-            text-align: center;
-            white-space: nowrap;
-
-          }
+        &.actions {
+          text-align: center;
+          white-space: nowrap;
         }
       }
     }

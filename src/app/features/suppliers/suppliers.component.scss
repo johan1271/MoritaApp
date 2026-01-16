@@ -1,8 +1,16 @@
-@use '../../../styles/variables' as *;
+@use "../../../styles/variables" as *;
+
+app-suplier-list{
+  overflow: hidden;
+}
 
 .suppliers-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
   padding: $spacing-2xl;
   margin: 0 auto;
+  overflow: hidden;
 
   @media (max-width: 768px) {
     padding: $spacing-md;
@@ -69,13 +77,22 @@
       font-weight: $font-weight-semibold;
       color: $gray-700;
     }
-
   }
 }
 
 // Sección 3: Lista
 .list-section {
-  box-shadow: $shadow-md;
+  overflow: hidden;
+  background: $white;
+  border-radius: $radius-md;
+  box-shadow: $shadow-sm;
+  padding: $spacing-lg;
+  display: flex;
+  flex-direction: column;
+
+  @media (max-width: 768px) {
+    padding: $spacing-md;
+  }
 }
 
 .error-alert {

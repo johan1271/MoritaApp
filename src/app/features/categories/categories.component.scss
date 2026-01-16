@@ -1,8 +1,12 @@
 @use '../../../styles/variables' as *;
 
 .categories-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
   padding: $spacing-2xl;
   margin: 0 auto;
+  overflow: hidden; 
 
   @media (max-width: 768px) {
     padding: $spacing-md;
@@ -34,6 +38,10 @@
       font-size: $font-size-2xl;
     }
   }
+}
+
+app-category-list{
+  overflow: hidden;
 }
 
 // Sección 2: Filtros
@@ -108,12 +116,14 @@
   }
 }
 
-// Sección 3: Lista
 .list-section {
+  overflow: hidden; 
   background: $white;
   border-radius: $radius-md;
   box-shadow: $shadow-sm;
   padding: $spacing-lg;
+  display: flex;
+  flex-direction: column;
 
   @media (max-width: 768px) {
     padding: $spacing-md;
