@@ -2,13 +2,25 @@
   <!-- Sección 1: Header con título y botón -->
   <div class="header-section">
     <h1>Categorías</h1>
-    <app-button
-      variant="primary"
-      size="md"
-      label="Agregar Categoría"
-      [icon]="PlusIcon"
-      (clicked)="toggleForm()"
-    />
+    <div style="display: flex; gap: 8px;">
+      <!-- ========== SEED BUTTON - ELIMINAR CUANDO YA NO SE NECESITE ========== -->
+      @if (categories().length === 0) {
+        <app-button
+          variant="outline"
+          size="md"
+          label="🌱 Crear Categorías Iniciales"
+          (clicked)="seedInitialCategories()"
+        />
+      }
+      <!-- ========== FIN SEED BUTTON ========== -->
+      <app-button
+        variant="primary"
+        size="md"
+        label="Agregar Categoría"
+        [icon]="PlusIcon"
+        (clicked)="toggleForm()"
+      />
+    </div>
   </div>
 
   <!-- Sección 2: Filtros -->

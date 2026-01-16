@@ -174,4 +174,43 @@ export class CategoriesComponent {
     this.showForm.set(false);
     this.editingCategory.set(null);
   }
+
+  // ========== SEED DATA - ELIMINAR CUANDO YA NO SE NECESITE ==========
+  async seedInitialCategories() {
+    const initialCategories = [
+      { name: 'Aretes', description: 'Aretes y pendientes de diversos estilos' },
+      { name: 'Anillos', description: 'Anillos para toda ocasión' },
+      { name: 'Topos', description: 'Topos y aretes pequeños' },
+      { name: 'Cadenas', description: 'Cadenas y collares elegantes' },
+      { name: 'Pulseras', description: 'Pulseras y brazaletes' },
+      { name: 'Collares', description: 'Collares y gargantillas' },
+      { name: 'Dijes', description: 'Dijes y pendientes decorativos' },
+      { name: 'Tobilleras', description: 'Tobilleras y accesorios para el tobillo' },
+      { name: 'Broches', description: 'Broches y prendedores' },
+      { name: 'Piercing', description: 'Piercings y joyería corporal' },
+      { name: 'Juegos', description: 'Juegos y sets de joyería' },
+      { name: 'Relojes', description: 'Relojes y accesorios de tiempo' },
+      { name: 'Gemelos', description: 'Gemelos y mancuernillas' },
+      { name: 'Pasadores', description: 'Pasadores y accesorios para el cabello' },
+      { name: 'Chokers', description: 'Chokers y gargantillas ajustadas' }
+    ];
+
+    this.loading.set(true);
+    try {
+      for (const cat of initialCategories) {
+        await this.categoryService.addCategory({
+          name: cat.name,
+          description: cat.description,
+          active: true,
+          imageUrl: ''
+        });
+      }
+      alert('✅ ' + initialCategories.length + ' categorías iniciales creadas exitosamente');
+    } catch (error: any) {
+      alert('❌ Error: ' + error.message);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+  // ========== FIN SEED DATA ==========
 }
