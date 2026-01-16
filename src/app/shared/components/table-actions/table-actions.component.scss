@@ -1,0 +1,67 @@
+@use "../../../../styles/variables" as *;
+
+.table-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  justify-content: center;
+
+  .action-btn {
+    display: inline-flex;
+
+    ::ng-deep .btn {
+      min-height: 32px;
+      color: $gray-600;
+      transition: all $transition-base;
+
+      &:hover:not(:disabled) {
+        background: $gray-100;
+        transform: translateY(-1px);
+      }
+
+      &:active:not(:disabled) {
+        transform: translateY(0);
+      }
+    }
+
+    // View button
+    &--view ::ng-deep .btn {
+      &:hover:not(:disabled) {
+        color: $info;
+      }
+    }
+
+    // Edit button
+    &--edit ::ng-deep .btn {
+      &:hover:not(:disabled) {
+        color: $accent-blue;
+      }
+    }
+
+    // Delete button
+    &--delete ::ng-deep .btn {
+      &:hover:not(:disabled) {
+        color: $error;
+      }
+    }
+
+    // Custom button
+    &--custom ::ng-deep .btn {
+      &:hover:not(:disabled) {
+        color: $primary-pink;
+      }
+    }
+  }
+}
+
+// Responsive
+@include sm {
+  .table-actions {
+    gap: 0;
+
+    .action-btn ::ng-deep .btn {
+      min-height: 28px;
+      padding: $spacing-xs;
+    }
+  }
+}
