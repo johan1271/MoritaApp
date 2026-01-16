@@ -1,10 +1,10 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Category } from '../../../../core/models';
-import { TableActionsComponent } from '../../../../shared/components/table-actions/table-actions.component';
-import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
-import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
-import { ImagePreviewComponent } from '../../../../shared/components/image-preview/image-preview.component';
+import { Category } from '@core/models';
+import { TableActionsComponent } from '@shared/components/table-actions/table-actions.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { PaginationComponent } from '@shared/components/pagination/pagination.component';
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 import { Image, LucideAngularModule } from 'lucide-angular';
 
 /**

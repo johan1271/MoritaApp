@@ -1,10 +1,10 @@
 import { Component, input, output, signal, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
-import { Category } from '../../../../core/models';
-import { ImageSelectorComponent } from '../../../../shared/components/image-selector/image-selector.component';
-import { ToggleButtonComponent } from '../../../../shared/components/toggle-button/toggle-button.component';
-import { ButtonComponent } from '../../../../shared/components/button/button.component';
+import { Category } from '@core/models';
+import { ImageSelectorComponent } from '@shared/components/image-selector/image-selector.component';
+import { ToggleButtonComponent } from '@shared/components/toggle-button/toggle-button.component';
+import { ButtonComponent } from '@shared/components/button/button.component';
 import { Save, X } from 'lucide-angular';
 
 interface CategoryFormGroup {

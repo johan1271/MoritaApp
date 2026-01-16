@@ -1,7 +1,7 @@
 import { Component, input, output, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Product, Customer, Sale, SaleItem } from '../../../../core/models';
+import { Product, Customer, Sale, SaleItem } from '@core/models';
 
 interface SaleFormData {
   customerId: string;

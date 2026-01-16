@@ -2,9 +2,9 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Form, FormControl, FormGroup, FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { AuthService } from '../../../core/services/auth.service';
+import { AuthService } from '@core/services/auth.service';
 import { LucideAngularModule, Mail, Lock, LogIn, Eye, EyeOff, Sparkles } from 'lucide-angular';
-import { ButtonComponent } from '../../../shared/components/button/button.component';
+import { ButtonComponent } from '@shared/components/button/button.component';
 
 
 interface LoginForm {

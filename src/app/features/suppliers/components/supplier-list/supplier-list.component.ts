@@ -1,9 +1,9 @@
 import { Component, input, output, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Supplier } from '../../../../core/models';
-import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
-import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
-import { TableActionsComponent } from '../../../../shared/components/table-actions/table-actions.component';
+import { Supplier } from '@core/models';
+import { PaginationComponent } from '@shared/components/pagination/pagination.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { TableActionsComponent } from '@shared/components/table-actions/table-actions.component';
 import { LucideAngularModule, Truck } from 'lucide-angular';
 
 /**

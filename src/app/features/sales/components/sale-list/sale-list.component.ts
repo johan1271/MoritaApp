@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Sale } from '../../../../core/models';
+import { Sale } from '@core/models';
 
 @Component({
   selector: 'app-sale-list',

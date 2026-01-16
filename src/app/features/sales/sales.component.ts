@@ -1,9 +1,9 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SalesService } from '../../core/services/sales.service';
-import { CustomerService } from '../../core/services/customer.service';
-import { InventoryService } from '../../core/services/inventory.service';
-import { Product, Sale, Customer, SaleItem } from '../../core/models';
+import { SalesService } from '@core/services/sales.service';
+import { CustomerService } from '@core/services/customer.service';
+import { InventoryService } from '@core/services/inventory.service';
+import { Product, Sale, Customer, SaleItem } from '@core/models';
 import { SaleFormComponent } from './components/sale-form/sale-form.component';
 import { SaleListComponent } from './components/sale-list/sale-list.component';
 

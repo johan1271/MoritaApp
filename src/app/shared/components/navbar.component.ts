@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
-import { AuthService } from '../../core/services/auth.service';
+import { AuthService } from '@core/services/auth.service';
 import { ButtonComponent } from './button/button.component';
 import { LucideAngularModule, Package, Grid3x3, Users, ShoppingCart, LogOut, Sparkles, Truck } from 'lucide-angular';
 

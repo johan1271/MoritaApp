@@ -1,18 +1,18 @@
 import { Component, inject, signal, computed, OnInit, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { InventoryService } from '../../core/services/inventory.service';
-import { CategoryService } from '../../core/services/category.service';
-import { Product, Category } from '../../core/models';
+import { InventoryService } from '@core/services/inventory.service';
+import { CategoryService } from '@core/services/category.service';
+import { SupplierService } from '@core/services/supplier.service';
+import { FileUploadService } from '@core/services/file-upload.service';
+import { Product, Category } from '@core/models';
 import { ProductListComponent } from './components/product-list/product-list.component';
 import { ProductFormComponent } from './components/product-form/product-form.component';
-import { SupplierService } from '../../core/services/supplier.service';
-import { ButtonComponent } from '../../shared/components/button/button.component';
-import { StatsCardComponent } from '../../shared/components/stats-card/stats-card.component';
-import { SearchBoxComponent } from '../../shared/components/search-box/search-box.component';
-import { SelectComponent, SelectOption } from '../../shared/components/select/select.component';
-import { ConfirmationModalComponent } from '../../shared/components/confirmation-modal/confirmation-modal.component';
+import { ButtonComponent } from '@shared/components/button/button.component';
+import { StatsCardComponent } from '@shared/components/stats-card/stats-card.component';
+import { SearchBoxComponent } from '@shared/components/search-box/search-box.component';
+import { SelectComponent, SelectOption } from '@shared/components/select/select.component';
+import { ConfirmationModalComponent } from '@shared/components/confirmation-modal/confirmation-modal.component';
 import { Plus, Package, DollarSign, FunnelX, Trash2 } from 'lucide-angular';
-import { FileUploadService } from '../../core/services/file-upload.service';
 
 @Component({
   selector: 'app-inventory',

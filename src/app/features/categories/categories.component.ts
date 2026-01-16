@@ -1,15 +1,15 @@
 import { Component, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CategoryService } from '../../core/services/category.service';
-import { FileUploadService } from '../../core/services/file-upload.service';
-import { Category } from '../../core/models';
+import { CategoryService } from '@core/services/category.service';
+import { FileUploadService } from '@core/services/file-upload.service';
+import { Category } from '@core/models';
 import { CategoryListComponent } from './components/category-list/category-list.component';
 import { CategoryFormComponent } from './components/category-form/category-form.component';
-import { ButtonComponent } from '../../shared/components/button/button.component';
-import { SearchBoxComponent } from '../../shared/components/search-box/search-box.component';
-import { DatePickerComponent } from '../../shared/components/date-picker/date-picker.component';
-import { SelectComponent } from '../../shared/components/select/select.component';
+import { ButtonComponent } from '@shared/components/button/button.component';
+import { SearchBoxComponent } from '@shared/components/search-box/search-box.component';
+import { DatePickerComponent } from '@shared/components/date-picker/date-picker.component';
+import { SelectComponent } from '@shared/components/select/select.component';
 import { Plus } from 'lucide-angular';
 
 /**

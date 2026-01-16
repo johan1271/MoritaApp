@@ -1,13 +1,13 @@
 import { Component, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SupplierService } from '../../core/services/supplier.service';
-import { Supplier } from '../../core/models';
+import { SupplierService } from '@core/services/supplier.service';
+import { Supplier } from '@core/models';
 import { SupplierListComponent } from './components/supplier-list/supplier-list.component';
 import { SupplierFormComponent } from './components/supplier-form/supplier-form.component';
-import { ButtonComponent } from '../../shared/components/button/button.component';
-import { SearchBoxComponent } from '../../shared/components/search-box/search-box.component';
-import { DatePickerComponent } from '../../shared/components/date-picker/date-picker.component';
-import { SelectComponent } from '../../shared/components/select/select.component';
+import { ButtonComponent } from '@shared/components/button/button.component';
+import { SearchBoxComponent } from '@shared/components/search-box/search-box.component';
+import { DatePickerComponent } from '@shared/components/date-picker/date-picker.component';
+import { SelectComponent } from '@shared/components/select/select.component';
 import { Plus } from 'lucide-angular';
 
 /**

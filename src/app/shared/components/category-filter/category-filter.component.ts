@@ -1,6 +1,6 @@
 import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Category } from '../../../core/models';
+import { Category } from '@core/models';
 
 @Component({
   selector: 'app-category-filter',

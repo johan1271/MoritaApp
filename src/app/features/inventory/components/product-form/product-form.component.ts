@@ -1,13 +1,13 @@
 import { Component, input, output, signal, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
-import { Product, Category, Supplier } from '../../../../core/models';
+import { Product, Category, Supplier } from '@core/models';
 import { ProductFormGroup } from '../../models/product-form';
-import { ImageSelectorComponent } from '../../../../shared/components/image-selector/image-selector.component';
-import { ToggleButtonComponent } from '../../../../shared/components/toggle-button/toggle-button.component';
-import { ButtonComponent } from '../../../../shared/components/button/button.component';
-import { InputTextComponent } from '../../../../shared/components/input-text/input-text.component';
-import { InputNumberComponent } from '../../../../shared/components/input-number/input-number.component';
+import { ImageSelectorComponent } from '@shared/components/image-selector/image-selector.component';
+import { ToggleButtonComponent } from '@shared/components/toggle-button/toggle-button.component';
+import { ButtonComponent } from '@shared/components/button/button.component';
+import { InputTextComponent } from '@shared/components/input-text/input-text.component';
+import { InputNumberComponent } from '@shared/components/input-number/input-number.component';
 import { Save, X } from 'lucide-angular';
 
 @Component({
