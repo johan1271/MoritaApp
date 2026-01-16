@@ -1,0 +1,121 @@
+@use 'variables' as *;
+
+// Base table list container
+%table-list-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: $white;
+  border-radius: $radius-lg;
+
+  .table-container {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: auto;
+  }
+}
+
+
+// Base table styles
+%base-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-sm;
+  table-layout: fixed;
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: $white;
+    box-shadow: 0 2px 0 0 $primary-pink;
+
+    th {
+      background: $primary-pink-transparent;
+      padding: $spacing-md $spacing-lg;
+      text-align: left;
+      font-weight: $font-weight-bold;
+      color: $primary-pink-dark;
+      text-transform: uppercase;
+      font-size: $font-size-xs;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid $border-default;
+      transition: all $transition-base;
+
+      &:hover {
+        background: $primary-pink-transparent;
+      }
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+
+    td {
+      padding: $spacing-md $spacing-lg;
+      color: $gray-700;
+      vertical-align: middle;
+
+      &.actions {
+        text-align: center;
+        white-space: nowrap;
+      }
+    }
+  }
+}
+
+// Status badge styles
+%status-badge {
+  display: inline-block;
+  padding: $spacing-xs $spacing-md;
+  border-radius: $radius-full;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-bold;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &.active {
+    background: linear-gradient(
+      135deg,
+      $success-light 0%,
+      rgba($success, 0.1) 100%
+    );
+    color: $success-dark;
+    border: 1px solid $success;
+  }
+
+  &.inactive {
+    background: linear-gradient(
+      135deg,
+      $error-light 0%,
+      rgba($error, 0.1) 100%
+    );
+    color: $error-dark;
+    border: 1px solid $error;
+  }
+}
+
+// Responsive table
+@mixin responsive-table {
+  @media (max-width: 768px) {
+    table-layout: auto;
+
+    thead th,
+    tbody td {
+      padding: $spacing-sm;
+      font-size: $font-size-xs;
+    }
+
+    thead th {
+      width: auto !important;
+      font-size: 0.65rem;
+    }
+  }
+}
