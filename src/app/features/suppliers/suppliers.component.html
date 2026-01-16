@@ -17,19 +17,16 @@
       (searchChange)="onSearchChange($event)"
     />
 
-    <div class="filter-group">
-      <label for="active-filter">Estado:</label>
-      <select
-        id="active-filter"
-        class="filter-select"
-        [value]="activeFilter()"
-        (change)="onActiveFilterChange($any($event.target).value)"
-      >
-        <option value="all">Todos</option>
-        <option value="active">Activos</option>
-        <option value="inactive">Inactivos</option>
-      </select>
-    </div>
+    <app-select
+      label="Estado:"
+      [options]="[
+        { value: 'all', label: 'Todos' },
+        { value: 'active', label: 'Activos' },
+        { value: 'inactive', label: 'Inactivos' }
+      ]"
+      [value]="activeFilter()"
+      (change)="onActiveFilterChange($any($event.target).value)"
+    />
 
     <app-date-picker
       label="Desde:"
