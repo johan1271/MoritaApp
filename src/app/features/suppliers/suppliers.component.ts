@@ -8,7 +8,8 @@ import { ButtonComponent } from '@shared/components/button/button.component';
 import { SearchBoxComponent } from '@shared/components/search-box/search-box.component';
 import { DatePickerComponent } from '@shared/components/date-picker/date-picker.component';
 import { SelectComponent } from '@shared/components/select/select.component';
-import { Plus } from 'lucide-angular';
+import { ConfirmationModalComponent } from '@shared/components/confirmation-modal/confirmation-modal.component';
+import { Plus, Trash2 } from 'lucide-angular';
 
 /**
  * Container Component - Manages state and business logic for suppliers
@@ -23,7 +24,8 @@ import { Plus } from 'lucide-angular';
     ButtonComponent,
     SearchBoxComponent,
     DatePickerComponent,
-    SelectComponent
+    SelectComponent,
+    ConfirmationModalComponent
   ],
   templateUrl: './suppliers.component.html',
   styleUrl: './suppliers.component.scss'
@@ -33,6 +35,7 @@ export class SuppliersComponent {
 
   // Icons
   PlusIcon = Plus;
+  Trash2Icon = Trash2;
 
   // State signals
   suppliers = this.supplierService.suppliers$;
@@ -40,6 +43,8 @@ export class SuppliersComponent {
   loading = signal(false);
   errorMessage = signal('');
   editingSupplier = signal<Supplier | null>(null);
+  showDeleteModal = signal(false);
+  supplierToDelete = signal<string | null>(null);
   
   // Filter signals
   searchTerm = signal('');
@@ -94,17 +99,30 @@ export class SuppliersComponent {
     this.showForm.set(true);
   }
 
-  async handleDelete(id: string) {
-    if (confirm('¿Estás seguro de que quieres eliminar este proveedor?')) {
-      try {
-        this.loading.set(true);
-        await this.supplierService.deleteSupplier(id);
-      } catch (error: any) {
-        this.errorMessage.set(error.message);
-      } finally {
-        this.loading.set(false);
-      }
+  handleDelete(id: string) {
+    this.supplierToDelete.set(id);
+    this.showDeleteModal.set(true);
+  }
+
+  async onConfirmDelete() {
+    const id = this.supplierToDelete();
+    if (!id) return;
+
+    try {
+      this.loading.set(true);
+      await this.supplierService.deleteSupplier(id);
+      this.showDeleteModal.set(false);
+      this.supplierToDelete.set(null);
+    } catch (error: any) {
+      this.errorMessage.set(error.message);
+    } finally {
+      this.loading.set(false);
     }
+  }
+
+  onCancelDelete() {
+    this.showDeleteModal.set(false);
+    this.supplierToDelete.set(null);
   }
 
   async handleSave(supplierData: Partial<Supplier>) {

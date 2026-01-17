@@ -66,4 +66,17 @@
       </div>
     </div>
   }
+
+  <!-- Confirmation Modal -->
+  <app-confirmation-modal
+    [isOpen]="showDeleteModal()"
+    [title]="'Desactivar Proveedor'"
+    [message]="'¿Estás seguro de que deseas desactivar este proveedor?'"
+    [confirmText]="'Desactivar'"
+    [cancelText]="'Cancelar'"
+    [variant]="'warning'"
+    [icon]="Trash2Icon"
+    (confirm)="onConfirmDelete()"
+    (cancel)="onCancelDelete()"
+  />
 </div>
