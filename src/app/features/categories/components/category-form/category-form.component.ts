@@ -6,13 +6,8 @@ import { ImageSelectorComponent } from '@shared/components/image-selector/image-
 import { ToggleButtonComponent } from '@shared/components/toggle-button/toggle-button.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { Save, X } from 'lucide-angular';
+import { CategoryFormData, CategoryFormGroup } from '../../models/category-form';
 
-interface CategoryFormGroup {
-  name: any;
-  description: any;
-  imageUrl: any;
-  active: any;
-}
 
 /**
  * Presentational Component - Category Form
@@ -41,7 +36,7 @@ export class CategoryFormComponent implements OnInit {
   category = input<Category | null>(null);
   loading = input<boolean>(false);
   
-  save = output<any>();
+  save = output<CategoryFormData>();
   cancel = output<void>();
 
   selectedFile = signal<File | null>(null);
