@@ -82,4 +82,17 @@
       </div>
     </div>
   }
+
+  <!-- Confirmation Modal -->
+  <app-confirmation-modal
+    [isOpen]="showDeleteModal()"
+    [title]="'Desactivar Categoría'"
+    [message]="'¿Estás seguro de que deseas desactivar esta categoría?'"
+    [confirmText]="'Desactivar'"
+    [cancelText]="'Cancelar'"
+    [variant]="'warning'"
+    [icon]="Trash2Icon"
+    (confirm)="onConfirmDelete()"
+    (cancel)="onCancelDelete()"
+  />
 </div>

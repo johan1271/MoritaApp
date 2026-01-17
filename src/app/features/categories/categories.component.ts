@@ -10,7 +10,8 @@ import { ButtonComponent } from '@shared/components/button/button.component';
 import { SearchBoxComponent } from '@shared/components/search-box/search-box.component';
 import { DatePickerComponent } from '@shared/components/date-picker/date-picker.component';
 import { SelectComponent } from '@shared/components/select/select.component';
-import { Plus } from 'lucide-angular';
+import { ConfirmationModalComponent } from '@shared/components/confirmation-modal/confirmation-modal.component';
+import { Plus, Trash2 } from 'lucide-angular';
 
 /**
  * Container Component - Manages state and business logic for categories
@@ -18,7 +19,7 @@ import { Plus } from 'lucide-angular';
 @Component({
   selector: 'app-categories',
   standalone: true,
-  imports: [CommonModule, FormsModule, CategoryListComponent, CategoryFormComponent, ButtonComponent, SearchBoxComponent, DatePickerComponent, SelectComponent],
+  imports: [CommonModule, FormsModule, CategoryListComponent, CategoryFormComponent, ButtonComponent, SearchBoxComponent, DatePickerComponent, SelectComponent, ConfirmationModalComponent],
   templateUrl: './categories.component.html',
   styleUrl: './categories.component.scss'
 })
@@ -28,6 +29,7 @@ export class CategoriesComponent {
 
   // Icons
   readonly PlusIcon = Plus;
+  readonly Trash2Icon = Trash2;
 
   // State signals
   categories = this.categoryService.categories$;
@@ -36,6 +38,8 @@ export class CategoriesComponent {
   uploadProgress = signal(0);
   errorMessage = signal('');
   editingCategory = signal<Category | null>(null);
+  showDeleteModal = signal(false);
+  categoryToDelete = signal<string | null>(null);
 
   // Filter signals
   searchTerm = signal('');
@@ -110,17 +114,30 @@ export class CategoriesComponent {
     this.showForm.set(true);
   }
 
-  async handleDelete(id: string) {
-    if (confirm('¿Estás seguro de que deseas eliminar esta categoría?')) {
-      try {
-        this.loading.set(true);
-        await this.categoryService.deleteCategory(id);
-      } catch (error: any) {
-        this.errorMessage.set(error.message);
-      } finally {
-        this.loading.set(false);
-      }
+  handleDelete(id: string) {
+    this.categoryToDelete.set(id);
+    this.showDeleteModal.set(true);
+  }
+
+  async onConfirmDelete() {
+    const id = this.categoryToDelete();
+    if (!id) return;
+
+    try {
+      this.loading.set(true);
+      await this.categoryService.deleteCategory(id);
+      this.showDeleteModal.set(false);
+      this.categoryToDelete.set(null);
+    } catch (error: any) {
+      this.errorMessage.set(error.message);
+    } finally {
+      this.loading.set(false);
     }
+  }
+
+  onCancelDelete() {
+    this.showDeleteModal.set(false);
+    this.categoryToDelete.set(null);
   }
 
   async handleSave(formData: any) {
