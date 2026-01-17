@@ -8,7 +8,8 @@ import { ButtonComponent } from '@shared/components/button/button.component';
 import { SearchBoxComponent } from '@shared/components/search-box/search-box.component';
 import { DatePickerComponent } from '@shared/components/date-picker/date-picker.component';
 import { SelectComponent } from '@shared/components/select/select.component';
-import { Plus } from 'lucide-angular';
+import { ConfirmationModalComponent } from '@shared/components/confirmation-modal/confirmation-modal.component';
+import { Plus, Trash2 } from 'lucide-angular';
 
 /**
  * Container Component - Manages state and business logic for customers
@@ -23,7 +24,8 @@ import { Plus } from 'lucide-angular';
     ButtonComponent,
     SearchBoxComponent,
     DatePickerComponent,
-    SelectComponent
+    SelectComponent,
+    ConfirmationModalComponent
   ],
   templateUrl: './customers.component.html',
   styleUrl: './customers.component.scss'
@@ -33,6 +35,7 @@ export class CustomersComponent implements OnInit {
 
   // Icons
   PlusIcon = Plus;
+  Trash2Icon = Trash2;
 
   // State signals
   customers = signal<Customer[]>([]);
@@ -40,6 +43,8 @@ export class CustomersComponent implements OnInit {
   loading = signal(false);
   errorMessage = signal('');
   editingCustomer = signal<Customer | null>(null);
+  showDeleteModal = signal(false);
+  customerToDelete = signal<string | null>(null);
   
   // Filter signals
   searchTerm = signal('');
@@ -112,17 +117,30 @@ export class CustomersComponent implements OnInit {
     this.showForm.set(true);
   }
 
-  async handleDelete(id: string) {
-    if (confirm('Are you sure you want to delete this customer?')) {
-      try {
-        this.loading.set(true);
-        await this.customerService.deleteCustomer(id);
-      } catch (error: any) {
-        this.errorMessage.set(error.message);
-      } finally {
-        this.loading.set(false);
-      }
+  handleDelete(id: string) {
+    this.customerToDelete.set(id);
+    this.showDeleteModal.set(true);
+  }
+
+  async onConfirmDelete() {
+    const id = this.customerToDelete();
+    if (!id) return;
+
+    try {
+      this.loading.set(true);
+      await this.customerService.deleteCustomer(id);
+      this.showDeleteModal.set(false);
+      this.customerToDelete.set(null);
+    } catch (error: any) {
+      this.errorMessage.set(error.message);
+    } finally {
+      this.loading.set(false);
     }
+  }
+
+  onCancelDelete() {
+    this.showDeleteModal.set(false);
+    this.customerToDelete.set(null);
   }
 
   async handleSave(customerData: Partial<Customer>) {
