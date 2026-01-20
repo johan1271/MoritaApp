@@ -24,13 +24,17 @@
 
   <!-- Sección 2: Filtros -->
   <div class="filters-section">
-    <app-search-box
+
+    <div class="filters-section__left">
+      <app-search-box
       placeholder="Buscar categorías..."
       [value]="searchTerm()"
       (searchChange)="onSearchChange($event)"
-    />
+      />
+    </div>
 
-    <app-select
+    <div class="filters-section__right">
+      <app-select
       label="Estado:"
       [options]="[
         { value: 'all', label: 'Todos' },
@@ -41,19 +45,22 @@
       (change)="onActiveFilterChange($any($event.target).value)"
     />
 
-    <app-date-picker
-      label="Desde:"
-      placeholder="Seleccionar fecha"
-      [value]="dateFilter()"
-      (dateChange)="onDateFilterChange($event)"
-    />
+      <app-date-picker
+        label="Desde:"
+        placeholder="Seleccionar fecha"
+        [value]="dateFilter()"
+        (dateChange)="onDateFilterChange($event)"
+      />
 
-    <app-button
-      variant="outline"
-      size="sm"
-      label="Limpiar Filtros"
-      (clicked)="clearFilters()"
-    />
+      <app-button
+        variant="outline"
+        size="sm"
+        label="Limpiar Filtros"
+        (clicked)="clearFilters()"
+      />
+    </div>
+
+    
   </div>
 
   <div class="list-section">

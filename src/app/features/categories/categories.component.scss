@@ -1,4 +1,4 @@
-@use '../../../styles/variables' as *;
+@use "../../../styles/variables" as *;
 
 .categories-container {
   display: flex;
@@ -6,7 +6,7 @@
   height: calc(100vh - 60px);
   padding: $spacing-2xl;
   margin: 0 auto;
-  overflow: hidden; 
+  overflow: hidden;
 
   @media (max-width: 768px) {
     padding: $spacing-md;
@@ -39,7 +39,7 @@
   }
 }
 
-app-category-list{
+app-category-list {
   overflow: hidden;
 }
 
@@ -47,6 +47,7 @@ app-category-list{
 .filters-section {
   display: flex;
   gap: $spacing-md;
+  justify-content: space-between;
   align-items: flex-end;
   margin-bottom: $spacing-xl;
   padding: $spacing-lg;
@@ -54,44 +55,39 @@ app-category-list{
   border-radius: $radius-md;
   box-shadow: $shadow-sm;
 
+  &__left {
+    app-search-box {
+      flex: 1;
+      max-width: 500px;
+
+      @media (max-width: 768px) {
+        max-width: 100%;
+      }
+    }
+  }
+
+  &__right {
+    display: flex;
+    gap: $spacing-md;
+    align-items: flex-end;
+    app-date-picker {
+      min-width: 220px;
+
+      @media (max-width: 768px) {
+        width: 100%;
+      }
+    }
+  }
+
   @media (max-width: 768px) {
     flex-direction: column;
     align-items: stretch;
   }
 
-  app-search-box {
-    flex: 1;
-    max-width: 500px;
-
-    @media (max-width: 768px) {
-      max-width: 100%;
-    }
-  }
-
-  app-date-picker {
-    min-width: 220px;
-
-    @media (max-width: 768px) {
-      width: 100%;
-    }
-  }
-
-  .filter-group {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-xs;
-    min-width: 160px;
-
-    label {
-      font-size: $font-size-sm;
-      font-weight: $font-weight-medium;
-      color: $gray-600;
-    }
-  }
 }
 
 .list-section {
-  overflow: hidden; 
+  overflow: hidden;
   background: $white;
   border-radius: $radius-md;
   box-shadow: $shadow-sm;
