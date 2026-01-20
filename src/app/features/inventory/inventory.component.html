@@ -40,32 +40,39 @@
 
   <!-- Filtros -->
   <div class="filters-section">
-    <app-search-box
-      placeholder="Buscar por nombre, código o descripción..."
-      [value]="searchTerm()"
-      (searchChange)="onSearchChange($event)"
-    />
 
-    <app-select
-      label="Categoría:"
-      [options]="categoryOptions()"
-      [value]="selectedCategoryFilter()"
-      (change)="onCategoryFilterChange($any($event.target).value)"
-    />
+    <div class="filters-section__left">
+      <app-search-box
+        placeholder="Buscar por nombre, código o descripción..."
+        [value]="searchTerm()"
+        (searchChange)="onSearchChange($event)"
+      />
+    </div>
 
-    <app-select
-      label="Estado:"
-      [options]="stockOptions()"
-      [value]="stockFilter()"
-      (change)="onStockFilterChange($any($event.target).value)"
-    />
+    <div class="filters-section__right">
+      <app-select
+        label="Categoría:"
+        [options]="categoryOptions()"
+        [value]="selectedCategoryFilter()"
+        (change)="onCategoryFilterChange($any($event.target).value)"
+      />
 
-    <app-button
-      variant="outline"
-      size="sm"
-      label="Limpiar Filtros"
-      (clicked)="onClearFilters()"
-    />
+      <app-select
+        label="Estado:"
+        [options]="stockOptions()"
+        [value]="stockFilter()"
+        (change)="onStockFilterChange($any($event.target).value)"
+      />
+
+      <app-button
+        variant="outline"
+        size="sm"
+        label="Limpiar Filtros"
+        (clicked)="onClearFilters()"
+      />
+    </div>
+
+   
   </div>
 
   <!-- Modal de Formulario de Producto -->
