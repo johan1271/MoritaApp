@@ -30,7 +30,7 @@ import { Plus, Trash2 } from 'lucide-angular';
   templateUrl: './customers.component.html',
   styleUrl: './customers.component.scss'
 })
-export class CustomersComponent implements OnInit {
+export class CustomersComponent {
   private customerService = inject(CustomerService);
 
   // Icons
@@ -38,7 +38,8 @@ export class CustomersComponent implements OnInit {
   Trash2Icon = Trash2;
 
   // State signals
-  customers = signal<Customer[]>([]);
+  customers = this.customerService.customers$;
+
   showForm = signal(false);
   loading = signal(false);
   errorMessage = signal('');
@@ -54,6 +55,7 @@ export class CustomersComponent implements OnInit {
 
   // Computed filtered customers
   filteredCustomers = computed(() => {
+
     let filtered = this.customers();
 
     // Search filter
@@ -93,17 +95,6 @@ export class CustomersComponent implements OnInit {
 
     return filtered;
   });
-
-  ngOnInit() {
-    this.loadCustomers();
-  }
-
-  loadCustomers() {
-    this.customerService.getCustomers().subscribe({
-      next: (customers) => this.customers.set(customers),
-      error: (error) => this.errorMessage.set('Error loading customers: ' + error.message)
-    });
-  }
 
   toggleForm() {
     this.showForm.update(show => !show);

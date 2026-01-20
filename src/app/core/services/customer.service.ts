@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import {
   Firestore,
   collection,
@@ -22,6 +22,31 @@ import { CustomerMapper, ExternalCustomer } from '../mappers/customer.mapper';
 export class CustomerService {
   private firestore = inject(Firestore);
   private customersCollection = collection(this.firestore, 'customers');
+  private privateCustomers= signal<Customer[]>([]);
+
+  customers$ = this.privateCustomers.asReadonly();
+
+  constructor() {
+    this.fetchCustomers();
+  }
+
+  async fetchCustomers() {
+    const q = query(
+      this.customersCollection,
+      orderBy('name', 'asc')
+    );
+
+    collectionData(q, { idField: 'id' }).pipe(
+      map(data => new CustomerMapper().fromExternalList(data as ExternalCustomer[]))
+    ).subscribe({
+      next: (customers) => {
+        this.privateCustomers.set(customers);
+      },
+      error: (error) => {
+        console.error('Error loading customers:', error);
+      }
+    });
+  }
 
   /**
    * Get all customers
