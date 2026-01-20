@@ -1,13 +1,23 @@
 <div class="inventory-container">
   <div class="header">
     <h1>Gestión de Inventario</h1>
-    <app-button
-      variant="primary"
-      size="md"
-      label="Agregar Producto"
-      [icon]="Plus"
-      (clicked)="onNewProduct()"
-    />
+    <div style="display: flex; gap: 12px;">
+      <!-- TEMPORARY BUTTON - DELETE AFTER USE -->
+      <app-button
+        variant="secondary"
+        size="md"
+        label="🔥 Cargar 30 Productos"
+        (clicked)="seedProducts()"
+      />
+      <!-- END TEMPORARY BUTTON -->
+      <app-button
+        variant="primary"
+        size="md"
+        label="Agregar Producto"
+        [icon]="Plus"
+        (clicked)="onNewProduct()"
+      />
+    </div>
   </div>
 
   <!-- Estadísticas -->
