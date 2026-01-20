@@ -1,13 +1,24 @@
 <div class="suppliers-container">
   <div class="header-section">
     <h1>Proveedores</h1>
-    <app-button
-      variant="primary"
-      size="md"
-      label="Agregar Proveedor"
-      [icon]="PlusIcon"
-      (clicked)="toggleForm()"
-    />
+    <div style="display: flex; gap: 12px;">
+      <!-- TEMPORARY BUTTON - DELETE AFTER USE -->
+      <app-button
+        variant="secondary"
+        size="md"
+        label="🔥 Cargar Proveedores"
+        (clicked)="seedSuppliers()"
+        [disabled]="loading()"
+      />
+      <!-- END TEMPORARY BUTTON -->
+      <app-button
+        variant="primary"
+        size="md"
+        label="Agregar Proveedor"
+        [icon]="PlusIcon"
+        (clicked)="toggleForm()"
+      />
+    </div>
   </div>
 
   <div class="filters-section">

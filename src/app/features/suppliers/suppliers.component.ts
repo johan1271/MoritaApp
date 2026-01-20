@@ -170,4 +170,92 @@ export class SuppliersComponent {
     this.activeFilter.set('all');
     this.dateFilter.set('');
   }
+
+  // ========================================
+  // TEMPORARY METHOD - DELETE AFTER USE
+  // ========================================
+  async seedSuppliers() {
+    const sampleSuppliers = [
+      {
+        name: 'TEMU',
+        email: 'support@temu.com',
+        phone: '+1-888-500-8368',
+        address: '131 Dartmouth Street, 3rd Floor, Boston, MA 02116, USA',
+        contactPerson: 'International Sales Team',
+        website: 'https://www.temu.com',
+        taxId: 'US-TEMU-2022',
+        paymentTerms: 'Prepago con tarjeta',
+        notes: 'Marketplace global con envíos internacionales. Productos económicos de China. Tiempos de entrega: 7-15 días.',
+        active: true
+      },
+      {
+        name: 'SHEIN',
+        email: 'service@shein.com',
+        phone: '+1-844-802-2500',
+        address: '7-5 Fonthill Road, Finsbury Park, London N4 3HF, UK',
+        contactPerson: 'Global Supplier Relations',
+        website: 'https://www.shein.com',
+        taxId: 'UK-SHEIN-2008',
+        paymentTerms: 'Pago anticipado online',
+        notes: 'Especializado en moda y accesorios. Inventario masivo con actualizaciones diarias. Envíos express disponibles.',
+        active: true
+      },
+      {
+        name: 'AMAZON',
+        email: 'seller-performance@amazon.com',
+        phone: '+1-866-216-1072',
+        address: '410 Terry Avenue North, Seattle, WA 98109, USA',
+        contactPerson: 'Amazon Business Team',
+        website: 'https://www.amazon.com',
+        taxId: 'US-AMZN-1994',
+        paymentTerms: 'Términos variables según vendedor',
+        notes: 'Mayor marketplace del mundo. Amazon Business para compras corporativas. Programa Prime para envíos rápidos.',
+        active: true
+      },
+      {
+        name: 'ALIEXPRESS',
+        email: 'wholesale@aliexpress.com',
+        phone: '+86-571-8502-2088',
+        address: '969 West Wen Yi Road, Yu Hang District, Hangzhou, Zhejiang, China',
+        contactPerson: 'Wholesale Department',
+        website: 'https://www.aliexpress.com',
+        taxId: 'CN-ALIEXP-2010',
+        paymentTerms: 'Pago protegido AliExpress',
+        notes: 'Plataforma B2C de Alibaba. Amplia variedad de productos. Protección del comprador. Envíos globales desde China.',
+        active: true
+      }
+    ];
+
+    console.log('🚀 Iniciando carga de proveedores...');
+    this.loading.set(true);
+
+    try {
+      let successCount = 0;
+      let errorCount = 0;
+
+      for (const supplier of sampleSuppliers) {
+        try {
+          await this.supplierService.addSupplier(supplier);
+          successCount++;
+          console.log(`✅ Proveedor agregado: ${supplier.name}`);
+        } catch (error) {
+          errorCount++;
+          console.error(`❌ Error al agregar ${supplier.name}:`, error);
+        }
+      }
+
+      console.log(`\n✨ Proceso completado:`);
+      console.log(`   ✅ Exitosos: ${successCount}`);
+      console.log(`   ❌ Errores: ${errorCount}`);
+      alert(`Proveedores agregados: ${successCount}/${sampleSuppliers.length}`);
+    } catch (error) {
+      console.error('💥 Error general:', error);
+      this.errorMessage.set('Error al cargar proveedores de ejemplo');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+  // ========================================
+  // END TEMPORARY METHOD
+  // ========================================
 }
