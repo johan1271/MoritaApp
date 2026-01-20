@@ -12,6 +12,7 @@ import { DatePickerComponent } from '@shared/components/date-picker/date-picker.
 import { SelectComponent } from '@shared/components/select/select.component';
 import { ConfirmationModalComponent } from '@shared/components/confirmation-modal/confirmation-modal.component';
 import { Plus, Trash2 } from 'lucide-angular';
+import { CategoryFormData } from './models/category-form';
 
 /**
  * Container Component - Manages state and business logic for categories
@@ -140,7 +141,7 @@ export class CategoriesComponent {
     this.categoryToDelete.set(null);
   }
 
-  async handleSave(formData: any) {
+  async handleSave(formData: CategoryFormData) {
     this.loading.set(true);
     this.errorMessage.set('');
     this.uploadProgress.set(0);
