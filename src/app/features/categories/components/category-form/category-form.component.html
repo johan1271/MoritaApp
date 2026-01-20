@@ -48,8 +48,6 @@
         helperText="Tamaño máximo: 5MB. Formatos: JPG, PNG, GIF, WebP"
         [maxSizeMB]="5"
         [previewUrl]="imagePreview()"
-        [showProgress]="uploadProgress() > 0 && uploadProgress() < 100"
-        [progress]="uploadProgress()"
         (fileSelected)="onFileSelected($event)"
         (imageCleared)="clearImage()"
         (error)="onImageError($event)"

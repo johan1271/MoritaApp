@@ -5,6 +5,7 @@ export interface CategoryFormData {
   description: string;
   imageUrl: string;
   active: boolean;
+  file: File | null;
 }
 
 export interface CategoryFormGroup {
@@ -12,4 +13,5 @@ export interface CategoryFormGroup {
   description: FormControl<string>;
   imageUrl: FormControl<string>;
   active: FormControl<boolean>;
+  file: FormControl<File | null>;
 }

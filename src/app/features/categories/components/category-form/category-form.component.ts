@@ -30,24 +30,22 @@ export class CategoryFormComponent implements OnInit {
     name: ['', [Validators.required, Validators.minLength(3)]],
     description: [''],
     imageUrl: [''],
-    active: [true]
+    active: [true],
+    file: [null as File | null]
   });
 
   category = input<Category | null>(null);
   loading = input<boolean>(false);
-  
+
   save = output<CategoryFormData>();
   cancel = output<void>();
 
-  selectedFile = signal<File | null>(null);
   imagePreview = signal<string>('');
-  uploadProgress = signal(0);
   errorMessage = signal('');
 
   // Getters for form controls
   get name() { return this.categoryForm.controls.name; }
   get description() { return this.categoryForm.controls.description; }
-  get imageUrl() { return this.categoryForm.controls.imageUrl; }
   get active() { return this.categoryForm.controls.active; }
 
   getErrorMessage(controlName: keyof CategoryFormGroup): string {
@@ -72,7 +70,7 @@ export class CategoryFormComponent implements OnInit {
         imageUrl: cat.imageUrl || '',
         active: cat.active
       });
-      
+
       if (cat.imageUrl) {
         this.imagePreview.set(cat.imageUrl);
       }
@@ -80,7 +78,7 @@ export class CategoryFormComponent implements OnInit {
   }
 
   onFileSelected(file: File): void {
-    this.selectedFile.set(file);
+    this.categoryForm.patchValue({ file });
     this.errorMessage.set('');
 
     const reader = new FileReader();
@@ -95,9 +93,8 @@ export class CategoryFormComponent implements OnInit {
   }
 
   clearImage() {
-    this.selectedFile.set(null);
+    this.categoryForm.patchValue({ file: null, imageUrl: '' });
     this.imagePreview.set('');
-    this.categoryForm.patchValue({ imageUrl: '' });
   }
 
   async onSubmit() {
@@ -108,16 +105,7 @@ export class CategoryFormComponent implements OnInit {
     }
 
     this.errorMessage.set('');
-
-    try {
-      const dataToSave = {
-        ...this.categoryForm.getRawValue(),
-        file: this.selectedFile()
-      };
-      this.save.emit(dataToSave);
-    } catch (error: any) {
-      this.errorMessage.set(error.message || 'Error al guardar categoría');
-    }
+    this.save.emit(this.categoryForm.getRawValue());
   }
 
   onCancel() {
