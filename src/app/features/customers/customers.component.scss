@@ -1,5 +1,5 @@
-@use '../../../styles/variables' as *;
-app-customer-list{
+@use "../../../styles/variables" as *;
+app-customer-list {
   overflow: hidden;
 }
 .customers-container {
@@ -44,6 +44,7 @@ app-customer-list{
 .filters-section {
   display: flex;
   gap: $spacing-md;
+  justify-content: space-between;
   align-items: flex-end;
   margin-bottom: $spacing-xl;
   padding: $spacing-lg;
@@ -56,39 +57,28 @@ app-customer-list{
     align-items: stretch;
   }
 
-  app-search-box {
-    flex: 1;
-    max-width: 500px;
+  &__left {
+    app-search-box {
+      flex: 1;
+      max-width: 500px;
 
-    @media (max-width: 768px) {
-      max-width: 100%;
+      @media (max-width: 768px) {
+        max-width: 100%;
+      }
     }
   }
 
-  app-date-picker {
-    min-width: 220px;
-
-    @media (max-width: 768px) {
-      width: 100%;
-    }
-  }
-
-  .filter-group {
+  &__right {
     display: flex;
-    flex-direction: column;
-    gap: $spacing-xs;
-    min-width: 160px;
+    gap: $spacing-md;
+    align-items: flex-end;
+    app-date-picker {
+      min-width: 220px;
 
-    @media (max-width: 768px) {
-      width: 100%;
+      @media (max-width: 768px) {
+        width: 100%;
+      }
     }
-
-    label {
-      font-size: $font-size-sm;
-      font-weight: $font-weight-medium;
-      color: $gray-600;
-    }
-
   }
 }
 

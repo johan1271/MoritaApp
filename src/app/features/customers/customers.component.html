@@ -2,58 +2,77 @@
   <!-- Sección 1: Header con título y botón -->
   <div class="header-section">
     <h1>Clientes</h1>
-    <app-button
-      variant="primary"
-      size="md"
-      label="Agregar Cliente"
-      [icon]="PlusIcon"
-      (clicked)="toggleForm()"
-    />
+    <div style="display: flex; gap: 12px;">
+      <!-- TEMPORARY BUTTON - DELETE AFTER USE -->
+      <app-button
+        variant="secondary"
+        size="md"
+        label="🔥 Cargar 20 Clientes"
+        (clicked)="seedCustomers()"
+        [disabled]="loading()"
+      />
+      <!-- END TEMPORARY BUTTON -->
+      <app-button
+        variant="primary"
+        size="md"
+        label="Agregar Cliente"
+        [icon]="PlusIcon"
+        (clicked)="toggleForm()"
+      />
+    </div>
   </div>
 
   <!-- Sección 2: Filtros -->
   <div class="filters-section">
-    <app-search-box
-      placeholder="Buscar clientes..."
-      [value]="searchTerm()"
-      (searchChange)="onSearchChange($event)"
-    />
 
-    <app-select
-      label="Tipo:"
-      [options]="[
-        { value: 'all', label: 'Todos' },
-        { value: 'individual', label: 'Individual' },
-        { value: 'business', label: 'Empresa' }
-      ]"
-      [value]="filterType()"
-      (change)="onTypeFilterChange($any($event.target).value)"
-    />
+    <div class="filters-section__left">
+      <app-search-box
+        placeholder="Buscar clientes..."
+        [value]="searchTerm()"
+        (searchChange)="onSearchChange($event)"
+      />
+    </div>
 
-    <app-select
-      label="Estado:"
-      [options]="[
-        { value: 'all', label: 'Todos' },
-        { value: 'active', label: 'Activos' },
-        { value: 'inactive', label: 'Inactivos' }
-      ]"
-      [value]="activeFilter()"
-      (change)="onActiveFilterChange($any($event.target).value)"
-    />
 
-    <app-date-picker
-      label="Desde:"
-      placeholder="Seleccionar fecha"
-      [value]="dateFilter()"
-      (dateChange)="onDateFilterChange($event)"
-    />
+    <div class="filters-section__right">
+       <app-select
+        label="Tipo:"
+        [options]="[
+          { value: 'all', label: 'Todos' },
+          { value: 'individual', label: 'Individual' },
+          { value: 'business', label: 'Empresa' }
+        ]"
+        [value]="filterType()"
+        (change)="onTypeFilterChange($any($event.target).value)"
+        />
 
-    <app-button
-      variant="outline"
-      size="sm"
-      label="Limpiar Filtros"
-      (clicked)="clearFilters()"
-    />
+      <app-select
+        label="Estado:"
+        [options]="[
+          { value: 'all', label: 'Todos' },
+          { value: 'active', label: 'Activos' },
+          { value: 'inactive', label: 'Inactivos' }
+        ]"
+        [value]="activeFilter()"
+        (change)="onActiveFilterChange($any($event.target).value)"
+      />
+
+      <app-date-picker
+        label="Desde:"
+        placeholder="Seleccionar fecha"
+        [value]="dateFilter()"
+        (dateChange)="onDateFilterChange($event)"
+      />
+
+      <app-button
+        variant="outline"
+        size="sm"
+        label="Limpiar Filtros"
+        (clicked)="clearFilters()"
+      />
+    </div>
+
+   
   </div>
 
   <!-- Sección 3: Lista de clientes -->
@@ -66,7 +85,7 @@
     />
   </div>
 
-  <!-- Modal de Formulario de Cliente -->
+  <!-- Modal de Formulario de Cfliente -->
   @if (showForm()) {
     <div class="modal-overlay" (click)="handleCancel()">
       <div class="modal-content" (click)="$event.stopPropagation()">
