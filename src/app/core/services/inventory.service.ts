@@ -2,6 +2,8 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Firestore, collection, collectionData, addDoc, updateDoc, deleteDoc, doc, query, orderBy, Timestamp } from '@angular/fire/firestore';
 import { Product } from '../models';
 import { FileUploadService } from './file-upload.service';
+import { map } from 'rxjs';
+import { ExternalProduct, ProductMapper } from '../mappers/product.mapper';
 
 @Injectable({
   providedIn: 'root'
@@ -23,7 +25,10 @@ export class InventoryService {
    */
   async fetchAllProducts() {
     const q = query(this.productsCollection, orderBy('name', 'asc'));
-    collectionData(q, { idField: 'id' }).subscribe({
+    collectionData(q, { idField: 'id' })
+    
+    .pipe(map(data => new ProductMapper().fromExternalList(data as ExternalProduct[])))
+    .subscribe({
       next: (products) => {
         const allProducts = products as Product[];
         
