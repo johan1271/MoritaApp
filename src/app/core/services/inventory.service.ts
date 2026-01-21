@@ -1,7 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Firestore, collection, collectionData, addDoc, updateDoc, deleteDoc, doc, query, orderBy, Timestamp } from '@angular/fire/firestore';
 import { Product } from '../models';
-import { FileUploadService } from './file-upload.service';
 import { map } from 'rxjs';
 import { ExternalProduct, ProductMapper } from '../mappers/product.mapper';
 
