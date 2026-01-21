@@ -22,36 +22,46 @@
   </div>
 
   <div class="filters-section">
-    <app-search-box
-      placeholder="Buscar proveedores..."
-      [value]="searchTerm()"
-      (searchChange)="onSearchChange($event)"
-    />
 
-    <app-select
-      label="Estado:"
-      [options]="[
-        { value: 'all', label: 'Todos' },
-        { value: 'active', label: 'Activos' },
-        { value: 'inactive', label: 'Inactivos' }
-      ]"
-      [value]="activeFilter()"
-      (change)="onActiveFilterChange($any($event.target).value)"
-    />
 
-    <app-date-picker
-      label="Desde:"
-      placeholder="Seleccionar fecha"
-      [value]="dateFilter()"
-      (dateChange)="onDateFilterChange($event)"
-    />
+    <div class="filters-section__left">
+        <app-search-box
+        placeholder="Buscar proveedores..."
+        [value]="searchTerm()"
+        (searchChange)="onSearchChange($event)"
+        />
+    </div>
 
-    <app-button
-      variant="outline"
-      size="sm"
-      label="Limpiar Filtros"
-      (clicked)="clearFilters()"
-    />
+    <div class="filters-section__right">
+      
+      <app-select
+        label="Estado:"
+        [options]="[
+          { value: 'all', label: 'Todos' },
+          { value: 'active', label: 'Activos' },
+          { value: 'inactive', label: 'Inactivos' }
+        ]"
+        [value]="activeFilter()"
+        (change)="onActiveFilterChange($any($event.target).value)"
+      />
+
+      <app-date-picker
+        label="Desde:"
+        placeholder="Seleccionar fecha"
+        [value]="dateFilter()"
+        (dateChange)="onDateFilterChange($event)"
+      />
+
+      <app-button
+        variant="outline"
+        size="sm"
+        label="Limpiar Filtros"
+        (clicked)="clearFilters()"
+      />
+    </div>
+
+
+
   </div>
 
   <div class="list-section">
