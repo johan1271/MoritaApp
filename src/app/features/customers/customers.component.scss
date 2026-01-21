@@ -58,6 +58,7 @@ app-customer-list {
   }
 
   &__left {
+    flex: 1;
     app-search-box {
       flex: 1;
       max-width: 500px;
