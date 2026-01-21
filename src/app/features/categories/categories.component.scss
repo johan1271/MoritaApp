@@ -56,6 +56,7 @@ app-category-list {
   box-shadow: $shadow-sm;
 
   &__left {
+    flex: 1;
     app-search-box {
       flex: 1;
       max-width: 500px;
