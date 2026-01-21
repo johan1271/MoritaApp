@@ -1,0 +1,60 @@
+<div class="product-card">
+  <div class="product-card__header">
+    @if (product().imageUrl) {
+      <img 
+        [src]="product().imageUrl" 
+        [alt]="product().name"
+        class="product-image"
+      />
+    } @else {
+      <div class="product-image-placeholder">
+        <i-lucide [img]="PackageIcon" [size]="24"></i-lucide>
+      </div>
+    }
+    
+    <div class="product-info">
+      <h5 class="product-name" [title]="product().name">{{ product().name }}</h5>
+      <p class="product-price">${{ product().price.toFixed(2) }}</p>
+      <span class="product-stock" [class.low-stock]="isLowStock">
+        Stock: {{ product().stock }}
+      </span>
+    </div>
+  </div>
+
+  <div class="product-card__actions">
+    <div class="quantity-control">
+      <button 
+        type="button"
+        class="qty-btn"
+        (click)="decrementQuantity()"
+        [disabled]="quantity() <= 1">
+        <i-lucide [img]="MinusIcon" [size]="16"></i-lucide>
+      </button>
+      
+      <input 
+        type="number" 
+        class="qty-input"
+        [value]="quantity()"
+        (input)="onQuantityChange(+$any($event.target).value)"
+        [min]="1"
+        [max]="product().stock"
+      />
+      
+      <button 
+        type="button"
+        class="qty-btn"
+        (click)="incrementQuantity()"
+        [disabled]="quantity() >= product().stock">
+        <i-lucide [img]="PlusIcon" [size]="16"></i-lucide>
+      </button>
+    </div>
+
+    <app-button
+      variant="primary"
+      size="sm"
+      label="Agregar"
+      [icon]="PlusIcon"
+      (clicked)="add()"
+    />
+  </div>
+</div>

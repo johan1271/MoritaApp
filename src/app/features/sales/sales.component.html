@@ -1,92 +1,92 @@
 <div class="sales-container">
-  <div class="header">
+  <div class="header-section">
     <h1>Gestión de Ventas</h1>
-    <button class="btn btn-primary" (click)="onNewSale()">
-      <span class="icon">+</span> Nueva Venta
-    </button>
+    <app-button
+      variant="primary"
+      size="md"
+      label="Nueva Venta"
+      [icon]="PlusIcon"
+      (clicked)="onNewSale()"
+    />
   </div>
 
   <!-- Estadísticas -->
   <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-label">Total Ventas</div>
-      <div class="stat-value">{{ filteredSales().length }}</div>
-      <div class="stat-info">{{ sales().length }} total</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Ventas de Hoy</div>
-      <div class="stat-value">{{ todaySalesCount() }}</div>
-      <div class="stat-info">${{ todaySalesTotal().toFixed(2) }}</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Total Recaudado</div>
-      <div class="stat-value">${{ totalRevenue().toFixed(2) }}</div>
-      <div class="stat-info">Todas las ventas</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Ventas Pendientes</div>
-      <div class="stat-value">{{ pendingSalesCount() }}</div>
-      <div class="stat-info">${{ pendingSalesTotal().toFixed(2) }}</div>
-    </div>
+    <app-stats-card
+      label="Ventas de Hoy"
+      [value]="todaySalesCount()"
+      [info]="'$' + todaySalesTotal().toFixed(2)"
+      [icon]="ShoppingCartIcon"
+      variant="default"
+    />
+    
+    <app-stats-card
+      label="Total Recaudado"
+      [value]="'$' + totalRevenue().toFixed(2)"
+      info="Ventas completadas"
+      [icon]="DollarSignIcon"
+      variant="success"
+    />
+    
+    <app-stats-card
+      label="Ventas Pendientes"
+      [value]="pendingSalesCount()"
+      [info]="'$' + pendingSalesTotal().toFixed(2)"
+      [icon]="ClockIcon"
+      variant="warning"
+    />
+
+    <app-stats-card
+      label="Total de Ventas"
+      [value]="filteredSales().length"
+      [info]="sales().length + ' total'"
+      [icon]="ShoppingCartIcon"
+      variant="default"
+    />
   </div>
 
   <!-- Filtros -->
-  <div class="filters">
-    <div class="filter-group">
-      <label>Estado:</label>
-      <div class="filter-buttons">
-        <button 
-          [class.active]="selectedStatusFilter() === 'all'"
-          (click)="onFilterByStatus('all')">
-          Todos
-        </button>
-        <button 
-          [class.active]="selectedStatusFilter() === 'completed'"
-          (click)="onFilterByStatus('completed')">
-          Completadas
-        </button>
-        <button 
-          [class.active]="selectedStatusFilter() === 'pending'"
-          (click)="onFilterByStatus('pending')">
-          Pendientes
-        </button>
-        <button 
-          [class.active]="selectedStatusFilter() === 'cancelled'"
-          (click)="onFilterByStatus('cancelled')">
-          Canceladas
-        </button>
-      </div>
+  <div class="filters-section">
+    <div class="filters-section__left">
+      <app-search-box
+        placeholder="Buscar por número, cliente o notas..."
+        [value]="searchTerm()"
+        (searchChange)="onSearchChange($event)"
+      />
     </div>
 
-    <div class="filter-group">
-      <label>Método de Pago:</label>
-      <div class="filter-buttons">
-        <button 
-          [class.active]="selectedPaymentFilter() === 'all'"
-          (click)="onFilterByPayment('all')">
-          Todos
-        </button>
-        <button 
-          [class.active]="selectedPaymentFilter() === 'cash'"
-          (click)="onFilterByPayment('cash')">
-          Efectivo
-        </button>
-        <button 
-          [class.active]="selectedPaymentFilter() === 'card'"
-          (click)="onFilterByPayment('card')">
-          Tarjeta
-        </button>
-        <button 
-          [class.active]="selectedPaymentFilter() === 'transfer'"
-          (click)="onFilterByPayment('transfer')">
-          Transferencia
-        </button>
-      </div>
-    </div>
+    <div class="filters-section__right">
+      <app-select
+        label="Estado:"
+        [options]="statusOptions()"
+        [value]="selectedStatusFilter()"
+        (change)="onFilterByStatus($any($event.target).value)"
+      />
 
-    <button class="btn btn-secondary" (click)="onClearFilters()">
-      Limpiar Filtros
-    </button>
+      <app-select
+        label="Método de Pago:"
+        [options]="paymentOptions()"
+        [value]="selectedPaymentFilter()"
+        (change)="onFilterByPayment($any($event.target).value)"
+      />
+
+      <app-button
+        variant="outline"
+        size="sm"
+        label="Limpiar Filtros"
+        (clicked)="onClearFilters()"
+      />
+    </div>
+  </div>
+
+  <!-- Lista de Ventas -->
+  <div class="list-section">
+    <app-sale-list
+      [sales]="filteredSales()"
+      (view)="onViewSale($event)"
+      (cancel)="onCancelSale($event)"
+      (delete)="onDeleteSale($event)"
+    />
   </div>
 
   <!-- Modal de Formulario de Venta -->
@@ -107,10 +107,29 @@
     </div>
   }
 
-  <!-- Lista de Ventas -->
-  <app-sale-list
-    [sales]="filteredSales()"
-    (view)="onViewSale($event)"
-    (delete)="onDeleteSale($event)"
+  <!-- Modal de Confirmación de Eliminación -->
+  <app-confirmation-modal
+    [isOpen]="showDeleteModal()"
+    [title]="'Eliminar Venta'"
+    [message]="'¿Estás seguro de que deseas eliminar esta venta? Esta acción no se puede deshacer y no restaurará el stock.'"
+    [confirmText]="'Eliminar'"
+    [cancelText]="'Cancelar'"
+    [variant]="'danger'"
+    [icon]="XCircleIcon"
+    (confirm)="onConfirmDelete()"
+    (cancel)="onCancelDelete()"
+  />
+
+  <!-- Modal de Confirmación de Cancelación -->
+  <app-confirmation-modal
+    [isOpen]="showCancelModal()"
+    [title]="'Cancelar Venta'"
+    [message]="'¿Estás seguro de que deseas cancelar esta venta? Se restaurará el stock de los productos.'"
+    [confirmText]="'Cancelar Venta'"
+    [cancelText]="'Volver'"
+    [variant]="'warning'"
+    [icon]="XCircleIcon"
+    (confirm)="onConfirmCancel()"
+    (cancel)="onCancelCancelModal()"
   />
 </div>

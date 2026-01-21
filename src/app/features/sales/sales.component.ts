@@ -6,12 +6,19 @@ import { InventoryService } from '@core/services/inventory.service';
 import { Product, Sale, Customer, SaleItem } from '@core/models';
 import { SaleFormComponent } from './components/sale-form/sale-form.component';
 import { SaleListComponent } from './components/sale-list/sale-list.component';
+import { ButtonComponent } from '@shared/components/button/button.component';
+import { SearchBoxComponent } from '@shared/components/search-box/search-box.component';
+import { SelectComponent } from '@shared/components/select/select.component';
+import { StatsCardComponent } from '@shared/components/stats-card/stats-card.component';
+import { ConfirmationModalComponent } from '@shared/components/confirmation-modal/confirmation-modal.component';
+import { Plus, ShoppingCart, DollarSign, Clock, XCircle } from 'lucide-angular';
 
 interface SaleFormData {
   customerId: string;
   customerName: string;
   items: SaleItem[];
   paymentMethod: 'cash' | 'card' | 'transfer' | 'credit';
+  paymentStatus: 'paid' | 'pending' | 'partial';
   status: 'completed' | 'pending' | 'cancelled';
   discount: number;
   notes: string;
@@ -21,7 +28,16 @@ interface SaleFormData {
 @Component({
   selector: 'app-sales',
   standalone: true,
-  imports: [CommonModule, SaleFormComponent, SaleListComponent],
+  imports: [
+    CommonModule,
+    SaleFormComponent,
+    SaleListComponent,
+    ButtonComponent,
+    SearchBoxComponent,
+    SelectComponent,
+    StatsCardComponent,
+    ConfirmationModalComponent
+  ],
   templateUrl: './sales.component.html',
   styleUrls: ['./sales.component.scss']
 })
@@ -30,6 +46,14 @@ export class SalesComponent implements OnInit {
   private customerService = inject(CustomerService);
   private inventoryService = inject(InventoryService);
 
+  // Icons
+  readonly PlusIcon = Plus;
+  readonly ShoppingCartIcon = ShoppingCart;
+  readonly DollarSignIcon = DollarSign;
+  readonly ClockIcon = Clock;
+  readonly XCircleIcon = XCircle;
+
+  // State
   sales = signal<Sale[]>([]);
   products = this.inventoryService.products$;
   customers = signal<Customer[]>([]);
@@ -38,14 +62,49 @@ export class SalesComponent implements OnInit {
   selectedSale = signal<Sale | null>(null);
   errorMessage = signal('');
   loading = signal(false);
+  
+  // Modals
+  showDeleteModal = signal(false);
+  showCancelModal = signal(false);
+  saleToDelete = signal<string | null>(null);
+  saleToCancel = signal<string | null>(null);
+  
+  // Search
+  searchTerm = signal('');
 
   // Filters
   selectedStatusFilter = signal<string>('all');
   selectedPaymentFilter = signal<string>('all');
 
+  // Filter options
+  statusOptions = computed(() => [
+    { value: 'all', label: 'Todos' },
+    { value: 'completed', label: 'Completadas' },
+    { value: 'pending', label: 'Pendientes' },
+    { value: 'cancelled', label: 'Canceladas' }
+  ]);
+
+  paymentOptions = computed(() => [
+    { value: 'all', label: 'Todos' },
+    { value: 'cash', label: 'Efectivo' },
+    { value: 'card', label: 'Tarjeta' },
+    { value: 'transfer', label: 'Transferencia' },
+    { value: 'credit', label: 'Crédito' }
+  ]);
+
   // Computed values
   filteredSales = computed(() => {
     let filtered = this.sales();
+
+    // Filter by search term
+    const search = this.searchTerm().toLowerCase().trim();
+    if (search) {
+      filtered = filtered.filter(s => 
+        s.saleNumber.toLowerCase().includes(search) ||
+        s.customerName?.toLowerCase().includes(search) ||
+        s.notes?.toLowerCase().includes(search)
+      );
+    }
 
     // Filter by status
     if (this.selectedStatusFilter() !== 'all') {
@@ -130,6 +189,10 @@ export class SalesComponent implements OnInit {
     this.errorMessage.set('');
   }
 
+  onSearchChange(value: string): void {
+    this.searchTerm.set(value);
+  }
+
   onViewSale(sale: Sale) {
     this.selectedSale.set(sale);
     this.showForm.set(true);
@@ -145,7 +208,7 @@ export class SalesComponent implements OnInit {
       const taxAmount = subtotal * (formData.taxRate / 100);
       const total = subtotal + taxAmount - formData.discount;
 
-      const saleData: Partial<Sale> = {
+      const saleData: Omit<Sale, 'id' | 'saleNumber' | 'saleDate' | 'date' | 'createdAt' | 'userId' | 'userName'> = {
         customerId: formData.customerId,
         customerName: formData.customerName,
         items: formData.items,
@@ -155,17 +218,20 @@ export class SalesComponent implements OnInit {
         discount: formData.discount,
         total,
         paymentMethod: formData.paymentMethod,
+        paymentStatus: formData.status === 'completed' ? 'paid' : 'pending',
         status: formData.status,
-        notes: formData.notes,
-        date: new Date()
+        notes: formData.notes
       };
 
       if (this.selectedSale()) {
-        // Update existing sale
-      //   await this.salesService.updateSale(this.selectedSale()!.id!, saleData);
-      // } else {
-      //   // Create new sale
-      //   await this.salesService.createSale(saleData);
+        // For now, we don't allow editing sales
+        // Could implement cancelSale + createSale flow
+        this.errorMessage.set('No se puede editar una venta existente. Por favor, cancélela y cree una nueva.');
+        this.loading.set(false);
+        return;
+      } else {
+        // Create new sale
+        await this.salesService.createSale(saleData as any);
       }
 
       this.showForm.set(false);
@@ -184,20 +250,62 @@ export class SalesComponent implements OnInit {
     this.errorMessage.set('');
   }
 
-  async onDeleteSale(id: string) {
-    if (!confirm('¿Estás seguro de que deseas eliminar esta venta?')) {
-      return;
-    }
+  onDeleteSale(id: string) {
+    this.saleToDelete.set(id);
+    this.showDeleteModal.set(true);
+  }
+
+  async onConfirmDelete() {
+    const saleId = this.saleToDelete();
+    if (!saleId) return;
 
     this.loading.set(true);
+    this.errorMessage.set('');
+    
     try {
-      await this.salesService.deleteSale(id);
+      await this.salesService.deleteSale(saleId);
+      this.showDeleteModal.set(false);
+      this.saleToDelete.set(null);
       this.loadData();
     } catch (error: any) {
       this.errorMessage.set(error.message || 'Error al eliminar la venta');
     } finally {
       this.loading.set(false);
     }
+  }
+
+  onCancelDelete() {
+    this.showDeleteModal.set(false);
+    this.saleToDelete.set(null);
+  }
+
+  onCancelSale(id: string) {
+    this.saleToCancel.set(id);
+    this.showCancelModal.set(true);
+  }
+
+  async onConfirmCancel() {
+    const saleId = this.saleToCancel();
+    if (!saleId) return;
+
+    this.loading.set(true);
+    this.errorMessage.set('');
+    
+    try {
+      await this.salesService.cancelSale(saleId);
+      this.showCancelModal.set(false);
+      this.saleToCancel.set(null);
+      this.loadData();
+    } catch (error: any) {
+      this.errorMessage.set(error.message || 'Error al cancelar la venta');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  onCancelCancelModal() {
+    this.showCancelModal.set(false);
+    this.saleToCancel.set(null);
   }
 
   onFilterByStatus(status: string) {
