@@ -44,7 +44,7 @@ export class SaleFormPageComponent implements OnInit {
 
   // State
   products = this.inventoryService.products$;
-  customers = signal<Customer[]>([]);
+  customers = this.customerService.customers$;
   selectedSale = signal<Sale | null>(null);
   
   loading = signal(false);
@@ -55,8 +55,6 @@ export class SaleFormPageComponent implements OnInit {
   pageTitle = computed(() => this.isEditMode() ? 'Ver Detalle de Venta' : 'Nueva Venta');
 
   ngOnInit() {
-    this.loadData();
-    
     // Check if we're editing an existing sale
     const saleId = this.route.snapshot.paramMap.get('id');
     if (saleId) {
@@ -64,38 +62,23 @@ export class SaleFormPageComponent implements OnInit {
     }
   }
 
-  private loadData() {
-    this.loading.set(true);
-    
-    // Load customers
-    this.customerService.getCustomers().subscribe({
-      next: (customers) => this.customers.set(customers.filter(c => c.active)),
-      error: (error) => {
-        console.error('Error loading customers:', error);
-        this.errorMessage.set('Error al cargar clientes');
-      },
-      complete: () => this.loading.set(false)
-    });
-  }
 
   private loadSale(saleId: string) {
     this.loading.set(true);
+    this.errorMessage.set('');
     
-    this.salesService.getSales().subscribe({
-      next: (sales) => {
-        const sale = sales.find(s => s.id === saleId);
-        if (sale) {
-          this.selectedSale.set(sale);
-        } else {
-          this.errorMessage.set('Venta no encontrada');
-          this.router.navigate(['/sales']);
-        }
-      },
-      error: (error) => {
-        console.error('Error loading sale:', error);
-        this.errorMessage.set('Error al cargar la venta');
-      },
-      complete: () => this.loading.set(false)
+    this.salesService.getSaleById(saleId).then(sale => {
+      if (sale) {
+        this.selectedSale.set(sale);
+      } else {
+        this.errorMessage.set('Venta no encontrada');
+        this.router.navigate(['/sales']);
+      }
+    }).catch(error => {
+      this.errorMessage.set('Error al cargar la venta');
+      this.router.navigate(['/sales']);
+    }).finally(() => {
+      this.loading.set(false);
     });
   }
 
