@@ -1,0 +1,59 @@
+@use "../../../../../styles/variables" as *;
+
+.sale-form-page {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background-color: #f5f7fa;
+  overflow: hidden;
+  height: calc(100vh - 70px);
+
+  .page-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 0 0 1rem 0;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #333;
+    }
+  }
+
+  .error-alert {
+    margin: 1.5rem 2rem;
+    background-color: #fee;
+    color: #c33;
+    padding: 1rem;
+    border-radius: 8px;
+    border-left: 4px solid #c33;
+  }
+
+  .form-wrapper {
+    flex: 1;
+    // padding: 2rem;
+    width: 100%;
+    margin: 0 auto;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  @media (max-width: 768px) {
+    .page-header {
+      padding: 1rem;
+
+      h1 {
+        font-size: 1.25rem;
+      }
+    }
+
+    .form-wrapper {
+      padding: 1rem;
+    }
+  }
+}
