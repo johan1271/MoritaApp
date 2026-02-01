@@ -15,7 +15,7 @@
           
           <app-customer-selector
             [customers]="customers()"
-            [selectedCustomerId]="saleForm.get('customerId')?.value"
+            [selectedCustomerId]="customerId.value"
             (customerSelected)="onCustomerSelected($event)"
           />
           
@@ -96,38 +96,36 @@
           <h3>Ajustes</h3>
           
           <div class="form-group">
-            <label for="taxRate">IVA (%)</label>
-            <input 
-              type="number" 
-              id="taxRate" 
+            <app-input-number
+              label="IVA (%)"
               formControlName="taxRate"
-              class="form-control"
-              min="0"
-              max="100"
-              step="0.1"
-              placeholder="0">
-            <small class="helper-text">Porcentaje de impuesto</small>
+              [min]="0"
+              [max]="100"
+              [step]="0.1"
+              placeholder="0"
+              suffix="%"
+              helperText="Porcentaje de impuesto"
+            />
           </div>
 
           <div class="form-group">
-            <label for="discount">Descuento ($)</label>
-            <input 
-              type="number" 
-              id="discount" 
+            <app-input-number
+              label="Descuento"
               formControlName="discount"
-              class="form-control"
-              min="0"
-              step="0.01"
-              placeholder="0.00">
-            <small class="helper-text">Descuento en dólares</small>
+              [min]="0"
+              [step]="0.01"
+              placeholder="0.00"
+              prefix="$"
+              helperText="Descuento en dólares"
+            />
           </div>
         </div>
 
         <!-- Resumen -->
         <app-sale-summary
           [subtotal]="subtotal()"
-          [taxRate]="taxRate()"
-          [discount]="discount()"
+          [taxRate]="taxRate.value"
+          [discount]="discount.value"
         />
 
         <!-- Acciones del Formulario -->
