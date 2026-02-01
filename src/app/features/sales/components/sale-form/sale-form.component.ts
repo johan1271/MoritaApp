@@ -1,6 +1,6 @@
-import { Component, input, output, signal, computed, OnInit, inject } from '@angular/core';
+import { Component, input, output, signal, computed, OnInit, inject, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, NonNullableFormBuilder } from '@angular/forms';
 import { Product, Customer, Sale, SaleItem } from '@core/models';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { SelectComponent } from '@shared/components/select/select.component';
@@ -9,6 +9,8 @@ import { CustomerSelectorComponent } from './components/customer-selector/custom
 import { SaleItemsTableComponent } from '../sale-items-table/sale-items-table.component';
 import { SaleSummaryComponent } from '../sale-summary/sale-summary.component';
 import { LucideAngularModule, Save, X } from 'lucide-angular';
+import { SaleFormGroup } from './models/sale-form';
+import { InputNumberComponent } from '@app/shared/components/input-number/input-number.component';
 
 interface SaleFormData {
   customerId: string;
@@ -30,6 +32,7 @@ interface SaleFormData {
     ReactiveFormsModule,
     ButtonComponent,
     SelectComponent,
+    InputNumberComponent,
     ProductSelectorComponent,
     CustomerSelectorComponent,
     SaleItemsTableComponent,
@@ -40,12 +43,12 @@ interface SaleFormData {
   styleUrls: ['./sale-form.component.scss']
 })
 export class SaleFormComponent implements OnInit {
-  private fb = inject(FormBuilder);
+  private fb = inject(NonNullableFormBuilder);
 
   products = input.required<Product[]>();
   customers = input.required<Customer[]>();
   sale = input<Sale | null>(null);
-  
+
   save = output<SaleFormData>();
   cancel = output<void>();
 
@@ -54,11 +57,20 @@ export class SaleFormComponent implements OnInit {
   readonly XIcon = X;
 
   // Form
-  saleForm!: FormGroup;
-  
+  saleForm: FormGroup<SaleFormGroup> = this.fb.group({
+    customerId: ['', Validators.required],
+    paymentMethod: ['', Validators.required],
+    paymentStatus: ['', Validators.required],
+    status: ['', Validators.required],
+    taxRate: [0, [Validators.min(0), Validators.max(100)]],
+    discount: [0, [Validators.min(0)]],
+    notes: ['']
+  });
+  private formValidSignal = signal(false);
+
   // Items state
   items = signal<SaleItem[]>([]);
-  
+
   loading = signal(false);
   errorMessage = signal('');
 
@@ -86,28 +98,26 @@ export class SaleFormComponent implements OnInit {
     return this.items().reduce((sum, item) => sum + item.subtotal, 0);
   });
 
-  taxRate = computed(() => this.saleForm?.get('taxRate')?.value || 0);
-  discount = computed(() => this.saleForm?.get('discount')?.value || 0);
+  get customerId() {return this.saleForm.controls.customerId || ''}
 
-  taxAmount = computed(() => {
-    return this.subtotal() * (this.taxRate() / 100);
-  });
+  get taxRate() { return this.saleForm.controls.taxRate || 0}
+
+  get discount() {return this.saleForm.controls.discount || 0}
+
+  get taxAmount() {return this.subtotal() * (this.taxRate.value / 100);}
 
   total = computed(() => {
-    return this.subtotal() + this.taxAmount() - this.discount();
+    return this.subtotal() + this.taxAmount - this.discount.value;
   });
 
   isFormValid = computed(() => {
     const hasItems = this.items().length > 0;
-    const formIsValid = this.saleForm?.valid ?? false;
+    const formIsValid = this.formValidSignal();
     const totalIsPositive = this.total() > 0;
-    console.log('isFormValid debug:', { hasItems, formIsValid, totalIsPositive });
     return hasItems && formIsValid && totalIsPositive;
   });
 
-  ngOnInit() {
-    this.initForm();
-    
+  saleEffect = effect(() => {
     const saleData = this.sale();
     if (saleData) {
       this.items.set([...saleData.items]);
@@ -120,18 +130,19 @@ export class SaleFormComponent implements OnInit {
         notes: saleData.notes || '',
         taxRate: saleData.taxRate || 0
       });
-    }
+    };
+  })
+
+  ngOnInit() {
+    this.initForm();
   }
 
   private initForm(): void {
-    this.saleForm = this.fb.group({
-      customerId: ['', Validators.required],
-      paymentMethod: ['', Validators.required],
-      paymentStatus: ['', Validators.required],
-      status: ['', Validators.required],
-      taxRate: [0, [Validators.min(0), Validators.max(100)]],
-      discount: [0, [Validators.min(0)]],
-      notes: ['']
+    // Hacer el formulario reactivo con signals
+    this.formValidSignal.set(this.saleForm.valid);
+
+    this.saleForm.statusChanges.subscribe(() => {
+      this.formValidSignal.set(this.saleForm.valid);
     });
   }
 
@@ -220,7 +231,7 @@ export class SaleFormComponent implements OnInit {
     console.log('Form value:', this.saleForm?.value);
     console.log('Total:', this.total());
     console.log('isFormValid:', this.isFormValid());
-    
+
     // Check individual form controls
     Object.keys(this.saleForm.controls).forEach(key => {
       const control = this.saleForm.get(key);
@@ -228,7 +239,7 @@ export class SaleFormComponent implements OnInit {
         console.log(`${key} is invalid:`, control.errors);
       }
     });
-    
+
     if (!this.isFormValid()) {
       this.errorMessage.set('Por favor completa todos los campos requeridos y agrega al menos un producto');
       return;
@@ -245,13 +256,13 @@ export class SaleFormComponent implements OnInit {
         customerId: formValue.customerId,
         customerName: customer?.name || '',
         items: this.items(),
-        paymentMethod: formValue.paymentMethod,
+        paymentMethod: formValue.paymentMethod ,
         paymentStatus: formValue.paymentStatus,
         status: formValue.status,
         discount: formValue.discount,
         notes: formValue.notes,
         taxRate: formValue.taxRate
-      };
+      } as SaleFormData;
 
       this.save.emit(saleData);
     } catch (error: any) {
