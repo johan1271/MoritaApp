@@ -1,0 +1,39 @@
+<div class="items-table">
+  <table>
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th class="text-right">Precio</th>
+        <th class="text-center">Cant.</th>
+        <th class="text-right">Subtotal</th>
+        <th class="text-center"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of items(); track item.productId; let idx = $index) {
+        <tr>
+          <td class="product-name">{{ item.productName }}</td>
+          <td class="text-right">${{ item.unitPrice.toFixed(2) }}</td>
+          <td class="text-center">
+            <input 
+              type="number" 
+              class="quantity-input"
+              [value]="item.quantity"
+              (change)="onQuantityChange(idx, $event)"
+              min="1">
+          </td>
+          <td class="text-right amount">${{ item.subtotal.toFixed(2) }}</td>
+          <td class="text-center">
+            <app-button
+              type="button"
+              variant="danger"
+              size="sm"
+              [icon]="Trash2Icon"
+              (clicked)="onRemoveItem(idx)"
+            />
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
