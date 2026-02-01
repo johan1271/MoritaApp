@@ -6,7 +6,9 @@ import { ButtonComponent } from '@shared/components/button/button.component';
 import { SelectComponent } from '@shared/components/select/select.component';
 import { ProductSelectorComponent } from './components/product-selector/product-selector.component';
 import { CustomerSelectorComponent } from './components/customer-selector/customer-selector.component';
-import { LucideAngularModule, Save, X, Trash2 } from 'lucide-angular';
+import { SaleItemsTableComponent } from '../sale-items-table/sale-items-table.component';
+import { SaleSummaryComponent } from '../sale-summary/sale-summary.component';
+import { LucideAngularModule, Save, X } from 'lucide-angular';
 
 interface SaleFormData {
   customerId: string;
@@ -30,6 +32,8 @@ interface SaleFormData {
     SelectComponent,
     ProductSelectorComponent,
     CustomerSelectorComponent,
+    SaleItemsTableComponent,
+    SaleSummaryComponent,
     LucideAngularModule
   ],
   templateUrl: './sale-form.component.html',
@@ -48,7 +52,6 @@ export class SaleFormComponent implements OnInit {
   // Icons
   readonly SaveIcon = Save;
   readonly XIcon = X;
-  readonly Trash2Icon = Trash2;
 
   // Form
   saleForm!: FormGroup;
@@ -95,9 +98,11 @@ export class SaleFormComponent implements OnInit {
   });
 
   isFormValid = computed(() => {
-    return this.items().length > 0 && 
-           this.saleForm?.valid &&
-           this.total() > 0;
+    const hasItems = this.items().length > 0;
+    const formIsValid = this.saleForm?.valid ?? false;
+    const totalIsPositive = this.total() > 0;
+    console.log('isFormValid debug:', { hasItems, formIsValid, totalIsPositive });
+    return hasItems && formIsValid && totalIsPositive;
   });
 
   ngOnInit() {
@@ -121,9 +126,9 @@ export class SaleFormComponent implements OnInit {
   private initForm(): void {
     this.saleForm = this.fb.group({
       customerId: ['', Validators.required],
-      paymentMethod: ['cash', Validators.required],
-      paymentStatus: ['pending', Validators.required],
-      status: ['completed', Validators.required],
+      paymentMethod: ['', Validators.required],
+      paymentStatus: ['', Validators.required],
+      status: ['', Validators.required],
       taxRate: [0, [Validators.min(0), Validators.max(100)]],
       discount: [0, [Validators.min(0)]],
       notes: ['']
@@ -177,6 +182,14 @@ export class SaleFormComponent implements OnInit {
     this.items.set(currentItems.filter((_, i) => i !== index));
   }
 
+  onQuantityChanged(event: { index: number; quantity: number }): void {
+    this.updateItemQuantity(event.index, event.quantity);
+  }
+
+  onItemRemoved(index: number): void {
+    this.removeItem(index);
+  }
+
   updateItemQuantity(index: number, quantity: number): void {
     const currentItems = this.items();
     const item = currentItems[index];
@@ -200,6 +213,22 @@ export class SaleFormComponent implements OnInit {
   }
 
   onSubmit(): void {
+    console.log('=== FORM VALIDATION DEBUG ===');
+    console.log('Items count:', this.items().length);
+    console.log('Form valid:', this.saleForm?.valid);
+    console.log('Form errors:', this.saleForm?.errors);
+    console.log('Form value:', this.saleForm?.value);
+    console.log('Total:', this.total());
+    console.log('isFormValid:', this.isFormValid());
+    
+    // Check individual form controls
+    Object.keys(this.saleForm.controls).forEach(key => {
+      const control = this.saleForm.get(key);
+      if (control?.invalid) {
+        console.log(`${key} is invalid:`, control.errors);
+      }
+    });
+    
     if (!this.isFormValid()) {
       this.errorMessage.set('Por favor completa todos los campos requeridos y agrega al menos un producto');
       return;
