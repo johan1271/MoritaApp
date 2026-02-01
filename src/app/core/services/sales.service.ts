@@ -67,7 +67,7 @@ export class SalesService {
     try {
       const saleDoc = doc(this.firestore, 'sales', saleId);
       const snapshot = await getDoc(saleDoc);
-      
+      console.log('Sale snapshot data:', snapshot.data());
       if (!snapshot.exists()) {
         return null;
       }
@@ -169,7 +169,9 @@ export class SalesService {
 
       // Use transaction to ensure atomicity
       const saleId = await runTransaction(this.firestore, async (transaction) => {
-        // 1. Validate stock for all items
+        // 1. Read all products first (TODAS LAS LECTURAS PRIMERO)
+        const productsData: { ref: any; product: Product; item: any }[] = [];
+        
         for (const item of sale.items) {
           const productRef = doc(this.firestore, 'products', item.productId);
           const productDoc = await transaction.get(productRef);
@@ -190,21 +192,20 @@ export class SalesService {
               `Disponible: ${product.stock}, Requerido: ${item.quantity}`
             );
           }
+
+          // Guardar datos para usarlos después
+          productsData.push({ ref: productRef, product, item });
         }
 
-        // 2. Create sale
+        // 2. Create sale (AHORA SÍ ESCRIBIMOS)
         const saleRef = doc(this.salesCollection);
         const externalSale = this.mapper.toExternalForCreate(sale);
         transaction.set(saleRef, externalSale);
 
-        // 3. Update stock for each product (only if sale status is 'completed')
+        // 3. Update stock for each product (solo escrituras, sin lecturas)
         if (sale.status === 'completed') {
-          for (const item of sale.items) {
-            const productRef = doc(this.firestore, 'products', item.productId);
-            const productDoc = await transaction.get(productRef);
-            const product = productDoc.data() as Product;
-
-            transaction.update(productRef, {
+          for (const { ref, product, item } of productsData) {
+            transaction.update(ref, {
               stock: product.stock - item.quantity,
               updatedAt: Timestamp.now()
             });
