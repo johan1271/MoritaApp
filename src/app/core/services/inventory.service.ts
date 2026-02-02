@@ -11,8 +11,8 @@ export class InventoryService {
   private firestore = inject(Firestore);
   private productsCollection = collection(this.firestore, 'products');
 
-  private privateProducts = signal<Product[]>([]);
-  products$ = this.privateProducts.asReadonly();
+  private _products = signal<Product[]>([]);
+  products$ = this._products.asReadonly();
 
   constructor() {
     this.fetchAllProducts()
@@ -31,11 +31,11 @@ export class InventoryService {
       next: (products) => {
         const allProducts = products as Product[];
         
-        this.privateProducts.set(allProducts);
+        this._products.set(allProducts);
       },
       error: (error) => {
         console.error('Error loading products:', error);
-        this.privateProducts.set([]);
+        this._products.set([]);
       }
     })
   }
