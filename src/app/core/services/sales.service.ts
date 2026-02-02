@@ -37,10 +37,8 @@ import { SaleMapper } from '../mappers/sale.mapper';
 })
 export class SalesService {
   private firestore = inject(Firestore);
-  private inventoryService = inject(InventoryService);
   private authService = inject(AuthService);
   private salesCollection = collection(this.firestore, 'sales');
-  private productsCollection = collection(this.firestore, 'products');
   private mapper = new SaleMapper();
 
   private _sales = signal<Sale[]>([]);
@@ -58,7 +56,6 @@ export class SalesService {
       .subscribe({
         next: (sales) => {
           const allSales = sales as Sale[];
-          console.log('Fetched sales:', allSales);
           this._sales.set(allSales);
         },
         error: (error) => {
@@ -92,7 +89,6 @@ export class SalesService {
     try {
       const saleDoc = doc(this.firestore, 'sales', saleId);
       const snapshot = await getDoc(saleDoc);
-      console.log('Sale snapshot data:', snapshot.data());
       if (!snapshot.exists()) {
         return null;
       }
@@ -102,7 +98,6 @@ export class SalesService {
         ...snapshot.data()
       } as any);
     } catch (error) {
-      console.error('Error getting sale:', error);
       throw new Error('Error al obtener la venta');
     }
   }
@@ -194,7 +189,7 @@ export class SalesService {
 
       // Use transaction to ensure atomicity
       const saleId = await runTransaction(this.firestore, async (transaction) => {
-        // 1. Read all products first (TODAS LAS LECTURAS PRIMERO)
+        // 1. Read all products first
         const productsData: { ref: any; product: Product; item: any }[] = [];
 
         for (const item of sale.items) {
@@ -222,12 +217,11 @@ export class SalesService {
           productsData.push({ ref: productRef, product, item });
         }
 
-        // 2. Create sale (AHORA SÍ ESCRIBIMOS)
         const saleRef = doc(this.salesCollection);
         const externalSale = this.mapper.toExternalForCreate(sale);
         transaction.set(saleRef, externalSale);
 
-        // 3. Update stock for each product (solo escrituras, sin lecturas)
+        // 3. Update stock for each product
         if (sale.status === 'completed') {
           for (const { ref, product, item } of productsData) {
             transaction.update(ref, {
@@ -240,7 +234,6 @@ export class SalesService {
         return saleRef.id;
       });
 
-      console.log('Sale created successfully:', saleId);
       return saleId;
 
     } catch (error: any) {
@@ -273,10 +266,8 @@ export class SalesService {
       const externalUpdates = this.mapper.toExternalForUpdate(updates);
 
       await updateDoc(saleDoc, externalUpdates);
-      console.log('Sale updated successfully:', saleId);
 
     } catch (error: any) {
-      console.error('Error updating sale:', error);
       throw new Error(error.message || 'Error al actualizar la venta');
     }
   }
@@ -306,10 +297,8 @@ export class SalesService {
       }
 
       await updateDoc(saleDoc, updates);
-      console.log('Payment status updated successfully:', saleId);
 
     } catch (error: any) {
-      console.error('Error updating payment status:', error);
       throw new Error(error.message || 'Error al actualizar el estado de pago');
     }
   }
@@ -363,10 +352,8 @@ export class SalesService {
         }
       });
 
-      console.log('Sale cancelled successfully:', saleId);
 
     } catch (error: any) {
-      console.error('Error cancelling sale:', error);
       throw new Error(error.message || 'Error al cancelar la venta');
     }
   }
@@ -382,9 +369,7 @@ export class SalesService {
     try {
       const saleDoc = doc(this.firestore, 'sales', saleId);
       await deleteDoc(saleDoc);
-      console.log('Sale deleted successfully:', saleId);
     } catch (error) {
-      console.error('Error deleting sale:', error);
       throw new Error('Error al eliminar la venta');
     }
   }

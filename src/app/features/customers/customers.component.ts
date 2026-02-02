@@ -417,7 +417,6 @@ export class CustomersComponent {
       }
     ];
 
-    console.log('🚀 Iniciando carga de clientes de ejemplo...');
     this.loading.set(true);
 
     try {
@@ -428,17 +427,13 @@ export class CustomersComponent {
         try {
           await this.customerService.addCustomer(customer);
           successCount++;
-          console.log(`✅ Cliente agregado: ${customer.name}`);
         } catch (error) {
           errorCount++;
           console.error(`❌ Error al agregar ${customer.name}:`, error);
         }
       }
 
-      console.log(`\n✨ Proceso completado:`);
-      console.log(`   ✅ Exitosos: ${successCount}`);
-      console.log(`   ❌ Errores: ${errorCount}`);
-      alert(`Clientes agregados: ${successCount}/${sampleCustomers.length}`);
+      
     } catch (error) {
       console.error('💥 Error general:', error);
       this.errorMessage.set('Error al cargar clientes de ejemplo');

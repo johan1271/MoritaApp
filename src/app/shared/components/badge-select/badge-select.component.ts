@@ -36,7 +36,6 @@ export class BadgeSelectComponent {
 
   variantClass = computed(() => {
     const currentOption = this.options().find(opt => opt.value === this.value());
-    console.log('Current Option:', currentOption);
     return currentOption?.variant || this.variant();
   });
 

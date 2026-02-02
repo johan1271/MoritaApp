@@ -55,7 +55,7 @@ export class InventoryComponent {
     // Filter by search term
     const search = this.searchTerm().toLowerCase();
     if (search) {
-      filtered = filtered.filter(p => 
+      filtered = filtered.filter(p =>
         p.name.toLowerCase().includes(search) ||
         p.code?.toLowerCase().includes(search) ||
         p.description?.toLowerCase().includes(search)
@@ -107,7 +107,6 @@ export class InventoryComponent {
 
   constructor() {
     effect(() => {
-      console.log(`Products: ${this.products().length}, Total Value: $${this.totalValue().toFixed(2)}, Low Stock: ${this.lowStockCount()}`);
     });
   }
 
@@ -131,18 +130,18 @@ export class InventoryComponent {
   async onSaveProduct(productData: any) {
     try {
       const editing = this.selectedProduct();
-      
+
       // Upload image if provided
       let imageUrl = productData.imageUrl;
       if (productData.file) {
         imageUrl = await this.fileUploadService.uploadFile(productData.file, 'products');
-        
+
         // Delete old image if updating
         if (editing && editing.imageUrl && editing.imageUrl !== imageUrl) {
           await this.fileUploadService.deleteFile(editing.imageUrl);
         }
       }
-      
+
       delete productData.file; // Remove file from data
       const dataToSave = {
         ...productData,
@@ -211,11 +210,10 @@ export class InventoryComponent {
   // TEMPORARY METHOD - DELETE AFTER USE
   // ========================================
   async seedProducts() {
-    console.log('🚀 Iniciando carga de productos...');
-    
+
     const suppliers = this.suppliers();
     const categories = this.categories();
-    
+
     if (suppliers.length === 0) {
       alert('⚠️ Debes crear proveedores primero');
       return;
@@ -225,16 +223,13 @@ export class InventoryComponent {
       return;
     }
 
-    // Log available categories to help user
-    console.log('📂 Categorías disponibles:', categories.map(c => c.name).join(', '));
-
     // Distribute suppliers
     const getSupplier = (index: number) => suppliers[index % suppliers.length];
-    
+
     // Helper to find category by name (case insensitive, partial match)
     const findCategory = (searchTerms: string[]) => {
       for (const term of searchTerms) {
-        const found = categories.find(c => 
+        const found = categories.find(c =>
           c.name.toLowerCase().includes(term.toLowerCase())
         );
         if (found) return found;
@@ -765,7 +760,7 @@ export class InventoryComponent {
     ];
 
     this.errorMessage.set('');
-    
+
     try {
       let successCount = 0;
       let errorCount = 0;
@@ -774,16 +769,12 @@ export class InventoryComponent {
         try {
           await this.inventoryService.addProduct(product);
           successCount++;
-          console.log(`✅ Producto agregado: ${product.name}`);
         } catch (error) {
           errorCount++;
           console.error(`❌ Error al agregar ${product.name}:`, error);
         }
       }
 
-      console.log(`\n✨ Proceso completado:`);
-      console.log(`   ✅ Exitosos: ${successCount}`);
-      console.log(`   ❌ Errores: ${errorCount}`);
       alert(`Productos agregados: ${successCount}/${sampleProducts.length}`);
     } catch (error) {
       console.error('💥 Error general:', error);

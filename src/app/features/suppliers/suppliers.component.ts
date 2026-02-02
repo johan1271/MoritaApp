@@ -226,7 +226,6 @@ export class SuppliersComponent {
       }
     ];
 
-    console.log('🚀 Iniciando carga de proveedores...');
     this.loading.set(true);
 
     try {
@@ -237,16 +236,12 @@ export class SuppliersComponent {
         try {
           await this.supplierService.addSupplier(supplier);
           successCount++;
-          console.log(`✅ Proveedor agregado: ${supplier.name}`);
         } catch (error) {
           errorCount++;
           console.error(`❌ Error al agregar ${supplier.name}:`, error);
         }
       }
 
-      console.log(`\n✨ Proceso completado:`);
-      console.log(`   ✅ Exitosos: ${successCount}`);
-      console.log(`   ❌ Errores: ${errorCount}`);
       alert(`Proveedores agregados: ${successCount}/${sampleSuppliers.length}`);
     } catch (error) {
       console.error('💥 Error general:', error);

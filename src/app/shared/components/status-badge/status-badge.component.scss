@@ -1,4 +1,4 @@
-@use '../../../../styles/variables' as *;
+@use "../../../../styles/variables" as *;
 
 .status-badge {
   display: inline-block;
@@ -12,16 +12,24 @@
   transition: all 0.2s ease;
 
   &.status-badge--active {
-    background: linear-gradient(135deg, $success-light 0%, rgba($success, 0.15) 100%);
+    background: linear-gradient(
+      135deg,
+      $success-light 0%,
+      rgba($success, 0.15) 100%
+    );
     color: $success-dark;
     border: 1px solid $success;
     box-shadow: 0 2px 4px rgba($success, 0.1);
   }
 
   &.status-badge--inactive {
-    background: linear-gradient(135deg, $gray-200 0%, rgba($gray-500, 0.15) 100%);
-    color: $gray-700;
-    border: 1px solid $gray-400;
-    box-shadow: 0 2px 4px rgba($gray-500, 0.1);
+
+    background: linear-gradient(
+      135deg,
+      $error-light 0%,
+      rgba($error, 0.1) 100%
+    );
+    color: $error-dark;
+    border: 1px solid $error;
   }
 }
