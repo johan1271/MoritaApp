@@ -16,7 +16,7 @@
       &:nth-child(6) { width: 130px; text-align: center; } // Método
       &:nth-child(7) { width: 130px; text-align: center; } // Estado Pago
       &:nth-child(8) { width: 130px; text-align: center; } // Estado
-      &:nth-child(9) { width: 140px; text-align: center; } // Acciones
+      &:nth-child(9) { width: 200px; text-align: center; } // Acciones
     }
 
     tbody td {
@@ -105,33 +105,80 @@
         }
       }
 
-      // Payment Status Badges
-      .payment-status {
-        display: inline-block;
+      // Payment Status Select (dropdown editable)
+      .payment-status-select {
         padding: $spacing-xs $spacing-md;
         border-radius: $radius-full;
         font-size: $font-size-xs;
         font-weight: $font-weight-bold;
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        white-space: nowrap;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 1px solid;
+        outline: none;
+        text-align: center;
+
+        &, &::picker(select){
+          appearance: base-select;
+          padding-right: 0.5rem;
+        }
+
+        &:not(:disabled):hover {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        &:not(:disabled):active {
+          transform: translateY(0);
+        }
+
+        &:not(:disabled):focus {
+          box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+        }
+
+        &:disabled {
+          cursor: not-allowed;
+          opacity: 0.5;
+        }
 
         &.payment-status-paid {
           background: linear-gradient(135deg, $success-light 0%, rgba($success, 0.15) 100%);
           color: $success-dark;
-          border: 1px solid $success;
+          border-color: $success;
+
+          &:not(:disabled):hover {
+            background: linear-gradient(135deg, $success 0%, rgba($success, 0.3) 100%);
+          }
         }
 
         &.payment-status-pending {
           background: linear-gradient(135deg, $warning-light 0%, rgba($warning, 0.15) 100%);
           color: $warning-dark;
-          border: 1px solid $warning;
+          border-color: $warning;
+
+          &:not(:disabled):hover {
+            background: linear-gradient(135deg, $warning 0%, rgba($warning, 0.3) 100%);
+          }
         }
 
         &.payment-status-partial {
           background: linear-gradient(135deg, $info-light 0%, rgba($info, 0.15) 100%);
           color: $info-dark;
-          border: 1px solid $info;
+          border-color: $info;
+
+          &:not(:disabled):hover {
+            background: linear-gradient(135deg, $info 0%, rgba($info, 0.3) 100%);
+          }
+        }
+
+        // Opciones del dropdown
+        option {
+          background: white;
+          color: #333;
+          padding: 8px;
+          font-weight: $font-weight-semibold;
+          text-transform: none;
         }
       }
 

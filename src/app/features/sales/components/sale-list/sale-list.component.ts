@@ -25,6 +25,7 @@ export class SaleListComponent {
   view = output<Sale>();
   delete = output<string>();
   cancel = output<string>();
+  updatePaymentStatus = output<{ sale: Sale; newStatus: 'paid' | 'pending' | 'partial' }>();
 
   // Icons
   readonly ShoppingCartIcon = ShoppingCart;
@@ -55,6 +56,10 @@ export class SaleListComponent {
 
   onCancel(saleId: string) {
     this.cancel.emit(saleId);
+  }
+
+  onUpdatePaymentStatus(sale: Sale, newStatus: 'paid' | 'pending' | 'partial') {
+    this.updatePaymentStatus.emit({ sale, newStatus });
   }
 
   onDelete(saleId: string) {
