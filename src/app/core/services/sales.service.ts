@@ -257,6 +257,39 @@ export class SalesService {
   }
 
   /**
+   * Updates the payment status of a sale
+   * This is a safe operation that doesn't affect stock
+   * 
+   * @param saleId - Sale ID
+   * @param paymentStatus - New payment status
+   * @param paymentMethod - Optional: update payment method
+   */
+  async updatePaymentStatus(
+    saleId: string, 
+    paymentStatus: 'paid' | 'pending' | 'partial',
+    paymentMethod?: 'cash' | 'card' | 'transfer' | 'credit'
+  ): Promise<void> {
+    try {
+      const saleDoc = doc(this.firestore, 'sales', saleId);
+      const updates: any = {
+        paymentStatus,
+        updatedAt: Timestamp.now()
+      };
+
+      if (paymentMethod) {
+        updates.paymentMethod = paymentMethod;
+      }
+
+      await updateDoc(saleDoc, updates);
+      console.log('Payment status updated successfully:', saleId);
+
+    } catch (error: any) {
+      console.error('Error updating payment status:', error);
+      throw new Error(error.message || 'Error al actualizar el estado de pago');
+    }
+  }
+
+  /**
    * Cancels a sale and restores stock
    * Uses transaction to ensure atomicity
    * 
