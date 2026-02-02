@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import {
   Firestore,
   collection,
@@ -43,6 +43,31 @@ export class SalesService {
   private productsCollection = collection(this.firestore, 'products');
   private mapper = new SaleMapper();
 
+  private _sales = signal<Sale[]>([]);
+  sales$ = this._sales.asReadonly();
+
+  constructor() {
+    this.fetchAllSales()
+  }
+
+  async fetchAllSales() {
+    const q = query(this.salesCollection, orderBy('saleDate', 'desc'));
+    collectionData(q, { idField: 'id' })
+
+      .pipe(map(data => new SaleMapper().fromExternalList(data as any[])))
+      .subscribe({
+        next: (sales) => {
+          const allSales = sales as Sale[];
+          console.log('Fetched sales:', allSales);
+          this._sales.set(allSales);
+        },
+        error: (error) => {
+          console.error('Error loading sales:', error);
+          this._sales.set([]);
+        }
+      })
+  }
+
   /**
    * Gets all sales ordered by date (most recent first)
    * @returns Observable of sales array
@@ -72,9 +97,9 @@ export class SalesService {
         return null;
       }
 
-      return this.mapper.fromExternal({ 
-        id: snapshot.id, 
-        ...snapshot.data() 
+      return this.mapper.fromExternal({
+        id: snapshot.id,
+        ...snapshot.data()
       } as any);
     } catch (error) {
       console.error('Error getting sale:', error);
@@ -91,7 +116,7 @@ export class SalesService {
     // Note: Firestore doesn't support querying array elements directly
     // This will need to be filtered on the client side
     return this.getSales().pipe(
-      map(sales => sales.filter(sale => 
+      map(sales => sales.filter(sale =>
         sale.items.some(item => item.productId === productId)
       ))
     );
@@ -171,7 +196,7 @@ export class SalesService {
       const saleId = await runTransaction(this.firestore, async (transaction) => {
         // 1. Read all products first (TODAS LAS LECTURAS PRIMERO)
         const productsData: { ref: any; product: Product; item: any }[] = [];
-        
+
         for (const item of sale.items) {
           const productRef = doc(this.firestore, 'products', item.productId);
           const productDoc = await transaction.get(productRef);
@@ -265,7 +290,7 @@ export class SalesService {
    * @param paymentMethod - Optional: update payment method
    */
   async updatePaymentStatus(
-    saleId: string, 
+    saleId: string,
     paymentStatus: 'paid' | 'pending' | 'partial',
     paymentMethod?: 'cash' | 'card' | 'transfer' | 'credit'
   ): Promise<void> {
@@ -306,9 +331,9 @@ export class SalesService {
           throw new Error('Venta no encontrada');
         }
 
-        const sale = this.mapper.fromExternal({ 
-          id: saleDoc.id, 
-          ...saleDoc.data() 
+        const sale = this.mapper.fromExternal({
+          id: saleDoc.id,
+          ...saleDoc.data()
         } as any);
 
         if (sale.status === 'cancelled') {
