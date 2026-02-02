@@ -9,6 +9,7 @@ import { SearchBoxComponent } from '@shared/components/search-box/search-box.com
 import { SelectComponent } from '@shared/components/select/select.component';
 import { StatsCardComponent } from '@shared/components/stats-card/stats-card.component';
 import { ConfirmationModalComponent } from '@shared/components/confirmation-modal/confirmation-modal.component';
+import { DatePickerComponent } from '@shared/components/date-picker/date-picker.component';
 import { Plus, ShoppingCart, DollarSign, Clock, XCircle } from 'lucide-angular';
 
 @Component({
@@ -21,12 +22,13 @@ import { Plus, ShoppingCart, DollarSign, Clock, XCircle } from 'lucide-angular';
     SearchBoxComponent,
     SelectComponent,
     StatsCardComponent,
-    ConfirmationModalComponent
+    ConfirmationModalComponent,
+    DatePickerComponent
   ],
   templateUrl: './sales-list-page.component.html',
   styleUrls: ['./sales-list-page.component.scss']
 })
-export class SalesListPageComponent implements OnInit {
+export class SalesListPageComponent {
   private salesService = inject(SalesService);
   private router = inject(Router);
 
@@ -38,7 +40,7 @@ export class SalesListPageComponent implements OnInit {
   readonly XCircleIcon = XCircle;
 
   // State
-  sales = signal<Sale[]>([]);
+  sales = this.salesService.sales$;
   errorMessage = signal('');
   loading = signal(false);
   
@@ -54,6 +56,8 @@ export class SalesListPageComponent implements OnInit {
   // Filters
   selectedStatusFilter = signal<string>('all');
   selectedPaymentFilter = signal<string>('all');
+  startDate = signal<string>('');
+  endDate = signal<string>('');
 
   // Filter options
   statusOptions = computed(() => [
@@ -93,6 +97,20 @@ export class SalesListPageComponent implements OnInit {
     // Filter by payment method
     if (this.selectedPaymentFilter() !== 'all') {
       filtered = filtered.filter(s => s.paymentMethod === this.selectedPaymentFilter());
+    }
+
+    // Filter by date range
+    const start = this.startDate();
+    const end = this.endDate();
+    
+    if (start) {
+      const startTime = new Date(start + 'T00:00:00').getTime();
+      filtered = filtered.filter(s => new Date(s.date).getTime() >= startTime);
+    }
+    
+    if (end) {
+      const endTime = new Date(end + 'T23:59:59').getTime();
+      filtered = filtered.filter(s => new Date(s.date).getTime() <= endTime);
     }
 
     return filtered.sort((a, b) => 
@@ -138,23 +156,6 @@ export class SalesListPageComponent implements OnInit {
       .reduce((sum, s) => sum + s.total, 0);
   });
 
-  ngOnInit() {
-    this.loadData();
-  }
-
-  private loadData() {
-    this.loading.set(true);
-    
-    this.salesService.getSales().subscribe({
-      next: (sales) => this.sales.set(sales),
-      error: (error) => {
-        console.error('Error loading sales:', error);
-        this.errorMessage.set('Error al cargar ventas');
-      },
-      complete: () => this.loading.set(false)
-    });
-  }
-
   onNewSale() {
     this.router.navigate(['/sales/new']);
   }
@@ -183,7 +184,6 @@ export class SalesListPageComponent implements OnInit {
       await this.salesService.deleteSale(saleId);
       this.showDeleteModal.set(false);
       this.saleToDelete.set(null);
-      this.loadData();
     } catch (error: any) {
       this.errorMessage.set(error.message || 'Error al eliminar la venta');
     } finally {
@@ -212,7 +212,6 @@ export class SalesListPageComponent implements OnInit {
       await this.salesService.cancelSale(saleId);
       this.showCancelModal.set(false);
       this.saleToCancel.set(null);
-      this.loadData();
     } catch (error: any) {
       this.errorMessage.set(error.message || 'Error al cancelar la venta');
     } finally {
@@ -235,11 +234,8 @@ export class SalesListPageComponent implements OnInit {
     
     try {
       await this.salesService.updatePaymentStatus(sale.id!, newStatus);
-      this.loadData();
     } catch (error: any) {
       this.errorMessage.set(error.message || 'Error al actualizar el estado de pago');
-      // Recargar para revertir el cambio visual
-      this.loadData();
     } finally {
       this.loading.set(false);
     }
@@ -256,5 +252,15 @@ export class SalesListPageComponent implements OnInit {
   onClearFilters() {
     this.selectedStatusFilter.set('all');
     this.selectedPaymentFilter.set('all');
+    this.startDate.set('');
+    this.endDate.set('');
+  }
+
+  onStartDateChange(date: string) {
+    this.startDate.set(date);
+  }
+
+  onEndDateChange(date: string) {
+    this.endDate.set(date);
   }
 }

@@ -56,6 +56,21 @@
     </div>
 
     <div class="filters-section__right">
+      <app-date-picker
+        label="Desde:"
+        placeholder="Fecha inicio"
+        [value]="startDate()"
+        (dateChange)="onStartDateChange($event)"
+      />
+
+      <app-date-picker
+        label="Hasta:"
+        placeholder="Fecha fin"
+        [value]="endDate()"
+        [minDate]="startDate()"
+        (dateChange)="onEndDateChange($event)"
+      />
+
       <app-select
         label="Estado:"
         [options]="statusOptions()"
