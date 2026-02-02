@@ -47,9 +47,7 @@
                 }
               </td>
               <td>
-                <span [class]="'status ' + (supplier.active ? 'active' : 'inactive')">
-                  {{ supplier.active ? 'Activo' : 'Inactivo' }}
-                </span>
+                <app-status-badge [active]="supplier.active" />
               </td>
               <td class="actions">
                 <app-table-actions

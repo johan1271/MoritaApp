@@ -180,36 +180,6 @@
         color: $gray-500;
       }
 
-      .status {
-        display: inline-block;
-        padding: $spacing-xs $spacing-md;
-        border-radius: $radius-full;
-        font-size: $font-size-xs;
-        font-weight: $font-weight-bold;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-
-        &.active {
-          background: linear-gradient(
-            135deg,
-            $success-light 0%,
-            rgba($success, 0.1) 100%
-          );
-          color: $success-dark;
-          border: 1px solid $success;
-        }
-
-        &.inactive {
-          background: linear-gradient(
-            135deg,
-            $error-light 0%,
-            rgba($error, 0.1) 100%
-          );
-          color: $error-dark;
-          border: 1px solid $error;
-        }
-      }
-
       &.actions {
         text-align: center;
         white-space: nowrap;

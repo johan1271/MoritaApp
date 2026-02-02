@@ -39,9 +39,7 @@
               <td class="category-name">{{ category.name }}</td>
               <td class="category-description">{{ category.description || '-' }}</td>
               <td>
-                <span [class]="'status ' + (category.active ? 'active' : 'inactive')">
-                  {{ category.active ? 'Activo' : 'Inactivo' }}
-                </span>
+                <app-status-badge [active]="category.active" />
               </td>
               <td class="actions">
                 <app-table-actions

@@ -5,12 +5,13 @@ import { PaginationComponent } from '@shared/components/pagination/pagination.co
 import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { TableActionsComponent } from '@shared/components/table-actions/table-actions.component';
+import { StatusBadgeComponent } from '@shared/components/status-badge/status-badge.component';
 import { LucideAngularModule, Package } from 'lucide-angular';
 
 @Component({
   selector: 'app-product-list',
   standalone: true,
-  imports: [CommonModule, PaginationComponent, ImagePreviewComponent, EmptyStateComponent, TableActionsComponent, LucideAngularModule],
+  imports: [CommonModule, PaginationComponent, ImagePreviewComponent, EmptyStateComponent, TableActionsComponent, StatusBadgeComponent, LucideAngularModule],
   templateUrl: './product-list.component.html',
   styleUrls: ['./product-list.component.scss']
 })
