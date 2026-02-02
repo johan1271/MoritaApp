@@ -1,9 +1,10 @@
 import { Component, input, output, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Supplier } from '../../../../core/models';
-import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
-import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
-import { TableActionsComponent } from '../../../../shared/components/table-actions/table-actions.component';
+import { Supplier } from '@core/models';
+import { PaginationComponent } from '@shared/components/pagination/pagination.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { TableActionsComponent } from '@shared/components/table-actions/table-actions.component';
+import { StatusBadgeComponent } from '@shared/components/status-badge/status-badge.component';
 import { LucideAngularModule, Truck } from 'lucide-angular';
 
 /**
@@ -12,7 +13,7 @@ import { LucideAngularModule, Truck } from 'lucide-angular';
 @Component({
   selector: 'app-supplier-list',
   standalone: true,
-  imports: [CommonModule, PaginationComponent, EmptyStateComponent, TableActionsComponent, LucideAngularModule],
+  imports: [CommonModule, PaginationComponent, EmptyStateComponent, TableActionsComponent, StatusBadgeComponent, LucideAngularModule],
   templateUrl: './supplier-list.component.html',
   styleUrl: './supplier-list.component.scss'
 })

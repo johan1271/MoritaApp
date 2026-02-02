@@ -1,0 +1,111 @@
+@use '../../../../../styles/variables' as *;
+
+.items-table {
+  margin-top: $spacing-lg;
+  overflow-x: auto;
+  border-radius: $radius-md;
+  box-shadow: $shadow-md;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: $white;
+
+    thead {
+      background: linear-gradient(135deg, $accent-blue 0%, $secondary-purple 100%);
+
+      th {
+        padding: $spacing-md;
+        text-align: left;
+        font-weight: 600;
+        color: $white;
+        border-bottom: none;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+
+        &.text-right {
+          text-align: right;
+        }
+
+        &.text-center {
+          text-align: center;
+        }
+      }
+    }
+
+    tbody {
+      tr {
+        border-bottom: 1px solid $border-light;
+        transition: background $transition-base;
+
+        &:hover {
+          background: $gray-50;
+        }
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        td {
+          padding: $spacing-md;
+
+          &.product-name {
+            font-weight: 500;
+            color: $gray-800;
+          }
+
+          &.text-right {
+            text-align: right;
+          }
+
+          &.text-center {
+            text-align: center;
+          }
+
+          &.amount {
+            color: $success;
+            font-weight: 600;
+          }
+
+          .quantity-input {
+            width: 60px;
+            padding: $spacing-sm;
+            border: 1px solid $border-default;
+            border-radius: $radius-sm;
+            text-align: center;
+            font-size: 0.9rem;
+            transition: border-color $transition-base;
+
+            &:focus {
+              outline: none;
+              border-color: $border-focus;
+              box-shadow: 0 0 0 3px rgba($accent-blue, 0.1);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    font-size: 0.85rem;
+    
+    table {
+      thead th {
+        padding: $spacing-sm;
+        font-size: 0.75rem;
+      }
+
+      tbody td {
+        padding: $spacing-sm;
+
+        .quantity-input {
+          width: 50px;
+          padding: $spacing-xs;
+          font-size: 0.85rem;
+        }
+      }
+    }
+  }
+}

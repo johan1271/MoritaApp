@@ -1,15 +1,20 @@
-@use '../../../styles/variables' as *;
-
+@use "../../../styles/variables" as *;
+app-customer-list {
+  overflow: hidden;
+}
 .customers-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
   padding: $spacing-2xl;
   margin: 0 auto;
+  overflow: hidden;
 
   @media (max-width: 768px) {
     padding: $spacing-md;
   }
 }
 
-// Sección 1: Header
 .header-section {
   display: flex;
   justify-content: space-between;
@@ -36,10 +41,10 @@
   }
 }
 
-// Sección 2: Filtros
 .filters-section {
   display: flex;
   gap: $spacing-md;
+  justify-content: space-between;
   align-items: flex-end;
   margin-bottom: $spacing-xl;
   padding: $spacing-lg;
@@ -52,72 +57,40 @@
     align-items: stretch;
   }
 
-  app-search-box {
+  &__left {
     flex: 1;
-    max-width: 500px;
+    app-search-box {
+      flex: 1;
+      max-width: 500px;
 
-    @media (max-width: 768px) {
-      max-width: 100%;
-    }
-  }
-
-  app-date-picker {
-    min-width: 220px;
-
-    @media (max-width: 768px) {
-      width: 100%;
-    }
-  }
-
-  .filter-group {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-xs;
-    min-width: 160px;
-
-    @media (max-width: 768px) {
-      width: 100%;
-    }
-
-    label {
-      font-size: $font-size-sm;
-      font-weight: $font-weight-medium;
-      color: $gray-600;
-    }
-
-    .filter-select {
-      height: 38px;
-      padding: 0 2.5rem 0 $spacing-md;
-      border: 1px solid $border-default;
-      border-radius: $radius-default;
-      font-size: $font-size-base;
-      background: $white;
-      cursor: pointer;
-      transition: all $transition-base;
-      appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23667eea' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right $spacing-md center;
-
-      &:hover {
-        border-color: $gray-400;
+      @media (max-width: 768px) {
+        max-width: 100%;
       }
+    }
+  }
 
-      &:focus {
-        outline: none;
-        border-color: $secondary-purple;
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  &__right {
+    display: flex;
+    gap: $spacing-md;
+    align-items: flex-end;
+    app-date-picker {
+      min-width: 220px;
+
+      @media (max-width: 768px) {
+        width: 100%;
       }
     }
   }
 }
 
-// Sección 3: Lista
 .list-section {
+  overflow: hidden;
   background: $white;
   border-radius: $radius-md;
   box-shadow: $shadow-sm;
   padding: $spacing-lg;
+  display: flex;
+  flex-direction: column;
 
   @media (max-width: 768px) {
     padding: $spacing-md;

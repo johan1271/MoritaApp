@@ -58,9 +58,7 @@
                 {{ product.stock }}
               </td>
               <td>
-                <span [class]="'status ' + (product.active ? 'active' : 'inactive')">
-                  {{ product.active ? 'Activo' : 'Inactivo' }}
-                </span>
+                <app-status-badge [active]="product.active" />
               </td>
               <td class="actions">
                 <app-table-actions

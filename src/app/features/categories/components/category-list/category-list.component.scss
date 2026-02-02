@@ -1,151 +1,99 @@
-@use '../../../../../styles/variables' as *;
-
+@use "../../../../../styles/variables" as *;
+@use "../../../../../styles/table" as *;
 .category-list {
-  background: $white;
-  border-radius: $radius-lg;
-  overflow: hidden;
+  @extend %table-list-container;
 
-  .table-container {
-    overflow-x: auto;
+  .table-container table {
+    @extend %base-table;
+    thead th {
+      &:nth-child(1) {
+        width: 100px;
+        text-align: center;
+      } // Imagen
+      &:nth-child(2) {
+        width: 200px;
+      } // Nombre
+      &:nth-child(3) {
+        width: auto;
+      } // Descripción
+      &:nth-child(4) {
+        width: 120px;
+        text-align: center;
+      } // Estado
+      &:nth-child(5) {
+        width: 120px;
+        text-align: center;
+      } // Acciones
+    }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: $font-size-sm;
-      table-layout: fixed;
+    tbody td {
+      padding: $spacing-md $spacing-lg;
+      color: $gray-700;
+      vertical-align: middle;
 
-      thead {
-        background: $primary-pink-transparent;
-        border-bottom: 2px solid $primary-pink;
-        
-        th {
-          padding: $spacing-md $spacing-lg;
-          text-align: left;
-          font-weight: $font-weight-bold;
-          color: $primary-pink-dark;
-          text-transform: uppercase;
-          font-size: $font-size-xs;
-          letter-spacing: 0.5px;
-          white-space: nowrap;
-          vertical-align: middle;
+      &:nth-child(1) {
+        text-align: center;
+      } // Imagen
+      &:nth-child(4) {
+        text-align: center;
+      } // Estado
+      &:nth-child(5) {
+        text-align: center;
+      } // Acciones
 
-          &:nth-child(1) { width: 100px; text-align: center; } // Imagen
-          &:nth-child(2) { width: 200px; } // Nombre
-          &:nth-child(3) { width: auto; } // Descripción
-          &:nth-child(4) { width: 120px; text-align: center; } // Estado
-          &:nth-child(5) { width: 120px; text-align: center; } // Acciones
+      &.category-name {
+        font-weight: $font-weight-semibold;
+        color: $gray-900;
+      }
+
+      &.category-description {
+        color: $gray-600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .category-image {
+        width: 56px;
+        height: 56px;
+        object-fit: cover;
+        border-radius: $radius-md;
+        border: 2px solid $border-default;
+        transition: all $transition-base;
+        display: block;
+        margin: 0 auto;
+
+        &.clickable {
+          cursor: pointer;
+
+          &:hover {
+            transform: scale(1.1);
+            box-shadow: $shadow-md;
+            border-color: $primary-pink;
+          }
+
+          &:active {
+            transform: scale(1.05);
+          }
         }
       }
 
-      tbody {
-        tr {
-          border-bottom: 1px solid $border-default;
-          transition: all $transition-base;
+      .no-image {
+        width: 56px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, $gray-100 0%, $gray-50 100%);
+        border-radius: $radius-md;
+        border: 2px dashed $border-default;
+        color: $gray-400;
+        margin: 0 auto;
+      }
 
-          &:hover {
-            background: $primary-pink-transparent;
-          }
-
-          &:last-child {
-            border-bottom: none;
-          }
-        }
-
-        td {
-          padding: $spacing-md $spacing-lg;
-          color: $gray-700;
-          vertical-align: middle;
-
-          &:nth-child(1) { text-align: center; } // Imagen
-          &:nth-child(4) { text-align: center; } // Estado
-          &:nth-child(5) { text-align: center; } // Acciones
-
-          &.category-name {
-            font-weight: $font-weight-semibold;
-            color: $gray-900;
-          }
-
-          &.category-description {
-            color: $gray-600;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-          }
-
-          .category-image {
-            width: 56px;
-            height: 56px;
-            object-fit: cover;
-            border-radius: $radius-md;
-            border: 2px solid $border-default;
-            transition: all $transition-base;
-            display: block;
-            margin: 0 auto;
-            
-            &.clickable {
-              cursor: pointer;
-              
-              &:hover {
-                transform: scale(1.1);
-                box-shadow: $shadow-md;
-                border-color: $primary-pink;
-              }
-              
-              &:active {
-                transform: scale(1.05);
-              }
-            }
-          }
-
-          .no-image {
-            width: 56px;
-            height: 56px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, $gray-100 0%, $gray-50 100%);
-            border-radius: $radius-md;
-            border: 2px dashed $border-default;
-            color: $gray-400;
-            margin: 0 auto;
-          }
-
-          .status {
-            display: inline-block;
-            padding: $spacing-xs $spacing-md;
-            border-radius: $radius-full;
-            font-size: $font-size-xs;
-            font-weight: $font-weight-bold;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-
-            &.active {
-              background: linear-gradient(
-                135deg,
-                $success-light 0%,
-                rgba($success, 0.1) 100%
-              );
-              color: $success-dark;
-              border: 1px solid $success;
-            }
-
-            &.inactive {
-              background: linear-gradient(
-                135deg,
-                $error-light 0%,
-                rgba($error, 0.1) 100%
-              );
-              color: $error-dark;
-              border: 1px solid $error;
-            }
-          }
-
-          &.actions {
-            text-align: center;
-            white-space: nowrap;
-
-          }
-        }
+      &.actions {
+        text-align: center;
+        white-space: nowrap;
       }
     }
   }

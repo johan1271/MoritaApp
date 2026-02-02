@@ -1,46 +1,65 @@
 <div class="suppliers-container">
   <div class="header-section">
     <h1>Proveedores</h1>
-    <app-button
-      variant="primary"
-      size="md"
-      label="Agregar Proveedor"
-      [icon]="PlusIcon"
-      (clicked)="toggleForm()"
-    />
+    <div style="display: flex; gap: 12px;">
+      <!-- <app-button
+        variant="secondary"
+        size="md"
+        label="🔥 Cargar Proveedores"
+        (clicked)="seedSuppliers()"
+        [disabled]="loading()"
+      /> -->
+      <app-button
+        variant="primary"
+        size="md"
+        label="Agregar Proveedor"
+        [icon]="PlusIcon"
+        (clicked)="toggleForm()"
+      />
+    </div>
   </div>
 
   <div class="filters-section">
-    <app-search-box
-      placeholder="Buscar proveedores..."
-      [value]="searchTerm()"
-      (searchChange)="onSearchChange($event)"
-    />
 
-    <app-select
-      label="Estado:"
-      [options]="[
-        { value: 'all', label: 'Todos' },
-        { value: 'active', label: 'Activos' },
-        { value: 'inactive', label: 'Inactivos' }
-      ]"
-      [value]="activeFilter()"
-      (change)="onActiveFilterChange($any($event.target).value)"
-    />
 
-    <app-date-picker
-      label="Desde:"
-      placeholder="Seleccionar fecha"
-      [value]="dateFilter()"
-      (dateChange)="onDateFilterChange($event)"
-    />
+    <div class="filters-section__left">
+        <app-search-box
+        placeholder="Buscar proveedores..."
+        [value]="searchTerm()"
+        (searchChange)="onSearchChange($event)"
+        />
+    </div>
 
-    <app-button
-      variant="outline"
-      size="sm"
-      label="Limpiar Filtros"
-      (clicked)="clearFilters()"
-    />
+    <div class="filters-section__right">
+      
+      <app-select
+        label="Estado:"
+        [options]="[
+          { value: 'all', label: 'Todos' },
+          { value: 'active', label: 'Activos' },
+          { value: 'inactive', label: 'Inactivos' }
+        ]"
+        [value]="activeFilter()"
+        (change)="onActiveFilterChange($any($event.target).value)"
+      />
+
+      <app-date-picker
+        label="Desde:"
+        placeholder="Seleccionar fecha"
+        [value]="dateFilter()"
+        (dateChange)="onDateFilterChange($event)"
+      />
+
+      <app-button
+        variant="outline"
+        size="sm"
+        label="Limpiar Filtros"
+        (clicked)="clearFilters()"
+      />
+    </div>
+
+
+
   </div>
 
   <div class="list-section">
@@ -66,4 +85,17 @@
       </div>
     </div>
   }
+
+  <!-- Confirmation Modal -->
+  <app-confirmation-modal
+    [isOpen]="showDeleteModal()"
+    [title]="'Desactivar Proveedor'"
+    [message]="'¿Estás seguro de que deseas desactivar este proveedor?'"
+    [confirmText]="'Desactivar'"
+    [cancelText]="'Cancelar'"
+    [variant]="'warning'"
+    [icon]="Trash2Icon"
+    (confirm)="onConfirmDelete()"
+    (cancel)="onCancelDelete()"
+  />
 </div>

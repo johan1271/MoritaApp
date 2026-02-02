@@ -9,10 +9,9 @@ import {
   deleteDoc,
   Timestamp,
   query,
-  where,
   orderBy
 } from '@angular/fire/firestore';
-import { Observable, map } from 'rxjs';
+import { map } from 'rxjs';
 import { Category } from '../models';
 import { CategoryMapper, ExternalCategory } from '../mappers/category.mapper';
 

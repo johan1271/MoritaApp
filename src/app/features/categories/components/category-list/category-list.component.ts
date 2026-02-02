@@ -1,10 +1,11 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Category } from '../../../../core/models';
-import { TableActionsComponent } from '../../../../shared/components/table-actions/table-actions.component';
-import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
-import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
-import { ImagePreviewComponent } from '../../../../shared/components/image-preview/image-preview.component';
+import { Category } from '@core/models';
+import { TableActionsComponent } from '@shared/components/table-actions/table-actions.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { PaginationComponent } from '@shared/components/pagination/pagination.component';
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
+import { StatusBadgeComponent } from '@shared/components/status-badge/status-badge.component';
 import { Image, LucideAngularModule } from 'lucide-angular';
 
 /**
@@ -13,7 +14,7 @@ import { Image, LucideAngularModule } from 'lucide-angular';
 @Component({
   selector: 'app-category-list',
   standalone: true,
-  imports: [CommonModule, TableActionsComponent, EmptyStateComponent, PaginationComponent, ImagePreviewComponent, LucideAngularModule],
+  imports: [CommonModule, TableActionsComponent, EmptyStateComponent, PaginationComponent, ImagePreviewComponent, StatusBadgeComponent, LucideAngularModule],
   templateUrl: './category-list.component.html',
   styleUrl: './category-list.component.scss'
 })

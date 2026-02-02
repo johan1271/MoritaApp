@@ -73,8 +73,6 @@ Inventario de productos disponibles para venta.
 **Índices recomendados:**
 - `categoryId` + `active`
 - `active` + `stock` (para productos con bajo stock)
-- `sku` (único)
-- `barcode` (único si se usa)
 
 **Reglas de negocio:**
 - `cost` < `price` (para garantizar ganancia)
@@ -104,11 +102,6 @@ Clientes que realizan compras.
 **Índices recomendados:**
 - `type` + `active`
 - `email` (único si se requiere)
-- `totalPurchases` (descendente, para clientes VIP)
-
-**Reglas de negocio:**
-- `totalPurchases` se actualiza automáticamente con cada venta
-- Permite identificar clientes frecuentes
 
 ---
 
@@ -176,7 +169,6 @@ Registro de ventas realizadas.
 
 **Reglas de negocio:**
 - Al crear venta, reduce el stock de cada producto en `items`
-- Actualiza `totalPurchases` del cliente
 - `saleNumber` se genera automáticamente con formato configurable
 - Cálculos: `subtotal = sum(item.subtotal)`, `total = subtotal + tax - discount`
 
@@ -218,7 +210,6 @@ Registro de ventas realizadas.
 **Reglas de negocio:**
 - Cuando status cambia a 'received', aumenta el stock de productos
 - Registra movimiento en `inventoryMovements`
-
 ---
 
 ### 8. **inventoryMovements** 📊

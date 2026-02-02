@@ -1,18 +1,13 @@
 import { Component, input, output, signal, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
-import { Category } from '../../../../core/models';
-import { ImageSelectorComponent } from '../../../../shared/components/image-selector/image-selector.component';
-import { ToggleButtonComponent } from '../../../../shared/components/toggle-button/toggle-button.component';
-import { ButtonComponent } from '../../../../shared/components/button/button.component';
+import { Category } from '@core/models';
+import { ImageSelectorComponent } from '@shared/components/image-selector/image-selector.component';
+import { ToggleButtonComponent } from '@shared/components/toggle-button/toggle-button.component';
+import { ButtonComponent } from '@shared/components/button/button.component';
 import { Save, X } from 'lucide-angular';
+import { CategoryFormData, CategoryFormGroup } from '../../models/category-form';
 
-interface CategoryFormGroup {
-  name: any;
-  description: any;
-  imageUrl: any;
-  active: any;
-}
 
 /**
  * Presentational Component - Category Form
@@ -35,24 +30,22 @@ export class CategoryFormComponent implements OnInit {
     name: ['', [Validators.required, Validators.minLength(3)]],
     description: [''],
     imageUrl: [''],
-    active: [true]
+    active: [true],
+    file: [null as File | null]
   });
 
   category = input<Category | null>(null);
   loading = input<boolean>(false);
-  
-  save = output<any>();
+
+  save = output<CategoryFormData>();
   cancel = output<void>();
 
-  selectedFile = signal<File | null>(null);
   imagePreview = signal<string>('');
-  uploadProgress = signal(0);
   errorMessage = signal('');
 
   // Getters for form controls
   get name() { return this.categoryForm.controls.name; }
   get description() { return this.categoryForm.controls.description; }
-  get imageUrl() { return this.categoryForm.controls.imageUrl; }
   get active() { return this.categoryForm.controls.active; }
 
   getErrorMessage(controlName: keyof CategoryFormGroup): string {
@@ -77,7 +70,7 @@ export class CategoryFormComponent implements OnInit {
         imageUrl: cat.imageUrl || '',
         active: cat.active
       });
-      
+
       if (cat.imageUrl) {
         this.imagePreview.set(cat.imageUrl);
       }
@@ -85,7 +78,7 @@ export class CategoryFormComponent implements OnInit {
   }
 
   onFileSelected(file: File): void {
-    this.selectedFile.set(file);
+    this.categoryForm.patchValue({ file });
     this.errorMessage.set('');
 
     const reader = new FileReader();
@@ -100,9 +93,8 @@ export class CategoryFormComponent implements OnInit {
   }
 
   clearImage() {
-    this.selectedFile.set(null);
+    this.categoryForm.patchValue({ file: null, imageUrl: '' });
     this.imagePreview.set('');
-    this.categoryForm.patchValue({ imageUrl: '' });
   }
 
   async onSubmit() {
@@ -113,16 +105,7 @@ export class CategoryFormComponent implements OnInit {
     }
 
     this.errorMessage.set('');
-
-    try {
-      const dataToSave = {
-        ...this.categoryForm.getRawValue(),
-        file: this.selectedFile()
-      };
-      this.save.emit(dataToSave);
-    } catch (error: any) {
-      this.errorMessage.set(error.message || 'Error al guardar categoría');
-    }
+    this.save.emit(this.categoryForm.getRawValue());
   }
 
   onCancel() {

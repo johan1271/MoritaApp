@@ -1,7 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Firestore, collection, collectionData, addDoc, updateDoc, deleteDoc, doc, query, orderBy, Timestamp } from '@angular/fire/firestore';
 import { Product } from '../models';
-import { FileUploadService } from './file-upload.service';
+import { map } from 'rxjs';
+import { ExternalProduct, ProductMapper } from '../mappers/product.mapper';
 
 @Injectable({
   providedIn: 'root'
@@ -10,8 +11,8 @@ export class InventoryService {
   private firestore = inject(Firestore);
   private productsCollection = collection(this.firestore, 'products');
 
-  private privateProducts = signal<Product[]>([]);
-  products$ = this.privateProducts.asReadonly();
+  private _products = signal<Product[]>([]);
+  products$ = this._products.asReadonly();
 
   constructor() {
     this.fetchAllProducts()
@@ -23,15 +24,18 @@ export class InventoryService {
    */
   async fetchAllProducts() {
     const q = query(this.productsCollection, orderBy('name', 'asc'));
-    collectionData(q, { idField: 'id' }).subscribe({
+    collectionData(q, { idField: 'id' })
+    
+    .pipe(map(data => new ProductMapper().fromExternalList(data as ExternalProduct[])))
+    .subscribe({
       next: (products) => {
         const allProducts = products as Product[];
         
-        this.privateProducts.set(allProducts);
+        this._products.set(allProducts);
       },
       error: (error) => {
         console.error('Error loading products:', error);
-        this.privateProducts.set([]);
+        this._products.set([]);
       }
     })
   }

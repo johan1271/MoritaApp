@@ -44,9 +44,7 @@
               <td class="currency">${{ (customer.totalPurchases || 0).toFixed(2) }}</td>
               <td class="date">{{ formatDate(customer.lastPurchaseDate) }}</td>
               <td>
-                <span [class]="'status ' + (customer.active ? 'active' : 'inactive')">
-                  {{ customer.active ? 'Activo' : 'Inactivo' }}
-                </span>
+                <app-status-badge [active]="customer.active" />
               </td>
               <td class="actions">
                 <app-table-actions

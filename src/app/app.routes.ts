@@ -32,7 +32,21 @@ export const routes: Routes = [
   {
     path: 'sales',
     loadComponent: () => import('./features/sales/sales.component').then(m => m.SalesComponent),
-    canActivate: [authGuard]
+    canActivate: [authGuard],
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./features/sales/pages/sales-list/sales-list-page.component').then(m => m.SalesListPageComponent)
+      },
+      {
+        path: 'new',
+        loadComponent: () => import('./features/sales/pages/sale-form/sale-form-page.component').then(m => m.SaleFormPageComponent)
+      },
+      {
+        path: ':id',
+        loadComponent: () => import('./features/sales/pages/sale-form/sale-form-page.component').then(m => m.SaleFormPageComponent)
+      }
+    ]
   },
   { path: '**', redirectTo: '/auth/login' }
 ];

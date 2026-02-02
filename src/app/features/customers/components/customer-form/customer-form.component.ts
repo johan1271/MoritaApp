@@ -1,10 +1,10 @@
 import { Component, input, output, signal, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Customer } from '../../../../core/models';
+import { Customer } from '@core/models';
 import { Save, X } from 'lucide-angular';
-import { ToggleButtonComponent } from '../../../../shared/components/toggle-button/toggle-button.component';
-import { ButtonComponent } from '../../../../shared/components/button/button.component';
+import { ToggleButtonComponent } from '@shared/components/toggle-button/toggle-button.component';
+import { ButtonComponent } from '@shared/components/button/button.component';
 
 /**
  * Presentational Component - Customer Form

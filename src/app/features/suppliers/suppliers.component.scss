@@ -1,8 +1,16 @@
-@use '../../../styles/variables' as *;
+@use "../../../styles/variables" as *;
+
+app-suplier-list{
+  overflow: hidden;
+}
 
 .suppliers-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
   padding: $spacing-2xl;
   margin: 0 auto;
+  overflow: hidden;
 
   @media (max-width: 768px) {
     padding: $spacing-md;
@@ -17,8 +25,6 @@
   padding: $spacing-lg;
   background: $white;
   border-radius: $radius-md;
-  box-shadow: $shadow-sm;
-  margin-bottom: $spacing-xl;
 
   @media (max-width: 768px) {
     flex-direction: column;
@@ -42,6 +48,7 @@
 .filters-section {
   display: flex;
   gap: $spacing-md;
+  justify-content: space-between;
   align-items: flex-end;
   margin-bottom: $spacing-xl;
   padding: $spacing-lg;
@@ -49,33 +56,42 @@
   border-radius: $radius-md;
   box-shadow: $shadow-sm;
 
+  &__left{
+    flex: 1;
+  }
+
+  &__right{
+        display: flex;
+    gap: $spacing-md;
+    align-items: flex-end;
+    app-search-box {
+      flex: 2;
+      min-width: 250px;
+    }
+  }
+
   @media (max-width: 768px) {
     flex-direction: column;
     align-items: stretch;
   }
 
-  app-search-box {
-    flex: 2;
-    min-width: 250px;
-  }
 
-  .filter-group {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-xs;
 
-    label {
-      font-size: $font-size-sm;
-      font-weight: $font-weight-semibold;
-      color: $gray-700;
-    }
-
-  }
 }
 
 // Sección 3: Lista
 .list-section {
-  box-shadow: $shadow-md;
+  overflow: hidden;
+  background: $white;
+  border-radius: $radius-md;
+  box-shadow: $shadow-sm;
+  padding: $spacing-lg;
+  display: flex;
+  flex-direction: column;
+
+  @media (max-width: 768px) {
+    padding: $spacing-md;
+  }
 }
 
 .error-alert {

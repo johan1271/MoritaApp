@@ -1,238 +1,157 @@
 <div class="sale-form">
-  <h2>{{ sale() ? 'Editar Venta' : 'Nueva Venta' }}</h2>
 
   @if (errorMessage()) {
     <div class="error-alert">{{ errorMessage() }}</div>
   }
 
-  <form (ngSubmit)="onSubmit()">
-    <!-- Información del Cliente -->
-    <div class="form-section">
-      <h3>Información del Cliente</h3>
-      
-      <div class="form-group">
-        <label for="customer">Cliente *</label>
-        <select 
-          id="customer" 
-          class="form-control"
-          [value]="formData().customerId" 
-          (change)="onCustomerChange($event)"
-          required>
-          <option value="">Selecciona un cliente</option>
-          @for (customer of customers(); track customer.id) {
-            <option [value]="customer.id">{{ customer.name }}</option>
+  <form [formGroup]="saleForm" (ngSubmit)="onSubmit()">
+    <div class="form-layout">
+      <!-- Columna Izquierda: Información Principal -->
+      <div class="form-column-left">
+        
+        <!-- Información del Cliente -->
+        <div class="form-section">
+          <h3>Cliente</h3>
+          
+          <app-customer-selector
+            [customers]="customers()"
+            [selectedCustomerId]="customerId.value"
+            (customerSelected)="onCustomerSelected($event)"
+          />
+          
+          @if (saleForm.get('customerId')?.hasError('required') && saleForm.get('customerId')?.touched) {
+            <div class="error-text">Por favor selecciona un cliente</div>
           }
-        </select>
-      </div>
-    </div>
+        </div>
 
-    <!-- Agregar Productos -->
-    <div class="form-section">
-      <h3>Productos</h3>
-      
-      <div class="add-item-section">
-        <div class="form-row">
-          <div class="form-group flex-2">
-            <label for="product">Producto</label>
-            <select 
-              id="product" 
+        <!-- Agregar Productos -->
+        <div class="form-section">
+          <h3>Productos</h3>
+          <app-product-selector
+            [products]="products()"
+            (productAdded)="onProductAdded($event)"
+          />
+
+          <!-- Lista de Items -->
+          @if (items().length > 0) {
+            <div class="items-section">
+              <app-sale-items-table
+                [items]="items()"
+                (quantityChanged)="onQuantityChanged($event)"
+                (itemRemoved)="onItemRemoved($event)"
+              />
+            </div>
+          }
+        </div>
+
+        <!-- Notas -->
+        <div class="form-section">
+          <div class="form-group">
+            <label for="notes">Notas</label>
+            <textarea 
+              id="notes" 
+              formControlName="notes"
               class="form-control"
-              [value]="selectedProductId()" 
-              (change)="onProductSelect($event)">
-              <option value="">Selecciona un producto</option>
-              @for (product of products(); track product.id) {
-                <option [value]="product.id" [disabled]="product.stock === 0">
-                  {{ product.name }} - ${{ product.price }} (Stock: {{ product.stock }})
-                </option>
-              }
-            </select>
+              rows="4"
+              placeholder="Notas adicionales sobre la venta..."
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna Derecha: Pago y Resumen -->
+      <div class="form-column-right">
+        
+        <!-- Información de Pago -->
+        <div class="form-section">
+          <h3>Información de Pago</h3>
+          
+          <div class="form-group">
+            <app-select
+              label="Método de Pago"
+              [options]="paymentMethodOptions"
+              formControlName="paymentMethod"
+            />
           </div>
 
           <div class="form-group">
-            <label for="quantity">Cantidad</label>
-            <input 
-              type="number" 
-              id="quantity" 
-              class="form-control"
-              [value]="itemQuantity()" 
-              (input)="itemQuantity.set(+$any($event.target).value)"
-              [max]="maxQuantity()"
-              min="1">
+            <app-select
+              label="Estado de Pago"
+              [options]="paymentStatusOptions"
+              formControlName="paymentStatus"
+            />
           </div>
 
           <div class="form-group">
-            <label>&nbsp;</label>
-            <button 
-              type="button" 
-              class="btn btn-primary"
-              (click)="addItem()"
-              [disabled]="!selectedProduct()">
-              Agregar
-            </button>
+            <app-select
+              label="Estado de Venta"
+              [options]="statusOptions"
+              formControlName="status"
+            />
           </div>
         </div>
-      </div>
 
-      <!-- Lista de Items -->
-      @if (formData().items.length > 0) {
-        <div class="items-table">
-          <table>
-            <thead>
-              <tr>
-                <th>Producto</th>
-                <th>Precio Unit.</th>
-                <th>Cantidad</th>
-                <th>Subtotal</th>
-                <th>Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of formData().items; track item.productId; let idx = $index) {
-                <tr>
-                  <td>{{ item.productName }}</td>
-                  <td>${{ item.unitPrice.toFixed(2) }}</td>
-                  <td>
-                    <input 
-                      type="number" 
-                      class="quantity-input"
-                      [value]="item.quantity"
-                      (change)="updateItemQuantity(idx, +$any($event.target).value)"
-                      min="1">
-                  </td>
-                  <td>${{ item.subtotal.toFixed(2) }}</td>
-                  <td>
-                    <button 
-                      type="button" 
-                      class="btn-icon btn-danger"
-                      (click)="removeItem(idx)"
-                      title="Eliminar">
-                      ×
-                    </button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      } @else {
-        <p class="empty-message">No hay productos agregados</p>
-      }
-    </div>
+        <!-- Ajustes Financieros -->
+        <div class="form-section">
+          <h3>Ajustes</h3>
+          
+          <div class="form-group">
+            <app-input-number
+              label="IVA (%)"
+              formControlName="taxRate"
+              [min]="0"
+              [max]="100"
+              [step]="0.1"
+              placeholder="0"
+              suffix="%"
+              helperText="Porcentaje de impuesto"
+            />
+          </div>
 
-    <!-- Información de Pago -->
-    <div class="form-section">
-      <h3>Información de Pago</h3>
-      
-      <div class="form-row">
-        <div class="form-group">
-          <label for="paymentMethod">Método de Pago *</label>
-          <select 
-            id="paymentMethod" 
-            class="form-control"
-            [value]="formData().paymentMethod" 
-            (change)="updateField('paymentMethod', $any($event.target).value)">
-            <option value="cash">Efectivo</option>
-            <option value="card">Tarjeta</option>
-            <option value="transfer">Transferencia</option>
-            <option value="credit">Crédito</option>
-          </select>
+          <div class="form-group">
+            <app-input-number
+              label="Descuento"
+              formControlName="discount"
+              [min]="0"
+              [step]="0.01"
+              placeholder="0.00"
+              prefix="$"
+              helperText="Descuento en dólares"
+            />
+          </div>
         </div>
 
-        <div class="form-group">
-          <label for="status">Estado *</label>
-          <select 
-            id="status" 
-            class="form-control"
-            [value]="formData().status" 
-            (change)="updateField('status', $any($event.target).value)">
-            <option value="completed">Completada</option>
-            <option value="pending">Pendiente</option>
-            <option value="cancelled">Cancelada</option>
-          </select>
+        <!-- Resumen -->
+        <app-sale-summary
+          [subtotal]="subtotal()"
+          [taxRate]="taxRate.value"
+          [discount]="discount.value"
+        />
+
+        <!-- Acciones del Formulario -->
+        <div class="form-actions">
+          <app-button
+            type="submit"
+            variant="primary"
+            size="md"
+            [label]="loading() ? 'Guardando...' : 'Guardar Venta'"
+            [icon]="SaveIcon"
+            [loading]="loading()"
+            [disabled]="!isFormValid()"
+            class="btn-full"
+          />
+          <app-button
+            type="button"
+            variant="outline"
+            size="md"
+            label="Cancelar"
+            [icon]="XIcon"
+            [disabled]="loading()"
+            (clicked)="onCancel()"
+            class="btn-full"
+          />
         </div>
       </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label for="taxRate">IVA (%)</label>
-          <input 
-            type="number" 
-            id="taxRate" 
-            class="form-control"
-            [value]="formData().taxRate"
-            (input)="updateField('taxRate', +$any($event.target).value)"
-            min="0"
-            max="100"
-            step="0.1">
-        </div>
-
-        <div class="form-group">
-          <label for="discount">Descuento ($)</label>
-          <input 
-            type="number" 
-            id="discount" 
-            class="form-control"
-            [value]="formData().discount"
-            (input)="updateField('discount', +$any($event.target).value)"
-            min="0"
-            step="0.01">
-        </div>
-      </div>
-    </div>
-
-    <!-- Notas -->
-    <div class="form-section">
-      <div class="form-group">
-        <label for="notes">Notas</label>
-        <textarea 
-          id="notes" 
-          class="form-control"
-          rows="3"
-          [value]="formData().notes"
-          (input)="updateField('notes', $any($event.target).value)">
-        </textarea>
-      </div>
-    </div>
-
-    <!-- Resumen -->
-    <div class="summary-section">
-      <div class="summary-row">
-        <span>Subtotal:</span>
-        <span class="amount">${{ subtotal().toFixed(2) }}</span>
-      </div>
-      @if (formData().taxRate > 0) {
-        <div class="summary-row">
-          <span>IVA ({{ formData().taxRate }}%):</span>
-          <span class="amount">${{ taxAmount().toFixed(2) }}</span>
-        </div>
-      }
-      @if (formData().discount > 0) {
-        <div class="summary-row">
-          <span>Descuento:</span>
-          <span class="amount discount">-${{ formData().discount.toFixed(2) }}</span>
-        </div>
-      }
-      <div class="summary-row total">
-        <span>Total:</span>
-        <span class="amount">${{ totalWithDiscount().toFixed(2) }}</span>
-      </div>
-    </div>
-
-    <!-- Acciones del Formulario -->
-    <div class="form-actions">
-      <button 
-        type="submit" 
-        class="btn btn-primary"
-        [disabled]="loading() || !isFormValid()">
-        {{ loading() ? 'Guardando...' : 'Guardar Venta' }}
-      </button>
-      <button 
-        type="button" 
-        class="btn btn-secondary"
-        (click)="onCancel()"
-        [disabled]="loading()">
-        Cancelar
-      </button>
     </div>
   </form>
 </div>
