@@ -38,17 +38,12 @@
                 </span>
               </td>
               <td>
-                <select 
-                  class="payment-status-select payment-status-{{ sale.paymentStatus }}"
+                <app-badge-select
+                  [options]="paymentStatusOptions()"
                   [value]="sale.paymentStatus"
-                  (change)="onUpdatePaymentStatus(sale, $any($event.target).value)"
                   [disabled]="sale.status === 'cancelled'"
-                  [title]="sale.status === 'cancelled' ? 'No se puede cambiar el estado de una venta cancelada' : 'Cambiar estado de pago'"
-                >
-                  <option value="paid">Pagado</option>
-                  <option value="pending">Pendiente</option>
-                  <option value="partial">Parcial</option>
-                </select>
+                  (valueChange)="onUpdatePaymentStatus(sale, $any($event))"
+                />
               </td>
               <td>
                 <span class="sale-status status-{{ sale.status }}">

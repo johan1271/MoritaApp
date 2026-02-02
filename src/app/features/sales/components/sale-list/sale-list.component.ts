@@ -4,6 +4,7 @@ import { Sale } from '@core/models';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { TableActionsComponent } from '@shared/components/table-actions/table-actions.component';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
+import { BadgeSelectComponent, BadgeSelectOption } from '@shared/components/badge-select/badge-select.component';
 import { LucideAngularModule, ShoppingCart, X, Eye } from 'lucide-angular';
 
 @Component({
@@ -14,7 +15,8 @@ import { LucideAngularModule, ShoppingCart, X, Eye } from 'lucide-angular';
     EmptyStateComponent,
     TableActionsComponent,
     PaginationComponent,
-    LucideAngularModule
+    LucideAngularModule,
+    BadgeSelectComponent
   ],
   templateUrl: './sale-list.component.html',
   styleUrls: ['./sale-list.component.scss']
@@ -35,6 +37,13 @@ export class SaleListComponent {
   // Pagination
   currentPage = signal(1);
   itemsPerPage = signal(10);
+
+  // Payment status options
+  paymentStatusOptions = signal<BadgeSelectOption[]>([
+    { value: 'paid', label: 'Pagado', variant: 'success' },
+    { value: 'pending', label: 'Pendiente', variant: 'warning' },
+    { value: 'partial', label: 'Parcial', variant: 'info' }
+  ]);
 
   paginatedSales = computed(() => {
     const start = (this.currentPage() - 1) * this.itemsPerPage();
