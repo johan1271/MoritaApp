@@ -86,6 +86,7 @@
       (view)="onViewSale($event)"
       (cancel)="onCancelSale($event)"
       (delete)="onDeleteSale($event)"
+      (updatePaymentStatus)="onUpdatePaymentStatus($event)"
     />
   </div>
 
@@ -114,4 +115,5 @@
     (confirm)="onConfirmCancel()"
     (cancel)="onCancelCancelModal()"
   />
+
 </div>

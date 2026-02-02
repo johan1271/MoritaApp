@@ -225,6 +225,26 @@ export class SalesListPageComponent implements OnInit {
     this.saleToCancel.set(null);
   }
 
+  async onUpdatePaymentStatus(event: { sale: Sale; newStatus: 'paid' | 'pending' | 'partial' }) {
+    const { sale, newStatus } = event;
+    
+    if (sale.paymentStatus === newStatus) return;
+
+    this.loading.set(true);
+    this.errorMessage.set('');
+    
+    try {
+      await this.salesService.updatePaymentStatus(sale.id!, newStatus);
+      this.loadData();
+    } catch (error: any) {
+      this.errorMessage.set(error.message || 'Error al actualizar el estado de pago');
+      // Recargar para revertir el cambio visual
+      this.loadData();
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
   onFilterByStatus(status: string) {
     this.selectedStatusFilter.set(status);
   }
