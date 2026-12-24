@@ -7,7 +7,7 @@ Todas las pantallas usan la API; Firebase ya no se usa en el código. Solo queda
 `master` publica la app.
 
 > **No fusionar `develop` en `master` todavía.** Eso publica la app, y falta alojar la API en un
-> servidor, pasar los datos que sigan en Firebase y actualizar el flujo de publicación.
+> servidor y actualizar el flujo de publicación.
 
 ## Pantallas
 
