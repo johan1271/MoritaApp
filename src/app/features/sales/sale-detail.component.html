@@ -10,17 +10,22 @@
           @if (s.customerName) {· <a class="link" [routerLink]="['/customers', s.customerId]">{{ s.customerName }}</a>}
         </p>
       </div>
-      @if (s.status === 'completed') {
-        <div class="page-header__actions">
+      <div class="page-header__actions">
+        <app-button variant="outline" label="Recibo" (clicked)="printing.set(true)" />
+        @if (s.status === 'completed') {
           @if (canCancel() && !+s.returnedTotal) {
             <app-button variant="outline" label="Anular" (clicked)="cancelling.set(true)" />
           }
-          @if (canReturn() && pending()) {
+          @if (canReturn() && pending() && !expired()) {
             <app-button label="Devolver o cambiar" (clicked)="goReturn()" />
           }
-        </div>
-      }
+        }
+      </div>
     </header>
+    @if (s.status === 'completed' && canReturn() && pending() && expired()) {
+      <p class="muted">El plazo para devolver o cambiar venció el {{ expired() | date: 'dd/MM/yyyy' }}.</p>
+      <br />
+    }
 
     @if (s.status === 'cancelled') {<p class="notice">Esta venta está anulada. {{ s.notes }}</p>}
     @else if (s.notes) {<p class="muted">{{ s.notes }}</p><br />}
@@ -126,6 +131,7 @@
       </section>
     }
 
+    @if (printing()) {<app-receipt [sale]="s" (closed)="printing.set(false)" />}
     @if (cancelling()) {
       <app-reason-modal
         [title]="'Anular ' + s.number"

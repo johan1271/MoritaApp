@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
 import { ButtonComponent } from './button/button.component';
-import { LucideAngularModule, Package, ChartColumn, LogOut, Sparkles, Truck, Users, ShoppingCart, Receipt, Wallet } from 'lucide-angular';
+import { LucideAngularModule, Package, ChartColumn, LogOut, Sparkles, Truck, Users, ShoppingCart, Receipt, Settings, Wallet } from 'lucide-angular';
 
 /** Pantallas del menú y los permisos que dejan verla (basta uno). */
 const LINKS = [
@@ -14,6 +14,7 @@ const LINKS = [
   { path: '/customers', label: 'Clientes', icon: Users, permissions: ['customers.view'] },
   { path: '/suppliers', label: 'Proveedores', icon: Truck, permissions: ['suppliers.manage'] },
   { path: '/reports', label: 'Reportes', icon: ChartColumn, permissions: ['reports.view'] },
+  { path: '/settings', label: 'Ajustes', icon: Settings, permissions: ['settings.manage'] },
 ];
 
 @Component({

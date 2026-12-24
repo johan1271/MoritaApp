@@ -136,9 +136,11 @@
         @if (+sale.balance) {<div><span>Queda debiendo</span><strong>{{ sale.balance | money }}</strong></div>}
       </div>
       <div class="modal-footer">
+        <app-button variant="outline" label="Recibo" (clicked)="printing.set(true)" />
         <app-button variant="outline" label="Ver venta" (clicked)="open(sale.id)" />
         <app-button label="Nueva venta" (clicked)="reset()" />
       </div>
     </div>
   </app-modal>
 }
+@if (done() && printing()) {<app-receipt [sale]="done()!" (closed)="printing.set(false)" />}
