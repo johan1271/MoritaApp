@@ -4,15 +4,19 @@ import { Product } from '../models';
 export interface ApiVariant {
   id: string;
   sku: string;
+  name: string;
   price: string;
   costAvg: string;
   minStock: string;
   isDefault: boolean;
+  isActive: boolean;
+  components: { variantId: string; quantity: string }[];
 }
 
 export interface ApiProduct {
   id: string;
   name: string;
+  type: 'simple' | 'variant' | 'service' | 'bundle';
   description: string | null;
   categoryId: string;
   categoryName: string;

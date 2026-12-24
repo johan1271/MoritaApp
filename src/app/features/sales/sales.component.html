@@ -1,1 +1,66 @@
-<router-outlet></router-outlet>
+<div class="page">
+  <header class="page-header">
+    <h1>Ventas</h1>
+    @if (canSell()) {<app-button label="Vender" [icon]="Plus" (clicked)="sell()" />}
+  </header>
+
+  <div class="filters">
+    <app-search-box placeholder="Número de venta" [value]="q()" (searchChange)="q.set($event); list.search()" />
+    <app-field label="Desde"><input class="control" type="date" [value]="from()" (change)="set(from, $event)" /></app-field>
+    <app-field label="Hasta"><input class="control" type="date" [value]="to()" (change)="set(to, $event)" /></app-field>
+    <app-field label="Estado">
+      <select class="control" (change)="set(status, $event)">
+        <option value="">Todas</option>
+        <option value="completed">Vigentes</option>
+        <option value="cancelled">Anuladas</option>
+      </select>
+    </app-field>
+  </div>
+
+  @if (list.error()) {<p class="notice" role="alert">{{ list.error() }}</p>}
+  @if (list.response(); as res) {
+    <p class="muted">{{ res.total }} ventas · <strong>{{ res.amount | money }}</strong> sin contar anuladas ni devoluciones</p>
+    <br />
+  }
+
+  <section class="panel">
+    @if (list.items().length) {
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr><th>Venta</th><th>Fecha</th><th>Cliente</th><th>Vendió</th><th class="num">Total</th><th class="num">Debe</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            @for (s of list.items(); track s.id) {
+              <tr>
+                <td><a class="link" [routerLink]="['/sales', s.id]">{{ s.number }}</a></td>
+                <td>{{ s.soldAt | date: 'dd/MM/yyyy h:mm a' }}</td>
+                <td>{{ s.customerName || '—' }}</td>
+                <td>{{ s.sellerName }}</td>
+                <td class="num">
+                  {{ s.total | money }}
+                  @if (+s.returnedTotal) {<small>Devuelto {{ s.returnedTotal | money }}</small>}
+                </td>
+                <td class="num">{{ s.status === 'completed' && +s.balance ? (s.balance | money) : '—' }}</td>
+                <td>
+                  @if (s.status === 'cancelled') {<span class="badge badge--bad">Anulada</span>}
+                  @else if (s.paymentTerms === 'credit') {<span class="badge badge--warn">Fiada</span>}
+                  @else {<span class="badge badge--ok">Contado</span>}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination
+        [totalItems]="list.total()"
+        [currentPage]="list.page()"
+        [itemsPerPage]="list.pageSize"
+        itemLabel="ventas"
+        (pageChange)="list.load($event)"
+      />
+    } @else if (!list.loading()) {
+      <p class="empty">No hay ventas con esos filtros.</p>
+    }
+  </section>
+</div>

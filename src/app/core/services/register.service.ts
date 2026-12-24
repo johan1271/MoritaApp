@@ -20,7 +20,7 @@ export class RegisterService {
 
   registers = signal<Register[]>([]);
   /** La elegida en este equipo; si no hay, una abierta, y si no, la primera. */
-  current = computed(() => {
+  current = computed<Register | null>(() => {
     const all = this.registers();
     return all.find((r) => r.id === this.chosen()) ?? all.find((r) => r.openSessionId) ?? all[0] ?? null;
   });

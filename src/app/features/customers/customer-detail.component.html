@@ -56,7 +56,7 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>{{ sale.number }} · {{ sale.soldAt | date: 'dd/MM/yyyy' }}</th>
+                <th><a class="link" [routerLink]="['/sales', sale.id]">{{ sale.number }}</a> · {{ sale.soldAt | date: 'dd/MM/yyyy' }}</th>
                 <th>Vence</th>
                 <th class="num">Cuota</th>
                 <th class="num">Pagado</th>
