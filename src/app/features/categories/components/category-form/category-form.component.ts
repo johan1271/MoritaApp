@@ -2,7 +2,6 @@ import { Component, input, output, signal, OnInit, inject } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
 import { Category } from '@core/models';
-import { ImageSelectorComponent } from '@shared/components/image-selector/image-selector.component';
 import { ToggleButtonComponent } from '@shared/components/toggle-button/toggle-button.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
 import { Save, X } from 'lucide-angular';
@@ -15,7 +14,7 @@ import { CategoryFormData, CategoryFormGroup } from '../../models/category-form'
 @Component({
   selector: 'app-category-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ImageSelectorComponent, ToggleButtonComponent, ButtonComponent],
+  imports: [CommonModule, ReactiveFormsModule, ToggleButtonComponent, ButtonComponent],
   templateUrl: './category-form.component.html',
   styleUrl: './category-form.component.scss'
 })
@@ -29,9 +28,7 @@ export class CategoryFormComponent implements OnInit {
   categoryForm: FormGroup<CategoryFormGroup> = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
     description: [''],
-    imageUrl: [''],
-    active: [true],
-    file: [null as File | null]
+    active: [true]
   });
 
   category = input<Category | null>(null);
@@ -40,7 +37,6 @@ export class CategoryFormComponent implements OnInit {
   save = output<CategoryFormData>();
   cancel = output<void>();
 
-  imagePreview = signal<string>('');
   errorMessage = signal('');
 
   // Getters for form controls
@@ -67,34 +63,9 @@ export class CategoryFormComponent implements OnInit {
       this.categoryForm.patchValue({
         name: cat.name,
         description: cat.description || '',
-        imageUrl: cat.imageUrl || '',
         active: cat.active
       });
-
-      if (cat.imageUrl) {
-        this.imagePreview.set(cat.imageUrl);
-      }
     }
-  }
-
-  onFileSelected(file: File): void {
-    this.categoryForm.patchValue({ file });
-    this.errorMessage.set('');
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      this.imagePreview.set(e.target?.result as string);
-    };
-    reader.readAsDataURL(file);
-  }
-
-  onImageError(error: string): void {
-    this.errorMessage.set(error);
-  }
-
-  clearImage() {
-    this.categoryForm.patchValue({ file: null, imageUrl: '' });
-    this.imagePreview.set('');
   }
 
   async onSubmit() {

@@ -1,17 +1,7 @@
 <div class="categories-container">
   <div class="header-section">
     <h1>Categorías</h1>
-    <div style="display: flex; gap: 8px;">
-      <!-- ========== SEED BUTTON  ========== -->
-      @if (categories().length === 0) {
-        <app-button
-          variant="outline"
-          size="md"
-          label="🌱 Crear Categorías Iniciales"
-          (clicked)="seedInitialCategories()"
-        />
-      }
-      <!-- ========== FIN SEED BUTTON ========== -->
+    @if (canManage()) {
       <app-button
         variant="primary"
         size="md"
@@ -19,7 +9,7 @@
         [icon]="PlusIcon"
         (clicked)="toggleForm()"
       />
-    </div>
+    }
   </div>
 
   <!-- Sección 2: Filtros -->
@@ -45,13 +35,6 @@
       (change)="onActiveFilterChange($any($event.target).value)"
     />
 
-      <app-date-picker
-        label="Desde:"
-        placeholder="Seleccionar fecha"
-        [value]="dateFilter()"
-        (dateChange)="onDateFilterChange($event)"
-      />
-
       <app-button
         variant="outline"
         size="sm"
@@ -63,9 +46,14 @@
     
   </div>
 
+  @if (errorMessage() && !showForm()) {
+    <div class="error-alert">{{ errorMessage() }}</div>
+  }
+
   <div class="list-section">
     <app-category-list
       [categories]="filteredCategories()"
+      [canManage]="canManage()"
       (edit)="handleEdit($event)"
       (delete)="handleDelete($event)"
     />

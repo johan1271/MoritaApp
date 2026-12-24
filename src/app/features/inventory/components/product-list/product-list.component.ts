@@ -20,6 +20,7 @@ export class ProductListComponent {
   readonly Package = Package;
 
   products = input.required<Product[]>();
+  canManage = input<boolean>(true);
   edit = output<Product>();
   delete = output<string>();
 

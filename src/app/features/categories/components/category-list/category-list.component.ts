@@ -23,6 +23,7 @@ export class CategoryListComponent {
   readonly ImageIcon = Image;
 
   categories = input.required<Category[]>();
+  canManage = input<boolean>(true);
   
   edit = output<Category>();
   delete = output<string>();

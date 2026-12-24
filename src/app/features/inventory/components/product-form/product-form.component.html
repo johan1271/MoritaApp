@@ -34,34 +34,14 @@
             formControlName="categoryId"
             class="form-control"
             [class.invalid]="categoryId.invalid && categoryId.touched"
-            (change)="onCategoryChange($event)"
           >
             <option value="">Selecciona una categoría</option>
-            @for (category of categories(); track category.id) {
+            @for (category of selectableCategories(); track category.id) {
               <option [value]="category.id">{{ category.name }}</option>
             }
           </select>
           @if (categoryId.invalid && categoryId.touched) {
             <span class="error-text">{{ getErrorMessage('categoryId') }}</span>
-          }
-        </div>
-
-        <div class="form-group">
-          <label for="supplier">Proveedor *</label>
-          <select
-            id="supplier"
-            formControlName="supplierId"
-            class="form-control"
-            [class.invalid]="supplierId.invalid && supplierId.touched"
-            (change)="onSupplierChange($event)"
-          >
-            <option value="">Selecciona un proveedor</option>
-            @for (supplier of suppliers(); track supplier.id) {
-              <option [value]="supplier.id">{{ supplier.name }}</option>
-            }
-          </select>
-          @if (supplierId.invalid && supplierId.touched) {
-            <span class="error-text">{{ getErrorMessage('supplierId') }}</span>
           }
         </div>
       </div>
@@ -96,7 +76,8 @@
           placeholder="0"
           [min]="0"
           prefix="$"
-          helperText="Precio de costo para cálculo de ganancia"
+          [disabled]="costLocked()"
+          [helperText]="costLocked() ? 'Promedio de las entradas de mercancía' : 'Precio de costo para cálculo de ganancia'"
           [errorMessage]="getErrorMessage('cost')"
           formControlName="cost"
         />
@@ -106,6 +87,7 @@
         <app-input-number
           label="Stock Actual"
           placeholder="0"
+          [disabled]="stockLocked()"
           [required]="true"
           [min]="0"
           [errorMessage]="getErrorMessage('stock')"
@@ -123,20 +105,6 @@
       </div>
     </div>
 
-    <div class="form-section">
-      <h3>Imagen del Producto</h3>
-      
-      <app-image-selector
-        helperText="Tamaño máximo: 5MB. Formatos: JPG, PNG, GIF, WebP"
-        [maxSizeMB]="5"
-        [previewUrl]="imagePreview()"
-        [showProgress]="uploadProgress() > 0 && uploadProgress() < 100"
-        [progress]="uploadProgress()"
-        (fileSelected)="onFileSelected($event)"
-        (imageCleared)="clearImage()"
-      />
-    </div>
-
     <!-- Estado -->
     <div class="form-section">
       <h3>Estado del Producto</h3>
@@ -152,9 +120,6 @@
     </div>
     </div>
 
-    <!-- Información Básica -->
-    
-
     <div class="form-actions">
 
       <app-button
@@ -163,16 +128,16 @@
         size="md"
         label="Cancelar"
         [icon]="X"
-        [disabled]="loading()"
+        [disabled]="saving()"
         (clicked)="onCancel()"
       />
       <app-button
         type="submit"
         variant="primary"
         size="md"
-        [label]="loading() ? 'Guardando...' : 'Guardar'"
+        [label]="saving() ? 'Guardando...' : 'Guardar'"
         [icon]="Save"
-        [loading]="loading()"
+        [loading]="saving()"
         [disabled]="productForm.invalid"
       />
       

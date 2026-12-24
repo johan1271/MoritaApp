@@ -1,103 +1,44 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import {
-  Firestore,
-  collection,
-  collectionData,
-  doc,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  Timestamp,
-  query,
-  orderBy
-} from '@angular/fire/firestore';
-import { map } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '@environments/environment';
+import { ApiCategory, fromCategory, toCategory } from '../mappers/category.mapper';
 import { Category } from '../models';
-import { CategoryMapper, ExternalCategory } from '../mappers/category.mapper';
+
+const URL = `${environment.apiUrl}/categories`;
 
 @Injectable({
   providedIn: 'root'
 })
 export class CategoryService {
-  private firestore = inject(Firestore);
-  private categoriesCollection = collection(this.firestore, 'categories');
+  private http = inject(HttpClient);
   private privateCategories = signal<Category[]>([]);
 
   categories$ = this.privateCategories.asReadonly();
 
-  constructor() {
-    this.fetchCategories();
-  }
-
-  /**
-   * Get all categories and store in signal
-   */
-  async fetchCategories() {
-    const q = query(
-      this.categoriesCollection,
-      orderBy('name', 'asc')
+  /** Trae todas las categorías, también las inactivas. */
+  async load(): Promise<void> {
+    const rows = await firstValueFrom(
+      this.http.get<ApiCategory[]>(URL, { params: { includeInactive: true } }),
     );
-
-    collectionData(q, { idField: 'id' }).pipe(
-      map(data => new CategoryMapper().fromExternalList(data as ExternalCategory[]))
-    ).subscribe({
-      next: (categories) => {
-        this.privateCategories.set(categories);
-      },
-      error: (error) => {
-        console.error('Error cargando categorías:', error);
-      }
-    });
+    this.privateCategories.set(rows.map(toCategory));
   }
 
-
-  /**
-   * Get categories from signal (synchronous)
-   */
-  getCategoriesFromCache(): Category[] {
-    return this.privateCategories();
-  }
-
-  /**
-   * Add a new category
-   */
   async addCategory(category: Partial<Category>): Promise<void> {
-    const now = Timestamp.now();
-    await addDoc(this.categoriesCollection, {
-      ...category,
-      createdAt: now,
-      updatedAt: now
-    });
+    await firstValueFrom(this.http.post(URL, fromCategory(category)));
+    await this.load();
   }
 
-  /**
-   * Update an existing category
-   */
   async updateCategory(id: string, category: Partial<Category>): Promise<void> {
-    const categoryDoc = doc(this.firestore, 'categories', id);
-    const data = new CategoryMapper().toExternal(category);
-    await updateDoc(categoryDoc, {
-      ...data,
-      updatedAt: Timestamp.now()
-    });
+    await firstValueFrom(
+      this.http.patch(`${URL}/${id}`, fromCategory(category)),
+    );
+    await this.load();
   }
 
-  /**
-   * Delete a category (soft delete by marking as inactive)
-   */
-  async deleteCategory(id: string): Promise<void> {
-    const categoryDoc = doc(this.firestore, 'categories', id);
-    await updateDoc(categoryDoc, {
-      active: false,
-      updatedAt: Timestamp.now()
-    });
-  }
-
-  /**
-   * Permanently delete a category
-   */
-  async permanentlyDeleteCategory(id: string): Promise<void> {
-    const categoryDoc = doc(this.firestore, 'categories', id);
-    await deleteDoc(categoryDoc);
+  /** La oculta sin borrarla: sus productos la conservan y se puede reactivar. */
+  async deactivateCategory(id: string): Promise<void> {
+    await firstValueFrom(this.http.patch(`${URL}/${id}`, { isActive: false }));
+    await this.load();
   }
 }

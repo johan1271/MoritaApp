@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Form, FormControl, FormGroup, FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { apiErrorMessage } from '@core/services/api-error';
 import { AuthService } from '@core/services/auth.service';
 import { LucideAngularModule, Mail, Lock, LogIn, Eye, EyeOff, Sparkles } from 'lucide-angular';
 import { ButtonComponent } from '@shared/components/button/button.component';
@@ -91,8 +92,8 @@ export class LoginComponent {
       await this.authService.login(email, password);
       
       this.router.navigateByUrl('/inventory');
-    } catch (error: any) {
-      this.errorMessage.set(error.message || 'Error al iniciar sesión. Por favor intenta de nuevo.');
+    } catch (error) {
+      this.errorMessage.set(apiErrorMessage(error, 'Error al iniciar sesión. Por favor intenta de nuevo.'));
     } finally {
       this.loading.set(false);
     }

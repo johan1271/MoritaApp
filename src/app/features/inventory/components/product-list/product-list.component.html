@@ -20,7 +20,9 @@
             <th>Ganancia</th>
             <th>Stock</th>
             <th>Estado</th>
-            <th>Acciones</th>
+            @if (canManage()) {
+              <th>Acciones</th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -60,6 +62,7 @@
               <td>
                 <app-status-badge [active]="product.active" />
               </td>
+              @if (canManage()) {
               <td class="actions">
                 <app-table-actions
                   size="md"
@@ -67,6 +70,7 @@
                   (delete)="onDelete(product.id!)"
                 />
               </td>
+              }
             </tr>
           }
         </tbody>

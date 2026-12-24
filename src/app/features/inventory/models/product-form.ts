@@ -9,8 +9,6 @@ export interface ProductFormData {
   stock: number;
   minStock: number;
   categoryId: string;
-  imageUrl: string;
-  supplierId: string;
   active: boolean;
 }
 
@@ -23,7 +21,5 @@ export interface ProductFormGroup {
   stock: FormControl<number>;
   minStock: FormControl<number>;
   categoryId: FormControl<string>;
-  imageUrl: FormControl<string>;
-  supplierId: FormControl<string>;
   active: FormControl<boolean>;
 }

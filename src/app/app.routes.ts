@@ -19,34 +19,6 @@ export const routes: Routes = [
     loadComponent: () => import('./features/categories/categories.component').then(m => m.CategoriesComponent),
     canActivate: [authGuard]
   },
-  {
-    path: 'customers',
-    loadComponent: () => import('./features/customers/customers.component').then(m => m.CustomersComponent),
-    canActivate: [authGuard]
-  },
-  {
-    path: 'suppliers',
-    loadComponent: () => import('./features/suppliers/suppliers.component').then(m => m.SuppliersComponent),
-    canActivate: [authGuard]
-  },
-  {
-    path: 'sales',
-    loadComponent: () => import('./features/sales/sales.component').then(m => m.SalesComponent),
-    canActivate: [authGuard],
-    children: [
-      {
-        path: '',
-        loadComponent: () => import('./features/sales/pages/sales-list/sales-list-page.component').then(m => m.SalesListPageComponent)
-      },
-      {
-        path: 'new',
-        loadComponent: () => import('./features/sales/pages/sale-form/sale-form-page.component').then(m => m.SaleFormPageComponent)
-      },
-      {
-        path: ':id',
-        loadComponent: () => import('./features/sales/pages/sale-form/sale-form-page.component').then(m => m.SaleFormPageComponent)
-      }
-    ]
-  },
+  // Clientes, proveedores y ventas vuelven cuando sus pantallas usen la API (hoy leen de Firebase).
   { path: '**', redirectTo: '/auth/login' }
 ];

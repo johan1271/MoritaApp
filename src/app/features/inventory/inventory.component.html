@@ -1,13 +1,7 @@
 <div class="inventory-container">
   <div class="header">
     <h1>Gestión de Inventario</h1>
-    <!-- <div style="display: flex; gap: 12px;">
-      <app-button
-        variant="secondary"
-        size="md"
-        label="🔥 Cargar 30 Productos"
-        (clicked)="seedProducts()"
-      />
+    @if (canManage()) {
       <app-button
         variant="primary"
         size="md"
@@ -15,7 +9,7 @@
         [icon]="Plus"
         (clicked)="onNewProduct()"
       />
-    </div> -->
+    }
   </div>
 
   <!-- Estadísticas -->
@@ -91,7 +85,7 @@
           <div class="error-alert">{{ errorMessage() }}</div>
         }
         <app-product-form
-          [suppliers]="suppliers()"
+          [saving]="saving()"
           [product]="selectedProduct()"
           [categories]="categories()"
           (save)="onSaveProduct($event)"
@@ -101,9 +95,14 @@
     </div>
   }
 
+  @if (errorMessage() && !showForm()) {
+    <div class="error-alert">{{ errorMessage() }}</div>
+  }
+
   <div class="list-section">
     <app-product-list
       [products]="filteredProducts()"
+      [canManage]="canManage()"
       (edit)="onEditProduct($event)"
       (delete)="onDeleteProduct($event)"
     />
