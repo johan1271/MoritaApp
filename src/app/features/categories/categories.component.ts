@@ -153,15 +153,16 @@ export class CategoriesComponent {
 
       const editing = this.editingCategory();
       if (editing && editing.id) {
-        await this.categoryService.updateCategory(editing.id, categoryData);
+        await this.categoryService.updateCategory(editing.id, categoryData, formData.photo);
       } else {
-        await this.categoryService.addCategory(categoryData);
+        await this.categoryService.addCategory(categoryData, formData.photo);
       }
       
       this.showForm.set(false);
       this.editingCategory.set(null);
     } catch (error) {
-      this.errorMessage.set(apiErrorMessage(error, 'Error al guardar la categoría'));
+      const fallback = error instanceof Error ? error.message : 'Error al guardar la categoría';
+      this.errorMessage.set(apiErrorMessage(error, fallback));
     } finally {
       this.loading.set(false);
     }

@@ -2,9 +2,11 @@ import { Component, computed, input, output, OnInit, inject } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
 import { Product, Category } from '@core/models';
+import { Supplier } from '@core/models/supplier';
 import { ProductFormData, ProductFormGroup } from '../../models/product-form';
 import { ToggleButtonComponent } from '@shared/components/toggle-button/toggle-button.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
+import { ImageSelectorComponent } from '@shared/components/image-selector/image-selector.component';
 import { InputTextComponent } from '@shared/components/input-text/input-text.component';
 import { InputNumberComponent } from '@shared/components/input-number/input-number.component';
 import { Save, X } from 'lucide-angular';
@@ -12,7 +14,7 @@ import { Save, X } from 'lucide-angular';
 @Component({
   selector: 'app-product-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ToggleButtonComponent, ButtonComponent, InputTextComponent, InputNumberComponent],
+  imports: [CommonModule, ReactiveFormsModule, ToggleButtonComponent, ButtonComponent, ImageSelectorComponent, InputTextComponent, InputNumberComponent],
   templateUrl: './product-form.component.html',
   styleUrls: ['./product-form.component.scss']
 })
@@ -32,12 +34,17 @@ export class ProductFormComponent implements OnInit {
     stock: [0, [Validators.required, Validators.min(0)]],
     minStock: [0, [Validators.required, Validators.min(0)]],
     categoryId: ['', [Validators.required]],
+    supplierId: [''],
     active: [true]
   });
 
   product = input<Product | null>(null);
   categories = input.required<Category[]>();
+  suppliers = input<Supplier[]>([]);
   saving = input<boolean>(false);
+
+  /** Foto nueva; null la quita; sin definir, queda la que tenga. */
+  photo: File | null | undefined;
 
   save = output<ProductFormData>();
   cancel = output<void>();
@@ -45,6 +52,11 @@ export class ProductFormComponent implements OnInit {
   /** Las activas, más la que ya tenga el producto aunque esté inactiva. */
   selectableCategories = computed(() =>
     this.categories().filter(c => c.active || c.id === this.product()?.categoryId)
+  );
+
+  /** Los activos, más el que ya tenga el producto. */
+  selectableSuppliers = computed(() =>
+    this.suppliers().filter(s => s.isActive || s.id === this.product()?.supplierId)
   );
 
   /** El costo es el promedio de las entradas: solo se escribe cuando no hay existencias. */
@@ -94,6 +106,7 @@ export class ProductFormComponent implements OnInit {
         stock: prod.stock,
         minStock: prod.minStock || 0,
         categoryId: prod.categoryId,
+        supplierId: prod.supplierId ?? '',
         active: prod.active
       });
     }
@@ -104,7 +117,7 @@ export class ProductFormComponent implements OnInit {
       this.productForm.markAllAsTouched();
       return;
     }
-    this.save.emit(this.productForm.getRawValue());
+    this.save.emit({ ...this.productForm.getRawValue(), photo: this.photo });
   }
 
   onCancel() {

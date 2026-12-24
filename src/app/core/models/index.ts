@@ -45,45 +45,6 @@ export interface Product {
 }
 
 // ============================================
-// CUSTOMER MODEL
-// ============================================
-export interface Customer {
-  id?: string;
-  name: string;
-  email?: string;
-  phone?: string;
-  taxId?: string; // Tax ID or business registration number
-  type: 'individual' | 'business'; // Type of customer
-  address?: string;
-  city?: string;
-  notes?: string;
-  totalPurchases?: number; // Total amount spent
-  lastPurchaseDate?: Date;
-  active: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-// ============================================
-// SUPPLIER MODEL
-// ============================================
-export interface Supplier {
-  id?: string;
-  name: string;
-  email?: string;
-  phone?: string;
-  website?: string;
-  address?: string;
-  city?: string;
-  country?: string;
-  contactPerson?: string;
-  notes?: string;
-  active: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-// ============================================
 // SALE MODEL
 // ============================================
 export interface Sale {
@@ -118,48 +79,3 @@ export interface SaleItem {
   tax?: number;
   total?: number; // Made optional for flexibility
 }
-
-// ============================================
-// PURCHASE ORDER MODEL (Optional - for inventory management)
-// ============================================
-export interface PurchaseOrder {
-  id?: string;
-  orderNumber: string;
-  supplierId: string;
-  supplierName: string;
-  items: PurchaseOrderItem[];
-  total: number;
-  status: 'pending' | 'received' | 'cancelled';
-  orderDate: Date;
-  receivedDate?: Date;
-  notes?: string;
-  userId: string;
-  createdAt: Date;
-}
-
-export interface PurchaseOrderItem {
-  productId: string;
-  productName: string;
-  quantity: number;
-  unitCost: number;
-  total: number;
-}
-
-// ============================================
-// INVENTORY MOVEMENT MODEL (For tracking stock changes)
-// ============================================
-export interface InventoryMovement {
-  id?: string;
-  productId: string;
-  productName: string;
-  type: 'sale' | 'purchase' | 'adjustment' | 'return';
-  quantity: number; // Positive for additions, negative for subtractions
-  previousStock: number;
-  newStock: number;
-  referenceId?: string; // ID of related sale, purchase, etc.
-  notes?: string;
-  userId: string;
-  createdAt: Date;
-}
-
-

@@ -12,7 +12,7 @@ const apiProduct = {
 };
 const input: ProductInput = {
   code: 'ANI-1', name: 'Anillo', description: '', price: 23800, cost: 9000,
-  stock: 5, minStock: 2, categoryId: 'c1', active: true,
+  stock: 5, minStock: 2, categoryId: 'c1', supplierId: '', active: true,
 };
 
 describe('InventoryService', () => {
@@ -76,6 +76,17 @@ describe('InventoryService', () => {
     const current = await loaded('5.000');
     const done = service.updateProduct(current, { ...input, name: 'Anillo fino' });
     expect((await reply('PATCH', '/products/p1')).body.name).toBe('Anillo fino');
+    await flushLoad('5.000');
+    await done;
+  });
+
+  it('la foto nueva se sube antes de borrar la anterior', async () => {
+    const current = await loaded('5.000');
+    const done = service.updateProduct(current, { ...input, photo: new File(['x'], 'a.png', { type: 'image/png' }) });
+    await reply('PATCH', '/products/p1');
+    await reply('GET', '/products/p1', { photos: [{ id: 'old' }] });
+    expect((await reply('POST', '/products/p1/photos')).body.get('photo').name).toBe('a.png');
+    await reply('DELETE', '/products/p1/photos/old');
     await flushLoad('5.000');
     await done;
   });

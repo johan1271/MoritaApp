@@ -1,6 +1,7 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Product } from '@core/models';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -11,7 +12,7 @@ import { LucideAngularModule, Package } from 'lucide-angular';
 @Component({
   selector: 'app-product-list',
   standalone: true,
-  imports: [CommonModule, PaginationComponent, ImagePreviewComponent, EmptyStateComponent, TableActionsComponent, StatusBadgeComponent, LucideAngularModule],
+  imports: [CommonModule, MoneyPipe, PaginationComponent, ImagePreviewComponent, EmptyStateComponent, TableActionsComponent, StatusBadgeComponent, LucideAngularModule],
   templateUrl: './product-list.component.html',
   styleUrls: ['./product-list.component.scss']
 })

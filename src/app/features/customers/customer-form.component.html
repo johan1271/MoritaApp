@@ -1,0 +1,46 @@
+<app-modal [title]="customer() ? 'Editar cliente' : 'Nuevo cliente'" (closed)="closed.emit()">
+  <form class="modal-body" [formGroup]="form" (ngSubmit)="save()">
+    @if (error()) {<p class="notice" role="alert">{{ error() }}</p>}
+    <div class="form-grid">
+      <app-field class="wide" label="Nombre" [required]="true" [control]="form.controls.name">
+        <input class="control" formControlName="name" />
+      </app-field>
+      <app-field label="Tipo de documento">
+        <select class="control" formControlName="docType">
+          @for (type of docTypes; track type) {<option [value]="type">{{ type }}</option>}
+        </select>
+      </app-field>
+      <app-field label="Número de documento" [required]="true" [control]="form.controls.docNumber">
+        <input class="control" formControlName="docNumber" />
+      </app-field>
+      <app-field label="Teléfono" [control]="form.controls.phone">
+        <input class="control" type="tel" formControlName="phone" />
+      </app-field>
+      <app-field label="Correo" [control]="form.controls.email">
+        <input class="control" type="email" formControlName="email" />
+      </app-field>
+      <app-field label="Cumpleaños"><input class="control" type="date" formControlName="birthday" /></app-field>
+      <app-field label="Cupo para fiarle" hint="Lo máximo que puede deber. 0 = no se le fía" [control]="form.controls.creditLimit">
+        <input class="control" type="number" min="0" step="any" formControlName="creditLimit" />
+      </app-field>
+      <app-field label="Plazo sin cuotas (días)" [control]="form.controls.creditDays">
+        <input class="control" type="number" min="0" max="365" formControlName="creditDays" />
+      </app-field>
+      <app-field label="Crédito">
+        <select class="control" formControlName="creditStatus">
+          <option value="active">Activo</option>
+          <option value="blocked">Bloqueado: no se le fía más</option>
+        </select>
+      </app-field>
+      <app-field class="wide" label="Notas"><textarea class="control" rows="2" formControlName="notes"></textarea></app-field>
+      <label class="check wide">
+        <input type="checkbox" formControlName="dataConsent" />
+        Autorizó guardar sus datos personales (Ley 1581)
+      </label>
+    </div>
+    <div class="modal-footer">
+      <app-button variant="outline" label="Cancelar" (clicked)="closed.emit()" />
+      <app-button type="submit" label="Guardar" [loading]="saving()" />
+    </div>
+  </form>
+</app-modal>

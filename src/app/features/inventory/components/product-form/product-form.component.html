@@ -44,6 +44,16 @@
             <span class="error-text">{{ getErrorMessage('categoryId') }}</span>
           }
         </div>
+
+        <div class="form-group">
+          <label for="supplier">Proveedor</label>
+          <select id="supplier" formControlName="supplierId" class="form-control">
+            <option value="">Sin proveedor</option>
+            @for (supplier of selectableSuppliers(); track supplier.id) {
+              <option [value]="supplier.id">{{ supplier.name }}</option>
+            }
+          </select>
+        </div>
       </div>
 
       <app-input-text
@@ -103,6 +113,17 @@
           formControlName="minStock"
         />
       </div>
+    </div>
+
+    <!-- Foto -->
+    <div class="form-section">
+      <h3>Foto</h3>
+      <app-image-selector
+        [previewUrl]="product()?.imageUrl ?? ''"
+        [disabled]="saving()"
+        (fileSelected)="photo = $event"
+        (imageCleared)="photo = null"
+      />
     </div>
 
     <!-- Estado -->

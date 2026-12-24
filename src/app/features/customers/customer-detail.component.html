@@ -1,0 +1,155 @@
+<div class="page">
+  @if (error()) {<p class="notice" role="alert">{{ error() }}</p>}
+  @if (message()) {<p class="notice notice--ok" role="status">{{ message() }}</p>}
+
+  @if (statement(); as st) {
+    <header class="page-header">
+      <div>
+        <a class="link" routerLink="/customers">← Clientes</a>
+        <h1>{{ st.customer.name }}</h1>
+        <p>
+          {{ st.customer.docType }} {{ st.customer.docNumber }}
+          @if (st.customer.phone) {· {{ st.customer.phone }}}
+          @if (st.customer.email) {· {{ st.customer.email }}}
+        </p>
+      </div>
+      <div class="page-header__actions">
+        @if (canManage()) {
+          <app-button variant="outline" label="Editar" (clicked)="editing.set(true)" />
+        }
+        @if (canCollect() && +st.customer.balance) {
+          <app-button label="Registrar abono" (clicked)="collecting.set({})" />
+        }
+      </div>
+    </header>
+
+    @if (st.customer.creditStatus === 'blocked') {
+      <p class="notice notice--warn">Su crédito está bloqueado: no se le puede fiar más.</p>
+    }
+    @if (st.customer.notes) {<p class="notice notice--warn">{{ st.customer.notes }}</p>}
+
+    <div class="metrics">
+      <div><span>Debe</span><strong>{{ st.customer.balance | money }}</strong></div>
+      <div>
+        <span>Vencido</span>
+        <strong [class.text-bad]="+st.overdue">{{ st.overdue | money }}</strong>
+      </div>
+      <div>
+        <span>Próxima cuota</span>
+        @if (st.nextDue; as next) {
+          <strong>{{ +next.amount - +next.paidAmount | money }}</strong>
+          <small>{{ next.dueDate | date: 'dd/MM/yyyy' }}</small>
+        } @else {<strong>—</strong>}
+      </div>
+      <div>
+        <span>Se le puede fiar</span>
+        <strong>{{ st.customer.available | money }}</strong>
+        <small>Cupo de {{ st.customer.creditLimit | money }}</small>
+      </div>
+      <div><span>Saldo a favor</span><strong>{{ st.storeCredit | money }}</strong></div>
+    </div>
+
+    <section class="panel">
+      <h2>Ventas que debe</h2>
+      @for (sale of st.sales; track sale.id) {
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ sale.number }} · {{ sale.soldAt | date: 'dd/MM/yyyy' }}</th>
+                <th>Vence</th>
+                <th class="num">Cuota</th>
+                <th class="num">Pagado</th>
+                <th class="num">Falta</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (i of sale.installments; track i.number) {
+                <tr>
+                  <td>Cuota {{ i.number }} de {{ sale.installments.length }}</td>
+                  <td>{{ i.dueDate | date: 'dd/MM/yyyy' }}</td>
+                  <td class="num">{{ i.amount | money }}</td>
+                  <td class="num">{{ i.paidAmount | money }}</td>
+                  <td class="num">{{ +i.amount - +i.paidAmount | money }}</td>
+                  <td>
+                    @if (i.status === 'paid') {<span class="badge badge--ok">Pagada</span>}
+                    @else if (i.daysOverdue) {<span class="badge badge--bad">{{ i.daysOverdue }} días de atraso</span>}
+                    @else {<span class="badge">Pendiente</span>}
+                  </td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4">
+                  Total {{ sale.total | money }}
+                  @if (+sale.surcharge) {<span class="muted">(incluye recargo de {{ sale.surcharge | money }})</span>}
+                </td>
+                <td class="num">{{ sale.balance | money }}</td>
+                <td>
+                  @if (canCollect()) {
+                    <button type="button" class="link" (click)="collecting.set({ sale })">Abonar a esta</button>
+                  }
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      } @empty {
+        <p class="empty">No debe nada.</p>
+      }
+    </section>
+
+    <section class="panel">
+      <h2>Últimos pagos</h2>
+      @if (st.payments.length) {
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Fecha</th><th>Tipo</th><th>Medio</th><th class="num">Valor</th><th></th></tr></thead>
+            <tbody>
+              @for (p of st.payments; track p.id) {
+                <tr>
+                  <td>{{ p.receivedAt | date: 'dd/MM/yyyy h:mm a' }}</td>
+                  <td>{{ p.source === 'collection' ? 'Abono' : 'Pago al comprar' }}</td>
+                  <td>{{ p.method }}@if (p.reference) {<small>{{ p.reference }}</small>}</td>
+                  <td class="num">{{ p.amount | money }}</td>
+                  <td class="actions">
+                    @if (p.status === 'voided') {<span class="badge badge--bad" [title]="p.voidReason ?? ''">Anulado</span>}
+                    @else if (p.source === 'collection' && canVoid()) {
+                      <button type="button" class="link link--danger" (click)="voiding.set(p)">Anular</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="empty">Sin pagos registrados.</p>
+      }
+    </section>
+
+    @if (editing()) {
+      <app-customer-form [customer]="st.customer" (saved)="editing.set(false); load()" (closed)="editing.set(false)" />
+    }
+    @if (collecting(); as target) {
+      <app-collect-form
+        [customer]="st.customer"
+        [sale]="target.sale ?? null"
+        (saved)="onCollected($event)"
+        (closed)="collecting.set(null)"
+      />
+    }
+    @if (voiding(); as p) {
+      <app-reason-modal
+        title="Anular abono"
+        [text]="'El abono de ' + format(p.amount) + ' vuelve a quedar como deuda. Si entró en efectivo, la plata sale de la caja.'"
+        confirmLabel="Anular abono"
+        [action]="voidPayment"
+        (done)="onVoided()"
+        (closed)="voiding.set(null)"
+      />
+    }
+  }
+</div>

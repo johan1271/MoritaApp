@@ -4,6 +4,7 @@ import { FormGroup, ReactiveFormsModule, NonNullableFormBuilder, Validators } fr
 import { Category } from '@core/models';
 import { ToggleButtonComponent } from '@shared/components/toggle-button/toggle-button.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
+import { ImageSelectorComponent } from '@shared/components/image-selector/image-selector.component';
 import { Save, X } from 'lucide-angular';
 import { CategoryFormData, CategoryFormGroup } from '../../models/category-form';
 
@@ -14,7 +15,7 @@ import { CategoryFormData, CategoryFormGroup } from '../../models/category-form'
 @Component({
   selector: 'app-category-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ToggleButtonComponent, ButtonComponent],
+  imports: [CommonModule, ReactiveFormsModule, ToggleButtonComponent, ButtonComponent, ImageSelectorComponent],
   templateUrl: './category-form.component.html',
   styleUrl: './category-form.component.scss'
 })
@@ -38,6 +39,8 @@ export class CategoryFormComponent implements OnInit {
   cancel = output<void>();
 
   errorMessage = signal('');
+  /** Foto nueva; null la quita; sin definir, queda la que tenga. */
+  photo: File | null | undefined;
 
   // Getters for form controls
   get name() { return this.categoryForm.controls.name; }
@@ -76,7 +79,7 @@ export class CategoryFormComponent implements OnInit {
     }
 
     this.errorMessage.set('');
-    this.save.emit(this.categoryForm.getRawValue());
+    this.save.emit({ ...this.categoryForm.getRawValue(), photo: this.photo });
   }
 
   onCancel() {

@@ -42,6 +42,16 @@
     </div>
 
     <div class="form-section">
+      <h3>Foto</h3>
+      <app-image-selector
+        [previewUrl]="category()?.imageUrl ?? ''"
+        [disabled]="loading()"
+        (fileSelected)="photo = $event"
+        (imageCleared)="photo = null"
+      />
+    </div>
+
+    <div class="form-section">
       <h3>Estado de la Categoría</h3>
       <div class="form-group">
         <app-toggle-button

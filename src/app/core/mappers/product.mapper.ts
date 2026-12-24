@@ -16,6 +16,8 @@ export interface ApiProduct {
   description: string | null;
   categoryId: string;
   categoryName: string;
+  supplierId: string | null;
+  imageUrl: string | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -46,6 +48,8 @@ export function toProduct(
     minStock: Number(main?.minStock ?? 0),
     categoryId: p.categoryId,
     categoryName: p.categoryName,
+    supplierId: p.supplierId ?? '',
+    imageUrl: p.imageUrl ?? '',
     active: p.isActive,
     createdAt: new Date(p.createdAt),
     updatedAt: new Date(p.updatedAt),
