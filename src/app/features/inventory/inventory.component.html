@@ -23,7 +23,7 @@
     
     <app-stats-card
       label="Costo Total"
-      [value]="'$' + totalValue().toFixed(2)"
+      [value]="totalValue() | money"
       info="Valor del inventario"
       [icon]="DollarSign"
       variant="success"
@@ -88,6 +88,7 @@
           [saving]="saving()"
           [product]="selectedProduct()"
           [categories]="categories()"
+          [suppliers]="suppliers()"
           (save)="onSaveProduct($event)"
           (cancel)="onCancelForm()"
         />

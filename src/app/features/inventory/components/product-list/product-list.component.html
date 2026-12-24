@@ -48,10 +48,10 @@
               <td>
                 <span class="category-badge">{{ product.categoryName }}</span>
               </td>
-              <td class="amount">${{ product.price.toFixed(2) }}</td>
-              <td class="amount">${{ (product.cost || 0).toFixed(2) }}</td>
+              <td class="amount">{{ product.price | money }}</td>
+              <td class="amount">{{ product.cost || 0 | money }}</td>
               <td [class]="'amount profit-' + (getProfit(product) > 0 ? 'positive' : 'negative')">
-                ${{ getProfit(product).toFixed(2) }}
+                {{ getProfit(product) | money }}
                 @if (product.cost) {
                   <small class="profit-margin">({{ getProfitMargin(product).toFixed(1) }}%)</small>
                 }

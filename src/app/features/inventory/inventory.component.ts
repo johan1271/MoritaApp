@@ -5,6 +5,9 @@ import { CategoryService } from '@core/services/category.service';
 import { AuthService } from '@core/services/auth.service';
 import { apiErrorMessage } from '@core/services/api-error';
 import { Product } from '@core/models';
+import { Supplier } from '@core/models/supplier';
+import { ApiService } from '@core/services/api.service';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { ProductFormData } from './models/product-form';
 import { ProductListComponent } from './components/product-list/product-list.component';
 import { ProductFormComponent } from './components/product-form/product-form.component';
@@ -18,7 +21,7 @@ import { Plus, Package, DollarSign, FunnelX, Trash2 } from 'lucide-angular';
 @Component({
   selector: 'app-inventory',
   standalone: true,
-  imports: [CommonModule, ProductListComponent, ProductFormComponent, ButtonComponent, StatsCardComponent, SearchBoxComponent, SelectComponent, ConfirmationModalComponent],
+  imports: [CommonModule, MoneyPipe, ProductListComponent, ProductFormComponent, ButtonComponent, StatsCardComponent, SearchBoxComponent, SelectComponent, ConfirmationModalComponent],
   templateUrl: './inventory.component.html',
   styleUrls: ['./inventory.component.scss']
 })
@@ -33,12 +36,14 @@ export class InventoryComponent {
   private inventoryService = inject(InventoryService);
   private categoryService = inject(CategoryService);
   private authService = inject(AuthService);
+  private api = inject(ApiService);
 
   canManage = computed(() => this.authService.can('catalog.manage'));
 
   // State
   products = this.inventoryService.products$;
   categories = this.categoryService.categories$;
+  suppliers = signal<Supplier[]>([]);
 
   showForm = signal(false);
   saving = signal(false);
@@ -113,7 +118,12 @@ export class InventoryComponent {
 
   private async load() {
     try {
-      await Promise.all([this.inventoryService.load(), this.categoryService.load()]);
+      await Promise.all([
+        this.inventoryService.load(),
+        this.categoryService.load(),
+        // Solo quien edita productos necesita elegir proveedor.
+        this.canManage() && this.api.all<Supplier>('/suppliers').then(s => this.suppliers.set(s)),
+      ]);
     } catch (error) {
       this.errorMessage.set(apiErrorMessage(error, 'No se pudieron cargar los productos'));
     }

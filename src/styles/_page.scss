@@ -1,0 +1,425 @@
+@use 'variables' as *;
+
+// Piezas comunes de las pantallas: encabezado, filtros, panel, tabla, formulario y ventana.
+
+app-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+
+  // La pantalla de la ruta activa ocupa lo que deja el menú y se desplaza sola.
+  > router-outlet + * {
+    display: block;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+.page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: $spacing-xl;
+
+  @include md {
+    padding: $spacing-md;
+  }
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: $spacing-md;
+  margin-bottom: $spacing-lg;
+
+  h1 {
+    font-size: 1.75rem;
+    color: $gray-900;
+  }
+
+  p {
+    color: $gray-600;
+    font-size: $font-size-sm;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-sm;
+  }
+}
+
+.panel {
+  background: $white;
+  border: 1px solid $border-light;
+  border-radius: $radius-md;
+  box-shadow: $shadow-sm;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-lg;
+
+  > h2,
+  > h3 {
+    font-size: 1.05rem;
+    color: $gray-900;
+    margin-bottom: $spacing-md;
+  }
+
+  @include md {
+    padding: $spacing-md;
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: $spacing-md;
+  margin-bottom: $spacing-lg;
+
+  app-search-box {
+    flex: 1 1 260px;
+    max-width: 480px;
+  }
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-xs;
+  border-bottom: 1px solid $border-default;
+  margin-bottom: $spacing-lg;
+
+  button,
+  a {
+    padding: $spacing-sm $spacing-md;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: $gray-600;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      color: $gray-900;
+    }
+
+    &.active {
+      color: $primary-pink-darker;
+      border-bottom-color: $primary-pink-dark;
+    }
+  }
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: $spacing-md;
+  margin-bottom: $spacing-lg;
+
+  > div {
+    background: $white;
+    border: 1px solid $border-light;
+    border-radius: $radius-md;
+    padding: $spacing-md;
+  }
+
+  span,
+  small {
+    display: block;
+    color: $gray-600;
+    font-size: $font-size-xs;
+  }
+
+  strong {
+    display: block;
+    margin: 2px 0;
+    font-size: 1.3rem;
+    color: $gray-900;
+    overflow-wrap: anywhere;
+  }
+}
+
+// ── Tabla ──
+.table-scroll {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-sm;
+
+  th {
+    padding: $spacing-sm $spacing-md;
+    background: $primary-pink-transparent;
+    color: $primary-pink-darker;
+    font-size: $font-size-xs;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: $spacing-sm $spacing-md;
+    border-bottom: 1px solid $border-light;
+    color: $gray-700;
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .num {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .actions {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  tfoot td {
+    font-weight: $font-weight-semibold;
+    color: $gray-900;
+    border-top: 2px solid $border-default;
+  }
+
+  small {
+    display: block;
+    color: $gray-500;
+  }
+
+  input,
+  select {
+    min-width: 80px;
+  }
+}
+
+.link {
+  border: 0;
+  background: none;
+  color: $accent-blue-dark;
+  font: inherit;
+  font-weight: $font-weight-medium;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &--danger {
+    color: $error-dark;
+  }
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: $radius-full;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  white-space: nowrap;
+  background: $gray-100;
+  color: $gray-700;
+
+  &--ok {
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  &--warn {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  &--bad {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+}
+
+.text-ok {
+  color: #047857;
+}
+
+.text-bad {
+  color: #b91c1c;
+}
+
+.muted {
+  color: $gray-500;
+  font-size: $font-size-sm;
+}
+
+.empty {
+  padding: $spacing-xl $spacing-md;
+  color: $gray-500;
+  text-align: center;
+}
+
+.notice {
+  padding: $spacing-sm $spacing-md;
+  margin-bottom: $spacing-md;
+  border-radius: $radius-default;
+  border-left: 4px solid $error;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: $font-size-sm;
+
+  &--ok {
+    border-left-color: $success;
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  &--warn {
+    border-left-color: $warning;
+    background: #fef3c7;
+    color: #92400e;
+  }
+}
+
+// ── Formularios ──
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: $spacing-md;
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.field {
+  display: block;
+
+  &__label {
+    display: block;
+    margin-bottom: $spacing-xs;
+    color: $gray-700;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+
+    b {
+      color: $error-dark;
+    }
+  }
+
+  &__hint,
+  &__error {
+    display: block;
+    margin-top: $spacing-xs;
+    font-size: $font-size-xs;
+    color: $gray-500;
+  }
+
+  &__error {
+    color: #b91c1c;
+  }
+}
+
+.control {
+  width: 100%;
+  min-height: 40px;
+  padding: $spacing-sm 0.75rem;
+  border: 1px solid $border-default;
+  border-radius: $radius-default;
+  background: $white;
+  color: $gray-900;
+  font-size: $font-size-sm;
+
+  &:focus {
+    outline: 2px solid $border-focus;
+    outline-offset: 0;
+    border-color: $border-focus;
+  }
+
+  &:disabled {
+    background: $gray-100;
+    color: $gray-500;
+  }
+
+  &.ng-invalid.ng-touched {
+    border-color: $border-error;
+  }
+}
+
+textarea.control {
+  resize: vertical;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-sm;
+  color: $gray-700;
+  font-size: $font-size-sm;
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    min-width: 0;
+    accent-color: $primary-pink-darker;
+  }
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: $radius-default;
+  background: none;
+  color: $gray-600;
+  cursor: pointer;
+
+  &:hover {
+    background: $gray-100;
+    color: $gray-900;
+  }
+}
+
+// ── Ventana ──
+.modal-content--narrow {
+  max-width: 520px !important;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-lg $spacing-lg 0;
+
+  h2 {
+    font-size: 1.25rem;
+    color: $gray-900;
+  }
+}
+
+.modal-body {
+  padding: $spacing-lg;
+}
+
+.modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: $spacing-sm;
+  margin-top: $spacing-lg;
+}
+
+.modal-content:focus {
+  outline: none;
+}

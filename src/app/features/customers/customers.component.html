@@ -1,115 +1,114 @@
-<div class="customers-container">
-  <!-- Sección 1: Header con título y botón -->
-  <div class="header-section">
+<div class="page">
+  <header class="page-header">
     <h1>Clientes</h1>
-    <div style="display: flex; gap: 12px;">
-      <!-- <app-button
-        variant="secondary"
-        size="md"
-        label="🔥 Cargar 20 Clientes"
-        (clicked)="seedCustomers()"
-        [disabled]="loading()"
-      /> -->
-      <app-button
-        variant="primary"
-        size="md"
-        label="Agregar Cliente"
-        [icon]="PlusIcon"
-        (clicked)="toggleForm()"
-      />
+    @if (canManage()) {
+      <app-button label="Agregar cliente" [icon]="Plus" (clicked)="creating.set(true)" />
+    }
+  </header>
+
+  <nav class="tabs" aria-label="Vista de clientes">
+    <button type="button" [class.active]="tab() === 'all'" (click)="show('all')">Todos</button>
+    <button type="button" [class.active]="tab() === 'due'" (click)="show('due')">Cuotas por cobrar</button>
+  </nav>
+
+  @if (tab() === 'all') {
+    <div class="filters">
+      <app-search-box placeholder="Nombre, documento o teléfono" [value]="q()" (searchChange)="q.set($event); list.search()" />
+      <label class="check">
+        <input type="checkbox" [checked]="onlyDebt()" (change)="onlyDebt.set(!onlyDebt()); list.load(1)" />
+        Solo los que deben
+      </label>
     </div>
-  </div>
-
-  <!-- Sección 2: Filtros -->
-  <div class="filters-section">
-
-    <div class="filters-section__left">
-      <app-search-box
-        placeholder="Buscar clientes..."
-        [value]="searchTerm()"
-        (searchChange)="onSearchChange($event)"
-      />
-    </div>
-
-
-    <div class="filters-section__right">
-       <app-select
-        label="Tipo:"
-        [options]="[
-          { value: 'all', label: 'Todos' },
-          { value: 'individual', label: 'Individual' },
-          { value: 'business', label: 'Empresa' }
-        ]"
-        [value]="filterType()"
-        (change)="onTypeFilterChange($any($event.target).value)"
+    @if (list.error()) {<p class="notice" role="alert">{{ list.error() }}</p>}
+    <section class="panel">
+      @if (list.items().length) {
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr><th>Cliente</th><th>Teléfono</th><th class="num">Debe</th><th class="num">Se le puede fiar</th><th>Crédito</th></tr>
+            </thead>
+            <tbody>
+              @for (c of list.items(); track c.id) {
+                <tr>
+                  <td>
+                    <a class="link" [routerLink]="['/customers', c.id]">{{ c.name }}</a>
+                    <small>{{ c.docType }} {{ c.docNumber }}</small>
+                  </td>
+                  <td>{{ c.phone || '—' }}</td>
+                  <td class="num">{{ +c.balance ? (c.balance | money) : '—' }}</td>
+                  <td class="num">{{ c.creditStatus === 'active' && +c.available ? (c.available | money) : '—' }}</td>
+                  <td>
+                    @if (c.creditStatus === 'blocked') {<span class="badge badge--bad">Bloqueado</span>}
+                    @else if (+c.creditLimit) {<span class="badge badge--ok">Activo</span>}
+                    @else {<span class="badge">Sin cupo</span>}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-pagination
+          [totalItems]="list.total()"
+          [currentPage]="list.page()"
+          [itemsPerPage]="list.pageSize"
+          itemLabel="clientes"
+          (pageChange)="list.load($event)"
         />
-
-      <app-select
-        label="Estado:"
-        [options]="[
-          { value: 'all', label: 'Todos' },
-          { value: 'active', label: 'Activos' },
-          { value: 'inactive', label: 'Inactivos' }
-        ]"
-        [value]="activeFilter()"
-        (change)="onActiveFilterChange($any($event.target).value)"
-      />
-
-      <app-date-picker
-        label="Desde:"
-        placeholder="Seleccionar fecha"
-        [value]="dateFilter()"
-        (dateChange)="onDateFilterChange($event)"
-      />
-
-      <app-button
-        variant="outline"
-        size="sm"
-        label="Limpiar Filtros"
-        (clicked)="clearFilters()"
-      />
+      } @else if (!list.loading()) {
+        <p class="empty">{{ q() || onlyDebt() ? 'Ningún cliente coincide.' : 'Todavía no hay clientes.' }}</p>
+      }
+    </section>
+  } @else {
+    <div class="filters">
+      <app-field label="Vencen hasta">
+        <input class="control" type="date" [value]="until()" (change)="until.set($any($event.target).value); due.load(1)" />
+      </app-field>
+      @if (due.response(); as res) {
+        <p class="muted">{{ res.total }} cuotas · <strong>{{ res.amount | money }}</strong> por cobrar</p>
+      }
     </div>
-
-   
-  </div>
-
-  <!-- Sección 3: Lista de clientes -->
-  <div class="list-section">
-    <app-customer-list
-      [customers]="filteredCustomers()"
-      [filterType]="filterType()"
-      (edit)="handleEdit($event)"
-      (delete)="handleDelete($event)"
-    />
-  </div>
-
-  <!-- Modal de Formulario de Cfliente -->
-  @if (showForm()) {
-    <div class="modal-overlay" (click)="handleCancel()">
-      <div class="modal-content" (click)="$event.stopPropagation()">
-        @if (errorMessage()) {
-          <div class="error-alert">{{ errorMessage() }}</div>
-        }
-        <app-customer-form
-          [customer]="editingCustomer()"
-          [loading]="loading()"
-          (save)="handleSave($event)"
-          (cancel)="handleCancel()"
+    @if (due.error()) {<p class="notice" role="alert">{{ due.error() }}</p>}
+    <section class="panel">
+      @if (due.items().length) {
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr><th>Cliente</th><th>Venta</th><th>Cuota</th><th>Vence</th><th class="num">Falta</th><th>Atraso</th></tr>
+            </thead>
+            <tbody>
+              @for (i of due.items(); track i.saleId + i.number) {
+                <tr>
+                  <td>
+                    <a class="link" [routerLink]="['/customers', i.customerId]">{{ i.customerName }}</a>
+                    @if (i.phone) {<small>{{ i.phone }}</small>}
+                  </td>
+                  <td>{{ i.saleNumber }}</td>
+                  <td>{{ i.number }}</td>
+                  <td>{{ i.dueDate | date: 'dd/MM/yyyy' }}</td>
+                  <td class="num">{{ i.remaining | money }}</td>
+                  <td>
+                    @if (i.daysOverdue) {<span class="badge badge--bad">{{ i.daysOverdue }} días</span>}
+                    @else {<span class="badge">Al día</span>}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-pagination
+          [totalItems]="due.total()"
+          [currentPage]="due.page()"
+          [itemsPerPage]="due.pageSize"
+          itemLabel="cuotas"
+          (pageChange)="due.load($event)"
         />
-      </div>
-    </div>
+      } @else if (!due.loading()) {
+        <p class="empty">No hay cuotas por cobrar hasta esa fecha.</p>
+      }
+    </section>
   }
-
-  <!-- Confirmation Modal -->
-  <app-confirmation-modal
-    [isOpen]="showDeleteModal()"
-    [title]="'Desactivar Cliente'"
-    [message]="'¿Estás seguro de que deseas desactivar este cliente?'"
-    [confirmText]="'Desactivar'"
-    [cancelText]="'Cancelar'"
-    [variant]="'warning'"
-    [icon]="Trash2Icon"
-    (confirm)="onConfirmDelete()"
-    (cancel)="onCancelDelete()"
-  />
 </div>
+
+@if (creating()) {
+  <app-customer-form (saved)="onCreated($event)" (closed)="creating.set(false)" />
+}

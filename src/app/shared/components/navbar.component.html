@@ -5,14 +5,12 @@
   </div>
   @if (authService.currentUserSig()) {
     <div class="navbar-menu">
-      <a routerLink="/inventory" routerLinkActive="active" class="nav-link">
-        <i-lucide [img]="Package" [size]="18"></i-lucide>
-        <span>Productos</span>
-      </a>
-      <a routerLink="/categories" routerLinkActive="active" class="nav-link">
-        <i-lucide [img]="Grid3x3" [size]="18"></i-lucide>
-        <span>Categorías</span>
-      </a>
+      @for (link of links(); track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="active" class="nav-link">
+          <i-lucide [img]="link.icon" [size]="18"></i-lucide>
+          <span>{{ link.label }}</span>
+        </a>
+      }
     </div>
     <div class="navbar-user">
       <div class="user-info">

@@ -1,101 +1,75 @@
-<div class="suppliers-container">
-  <div class="header-section">
+<div class="page">
+  <header class="page-header">
     <h1>Proveedores</h1>
-    <div style="display: flex; gap: 12px;">
-      <!-- <app-button
-        variant="secondary"
-        size="md"
-        label="🔥 Cargar Proveedores"
-        (clicked)="seedSuppliers()"
-        [disabled]="loading()"
-      /> -->
-      <app-button
-        variant="primary"
-        size="md"
-        label="Agregar Proveedor"
-        [icon]="PlusIcon"
-        (clicked)="toggleForm()"
-      />
-    </div>
-  </div>
+    <app-button label="Agregar proveedor" [icon]="Plus" (clicked)="open(null)" />
+  </header>
 
-  <div class="filters-section">
-
-
-    <div class="filters-section__left">
-        <app-search-box
-        placeholder="Buscar proveedores..."
-        [value]="searchTerm()"
-        (searchChange)="onSearchChange($event)"
-        />
-    </div>
-
-    <div class="filters-section__right">
-      
-      <app-select
-        label="Estado:"
-        [options]="[
-          { value: 'all', label: 'Todos' },
-          { value: 'active', label: 'Activos' },
-          { value: 'inactive', label: 'Inactivos' }
-        ]"
-        [value]="activeFilter()"
-        (change)="onActiveFilterChange($any($event.target).value)"
-      />
-
-      <app-date-picker
-        label="Desde:"
-        placeholder="Seleccionar fecha"
-        [value]="dateFilter()"
-        (dateChange)="onDateFilterChange($event)"
-      />
-
-      <app-button
-        variant="outline"
-        size="sm"
-        label="Limpiar Filtros"
-        (clicked)="clearFilters()"
-      />
-    </div>
-
-
-
-  </div>
-
-  <div class="list-section">
-    <app-supplier-list
-      [suppliers]="filteredSuppliers()"
-      (edit)="handleEdit($event)"
-      (delete)="handleDelete($event)"
+  <div class="filters">
+    <app-search-box
+      placeholder="Nombre, contacto, documento o teléfono"
+      [value]="q()"
+      (searchChange)="q.set($event); list.search()"
     />
+    <label class="check">
+      <input type="checkbox" [checked]="showInactive()" (change)="showInactive.set(!showInactive()); list.load(1)" />
+      Ver también los inactivos
+    </label>
   </div>
 
-  @if (showForm()) {
-    <div class="modal-overlay" (click)="handleCancel()">
-      <div class="modal-content" (click)="$event.stopPropagation()">
-        @if (errorMessage()) {
-          <div class="error-alert">{{ errorMessage() }}</div>
-        }
-        <app-supplier-form
-          [supplier]="editingSupplier()"
-          [loading]="loading()"
-          (save)="handleSave($event)"
-          (cancel)="handleCancel()"
-        />
-      </div>
-    </div>
+  @if (error() || list.error(); as text) {
+    <p class="notice" role="alert">{{ text }}</p>
   }
 
-  <!-- Confirmation Modal -->
-  <app-confirmation-modal
-    [isOpen]="showDeleteModal()"
-    [title]="'Desactivar Proveedor'"
-    [message]="'¿Estás seguro de que deseas desactivar este proveedor?'"
-    [confirmText]="'Desactivar'"
-    [cancelText]="'Cancelar'"
-    [variant]="'warning'"
-    [icon]="Trash2Icon"
-    (confirm)="onConfirmDelete()"
-    (cancel)="onCancelDelete()"
-  />
+  <section class="panel">
+    @if (list.items().length) {
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr><th>Proveedor</th><th>Contacto</th><th>Teléfono</th><th>Ciudad</th><th class="num">Plazo</th><th>Estado</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (s of list.items(); track s.id) {
+              <tr>
+                <td>
+                  <button type="button" class="link" (click)="open(s)">{{ s.name }}</button>
+                  @if (s.docNumber) {<small>{{ s.docType }} {{ s.docNumber }}</small>}
+                </td>
+                <td>{{ s.contactName || '—' }}@if (s.email) {<small>{{ s.email }}</small>}</td>
+                <td>{{ s.phone || '—' }}</td>
+                <td>{{ s.city || '—' }}</td>
+                <td class="num">{{ s.paymentTermsDays ? s.paymentTermsDays + ' días' : 'De contado' }}</td>
+                <td><span class="badge" [class.badge--ok]="s.isActive">{{ s.isActive ? 'Activo' : 'Inactivo' }}</span></td>
+                <td class="actions">
+                  <button type="button" class="link link--danger" (click)="toDelete.set(s)">Borrar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination
+        [totalItems]="list.total()"
+        [currentPage]="list.page()"
+        [itemsPerPage]="list.pageSize"
+        itemLabel="proveedores"
+        (pageChange)="list.load($event)"
+      />
+    } @else if (!list.loading()) {
+      <p class="empty">{{ q() ? 'Ningún proveedor coincide con la búsqueda.' : 'Todavía no hay proveedores.' }}</p>
+    }
+  </section>
 </div>
+
+@if (editing(); as target) {
+  <app-supplier-form [supplier]="target.supplier" (saved)="onSaved()" (closed)="editing.set(null)" />
+}
+
+<app-confirmation-modal
+  [isOpen]="!!toDelete()"
+  title="Borrar proveedor"
+  [message]="'Se borrará ' + (toDelete()?.name ?? '') + '. Si es el proveedor de algún producto no se podrá: en ese caso, desactívalo.'"
+  confirmText="Borrar"
+  variant="danger"
+  (confirm)="remove()"
+  (cancel)="toDelete.set(null)"
+/>

@@ -36,12 +36,8 @@ export class ImageSelectorComponent {
 
   constructor() {
     // Sincronizar preview externo con interno
-    effect(() => {
-      const url = this.previewUrl();
-      if (url && !this.imagePreview()) {
-        this.imagePreview.set(url);
-      }
-    });
+    // Solo sigue a la foto que llega de afuera: así quitarla no la vuelve a poner.
+    effect(() => this.imagePreview.set(this.previewUrl()));
   }
 
   onFileSelected(event: Event): void {
