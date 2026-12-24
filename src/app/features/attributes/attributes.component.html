@@ -1,0 +1,50 @@
+<div class="page">
+  <app-catalog-tabs />
+  <header class="page-header">
+    <div>
+      <h1>Atributos</h1>
+      <p>Lo que distingue las variantes de un producto: color, talla, material…</p>
+    </div>
+  </header>
+
+  @if (error()) {<p class="notice" role="alert">{{ error() }}</p>}
+
+  @if (canManage()) {
+    <form class="filters" (ngSubmit)="create()">
+      <app-field label="Atributo nuevo">
+        <input class="control" name="name" maxlength="60" placeholder="Talla" [(ngModel)]="name" />
+      </app-field>
+      <app-field label="Valores, separados por coma">
+        <input class="control" name="values" placeholder="6, 7, 8" [(ngModel)]="values" />
+      </app-field>
+      <app-button type="submit" label="Agregar" [loading]="saving()" [disabled]="name.trim().length < 2" />
+    </form>
+  }
+
+  @for (a of attributes(); track a.id) {
+    <section class="panel">
+      <header class="page-header">
+        <h2>{{ a.name }}</h2>
+        @if (canManage()) {<button type="button" class="link link--danger" (click)="run('delete', '/attributes/' + a.id)">Borrar atributo</button>}
+      </header>
+      <div class="values">
+        @for (v of a.values; track v.id) {
+          <span class="badge">
+            {{ v.value }}
+            @if (canManage()) {
+              <button type="button" class="link link--danger" [attr.aria-label]="'Borrar ' + v.value" (click)="run('delete', '/attributes/' + a.id + '/values/' + v.id)">×</button>
+            }
+          </span>
+        } @empty {<span class="muted">Sin valores.</span>}
+      </div>
+      @if (canManage()) {
+        <form class="filters" (ngSubmit)="addValue(a, field)">
+          <input #field class="control value" maxlength="60" placeholder="Otro valor" [attr.aria-label]="'Otro valor para ' + a.name" />
+          <app-button type="submit" size="sm" variant="outline" label="Agregar valor" />
+        </form>
+      }
+    </section>
+  } @empty {
+    @if (loaded()) {<p class="empty">Todavía no hay atributos.</p>}
+  }
+</div>

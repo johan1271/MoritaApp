@@ -1,4 +1,4 @@
-import { Component, computed, inject, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Sellable } from '@core/models/sale';
 import { apiErrorMessage } from '@core/services/api-error';
@@ -36,7 +36,7 @@ const MAX_RESULTS = 24;
     @if (error()) {<p class="field__error" role="alert">{{ error() }}</p>}
     <div class="results">
       @for (p of results(); track p.variantId) {
-        <button type="button" class="result" [disabled]="p.stock !== null && p.stock <= 0" (click)="picked.emit({ item: p, quantity: 1 })">
+        <button type="button" class="result" [disabled]="!forKit() && p.stock !== null && p.stock <= 0" (click)="pick({ item: p, quantity: 1 })">
           @if (p.imageUrl) {<img [src]="p.imageUrl" alt="" loading="lazy" />} @else {<div class="no-photo"></div>}
           <span>
             {{ p.name }}
@@ -52,6 +52,8 @@ const MAX_RESULTS = 24;
 })
 export class ProductPickerComponent {
   private sellables = inject(SellablesService);
+  /** Para armar un kit: solo lo que lleva inventario, aunque hoy esté agotado. */
+  forKit = input<boolean>(false);
   picked = output<{ item: Sellable; quantity: number }>();
 
   query = signal('');
@@ -60,9 +62,15 @@ export class ProductPickerComponent {
     const words = this.query().toLowerCase().split(/\s+/).filter(Boolean);
     return this.sellables
       .items()
+      .filter((p) => !this.forKit() || p.type === 'simple' || p.type === 'variant')
       .filter((p) => words.every((w) => `${p.name} ${p.sku}`.toLowerCase().includes(w)))
       .slice(0, MAX_RESULTS);
   });
+
+  pick(hit: { item: Sellable; quantity: number }) {
+    this.picked.emit(hit);
+    this.query.set('');
+  }
 
   async enter(event: Event) {
     event.preventDefault();
@@ -72,9 +80,9 @@ export class ProductPickerComponent {
       const only = this.results();
       const hit =
         only.length === 1 ? { item: only[0], quantity: 1 } : await this.sellables.scan(code);
-      if (!hit) return this.error.set('Ese producto no está disponible');
-      this.picked.emit(hit);
-      this.query.set('');
+      if (!hit || (this.forKit() && hit.item.type !== 'simple' && hit.item.type !== 'variant'))
+        return this.error.set('Ese producto no está disponible');
+      this.pick(hit);
     } catch (error) {
       this.error.set(apiErrorMessage(error, 'No se pudo buscar ese código'));
     }

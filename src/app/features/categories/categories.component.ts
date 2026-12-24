@@ -11,6 +11,7 @@ import { ButtonComponent } from '@shared/components/button/button.component';
 import { SearchBoxComponent } from '@shared/components/search-box/search-box.component';
 import { SelectComponent } from '@shared/components/select/select.component';
 import { ConfirmationModalComponent } from '@shared/components/confirmation-modal/confirmation-modal.component';
+import { CatalogTabsComponent } from '@shared/components/catalog-tabs/catalog-tabs.component';
 import { Plus, Trash2 } from 'lucide-angular';
 import { CategoryFormData } from './models/category-form';
 
@@ -20,7 +21,7 @@ import { CategoryFormData } from './models/category-form';
 @Component({
   selector: 'app-categories',
   standalone: true,
-  imports: [CommonModule, FormsModule, CategoryListComponent, CategoryFormComponent, ButtonComponent, SearchBoxComponent, SelectComponent, ConfirmationModalComponent],
+  imports: [CommonModule, CatalogTabsComponent, FormsModule, CategoryListComponent, CategoryFormComponent, ButtonComponent, SearchBoxComponent, SelectComponent, ConfirmationModalComponent],
   templateUrl: './categories.component.html',
   styleUrl: './categories.component.scss'
 })

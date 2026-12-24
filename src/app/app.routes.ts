@@ -60,5 +60,15 @@ export const routes: Routes = [
     loadComponent: () => import('./features/cash/cash.component').then(m => m.CashComponent),
     canActivate: [permissionGuard('cash.operate', 'reports.view')]
   },
+  {
+    path: 'attributes',
+    loadComponent: () => import('./features/attributes/attributes.component').then(m => m.AttributesComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'reports',
+    loadComponent: () => import('./features/reports/reports.component').then(m => m.ReportsComponent),
+    canActivate: [permissionGuard('reports.view')]
+  },
   { path: '**', redirectTo: '/auth/login' }
 ];

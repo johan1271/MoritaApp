@@ -68,8 +68,16 @@ export class ProductListComponent {
     return ((product.price - product.cost) / product.cost) * 100;
   }
 
+  minPrice(product: Product): number {
+    return Math.min(...product.variants.map((v) => v.price));
+  }
+
+  hasRange(product: Product): boolean {
+    return product.variants.some((v) => v.price !== product.variants[0].price);
+  }
+
   isLowStock(product: Product): boolean {
-    return product.minStock ? product.stock <= product.minStock : false;
+    return product.variants.some((v) => v.minStock > 0 && v.stock <= v.minStock);
   }
 
   getStockClass(product: Product): string {

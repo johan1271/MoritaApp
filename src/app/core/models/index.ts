@@ -24,11 +24,31 @@ export interface Category {
 // ============================================
 // PRODUCT MODEL
 // ============================================
+export interface KitPiece {
+  variantId: string;
+  sku: string;
+  name: string;
+  quantity: number;
+}
+
+export interface ProductVariant {
+  id: string;
+  code: string;
+  name: string;
+  price: number;
+  cost: number;
+  stock: number;
+  minStock: number;
+  valueIds: string[];
+  components: KitPiece[];
+}
+
 export interface Product {
   id?: string;
-  variantId?: string; // Variante principal: la que lleva código, precio y existencias
-  variantCount?: number;
-  code: string; // Unique product code or SKU
+  type: 'simple' | 'variant' | 'service' | 'bundle';
+  /** Lo que se vende. Un producto simple o un kit tiene una sola. */
+  variants: ProductVariant[];
+  code: string; // El de la variante principal, igual que el precio y el costo
   name: string;
   description: string;
   price: number;

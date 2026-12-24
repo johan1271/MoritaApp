@@ -1,4 +1,5 @@
 <div class="inventory-container">
+  <app-catalog-tabs />
   <div class="header">
     <h1>Gestión de Inventario</h1>
     @if (canManage()) {
@@ -79,21 +80,16 @@
 
   <!-- Modal de Formulario de Producto -->
   @if (showForm()) {
-    <div class="modal-overlay" (click)="onCancelForm()">
-      <div class="modal-content" (click)="$event.stopPropagation()">
-        @if (errorMessage()) {
-          <div class="error-alert">{{ errorMessage() }}</div>
-        }
-        <app-product-form
-          [saving]="saving()"
-          [product]="selectedProduct()"
-          [categories]="categories()"
-          [suppliers]="suppliers()"
-          (save)="onSaveProduct($event)"
-          (cancel)="onCancelForm()"
-        />
-      </div>
-    </div>
+    <app-product-form
+      [saving]="saving()"
+      [error]="errorMessage()"
+      [product]="selectedProduct()"
+      [categories]="categories()"
+      [suppliers]="suppliers()"
+      [attributes]="attributes()"
+      (save)="onSaveProduct($event)"
+      (cancel)="onCancelForm()"
+    />
   }
 
   @if (errorMessage() && !showForm()) {
