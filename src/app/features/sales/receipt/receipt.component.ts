@@ -15,7 +15,7 @@ const MM_PER_PX = 25.4 / 96;
   imports: [ButtonComponent, ModalComponent],
   styles: `
     iframe { display: block; width: 100%; height: 52vh; border: 1px solid var(--border-light); border-radius: 6px; background: #fff; }
-    iframe.ticket { width: 80mm; max-width: 100%; margin: 0 auto; }
+    iframe.ticket { width: calc(80mm + 22px); /* deja sitio a la barra de desplazamiento */ max-width: 100%; margin: 0 auto; }
   `,
   template: `
     <app-modal [title]="'Recibo ' + sale().number" (closed)="closed.emit()">

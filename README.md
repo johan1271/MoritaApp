@@ -20,6 +20,7 @@ Todas las pantallas usan la API; Firebase ya no se usa en el código. Solo queda
 | Clientes | Cupo para fiarles, deuda, cuotas y abonos |
 | Proveedores | Datos de contacto y plazo de pago |
 | Reportes | Ventas y utilidad, más vendidos, cartera e inventario |
+| Ajustes | Datos de la tienda, recibo (tirilla u hoja) y plazo de devoluciones |
 
 ## Desarrollo
 

@@ -127,7 +127,7 @@
   </div>
 </div>
 
-@if (done(); as sale) {
+@if (!printing() && done(); as sale) {
   <app-modal [title]="'Venta ' + sale.number" [narrow]="true" (closed)="reset()">
     <div class="modal-body">
       <div class="metrics">
