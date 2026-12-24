@@ -18,12 +18,13 @@ import { CartComponent, addToCart } from './components/cart.component';
 import { CustomerPickerComponent } from './components/customer-picker.component';
 import { PaymentLinesComponent } from './components/payment-lines.component';
 import { ProductPickerComponent } from '@shared/components/product-picker/product-picker.component';
+import { ReceiptComponent } from './receipt/receipt.component';
 import { Frequency, addPeriod, cartTotal, resolvePayments, splitEvenly, sum, surchargeAmount } from './sale-math';
 
 @Component({
   selector: 'app-new-sale',
   standalone: true,
-  imports: [DatePipe, MoneyPipe, ButtonComponent, FieldComponent, ModalComponent, RegisterNoticeComponent, CartComponent, CustomerPickerComponent, PaymentLinesComponent, ProductPickerComponent],
+  imports: [DatePipe, MoneyPipe, ButtonComponent, FieldComponent, ModalComponent, RegisterNoticeComponent, CartComponent, CustomerPickerComponent, PaymentLinesComponent, ProductPickerComponent, ReceiptComponent],
   templateUrl: './new-sale.component.html',
   styleUrl: './new-sale.component.scss'
 })
@@ -61,6 +62,7 @@ export class NewSaleComponent {
 
   saving = signal(false);
   error = signal('');
+  printing = signal(false);
   done = signal<(Sale & { change: string }) | null>(null);
 
   /** El saldo a favor solo sirve si el cliente tiene. */
@@ -206,6 +208,7 @@ export class NewSaleComponent {
 
   reset() {
     this.done.set(null);
+    this.printing.set(false);
     this.lines.set([]);
     this.customer.set(null);
     this.account.set(null);

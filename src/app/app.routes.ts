@@ -70,5 +70,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/reports/reports.component').then(m => m.ReportsComponent),
     canActivate: [permissionGuard('reports.view')]
   },
+  {
+    path: 'settings',
+    loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent),
+    canActivate: [permissionGuard('settings.manage')]
+  },
   { path: '**', redirectTo: '/auth/login' }
 ];

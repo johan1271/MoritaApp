@@ -127,7 +127,7 @@
   </div>
 </div>
 
-@if (done(); as sale) {
+@if (!printing() && done(); as sale) {
   <app-modal [title]="'Venta ' + sale.number" [narrow]="true" (closed)="reset()">
     <div class="modal-body">
       <div class="metrics">
@@ -136,9 +136,11 @@
         @if (+sale.balance) {<div><span>Queda debiendo</span><strong>{{ sale.balance | money }}</strong></div>}
       </div>
       <div class="modal-footer">
+        <app-button variant="outline" label="Recibo" (clicked)="printing.set(true)" />
         <app-button variant="outline" label="Ver venta" (clicked)="open(sale.id)" />
         <app-button label="Nueva venta" (clicked)="reset()" />
       </div>
     </div>
   </app-modal>
 }
+@if (done() && printing()) {<app-receipt [sale]="done()!" (closed)="printing.set(false)" />}
