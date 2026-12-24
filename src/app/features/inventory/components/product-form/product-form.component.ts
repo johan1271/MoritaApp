@@ -1,126 +1,184 @@
-import { Component, computed, input, output, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormGroup, ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
-import { Product, Category } from '@core/models';
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Category, KitPiece, Product, ProductVariant } from '@core/models';
+import { Attribute } from '@core/models/attribute';
+import { Sellable } from '@core/models/sale';
 import { Supplier } from '@core/models/supplier';
-import { ProductFormData, ProductFormGroup } from '../../models/product-form';
-import { ToggleButtonComponent } from '@shared/components/toggle-button/toggle-button.component';
+import { ProductInput } from '@core/services/inventory.service';
 import { ButtonComponent } from '@shared/components/button/button.component';
+import { FieldComponent } from '@shared/components/field/field.component';
 import { ImageSelectorComponent } from '@shared/components/image-selector/image-selector.component';
-import { InputTextComponent } from '@shared/components/input-text/input-text.component';
-import { InputNumberComponent } from '@shared/components/input-number/input-number.component';
-import { Save, X } from 'lucide-angular';
+import { ModalComponent } from '@shared/components/modal/modal.component';
+import { ProductPickerComponent } from '@shared/components/product-picker/product-picker.component';
+
+type VariantRow = ReturnType<ProductFormComponent['newRow']>;
 
 @Component({
   selector: 'app-product-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ToggleButtonComponent, ButtonComponent, ImageSelectorComponent, InputTextComponent, InputNumberComponent],
+  imports: [ReactiveFormsModule, ButtonComponent, FieldComponent, ImageSelectorComponent, ModalComponent, ProductPickerComponent],
   templateUrl: './product-form.component.html',
-  styleUrls: ['./product-form.component.scss']
+  styles: `
+    .code { min-width: 130px; }
+    .piece { display: grid; grid-template-columns: 1fr 100px auto; gap: 12px; align-items: center; padding: 6px 0; font-size: 0.875rem; }
+  `
 })
 export class ProductFormComponent implements OnInit {
-  fb = inject(NonNullableFormBuilder);
-
-  // Icons
-  readonly Save = Save;
-  readonly X = X;
-
-  productForm: FormGroup<ProductFormGroup> = this.fb.group({
-    code: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(40), Validators.pattern(/^[A-Za-z0-9._-]+$/)]],
-    name: ['', [Validators.required, Validators.minLength(3)]],
-    description: ['', [Validators.minLength(10)]],
-    price: [0, [Validators.required, Validators.min(0.01)]],
-    cost: [0, [Validators.required, Validators.min(0)]],
-    stock: [0, [Validators.required, Validators.min(0)]],
-    minStock: [0, [Validators.required, Validators.min(0)]],
-    categoryId: ['', [Validators.required]],
-    supplierId: [''],
-    active: [true]
-  });
+  private fb = inject(NonNullableFormBuilder);
 
   product = input<Product | null>(null);
   categories = input.required<Category[]>();
   suppliers = input<Supplier[]>([]);
+  attributes = input<Attribute[]>([]);
   saving = input<boolean>(false);
+  error = input<string>('');
+  save = output<ProductInput>();
+  cancel = output<void>();
 
+  type = signal<Product['type']>('simple');
+  /** Atributos que distinguen las variantes de este producto. */
+  axes = signal<string[]>([]);
+  components = signal<KitPiece[]>([]);
+  problem = signal('');
   /** Foto nueva; null la quita; sin definir, queda la que tenga. */
   photo: File | null | undefined;
 
-  save = output<ProductFormData>();
-  cancel = output<void>();
+  form = this.fb.group({
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
+    description: [''],
+    categoryId: ['', [Validators.required]],
+    supplierId: [''],
+    active: [true],
+    variants: this.fb.array([this.newRow()]),
+  });
+  get variants() {
+    return this.form.controls.variants;
+  }
 
+  /** Al editar, un producto simple puede pasar a tener variantes; un kit sigue siendo kit. */
+  types = computed(() => {
+    const all: { value: Product['type']; label: string }[] = [
+      { value: 'simple', label: 'Un solo producto' },
+      { value: 'variant', label: 'Con variantes (color, talla…)' },
+      { value: 'bundle', label: 'Kit de varios productos' },
+    ];
+    const product = this.product();
+    if (!product) return all;
+    return product.type === 'simple' ? all.slice(0, 2) : [];
+  });
+  usedAttributes = computed(() => this.attributes().filter((a) => this.axes().includes(a.id)));
   /** Las activas, más la que ya tenga el producto aunque esté inactiva. */
   selectableCategories = computed(() =>
-    this.categories().filter(c => c.active || c.id === this.product()?.categoryId)
+    this.categories().filter((c) => c.active || c.id === this.product()?.categoryId),
   );
-
-  /** Los activos, más el que ya tenga el producto. */
   selectableSuppliers = computed(() =>
-    this.suppliers().filter(s => s.isActive || s.id === this.product()?.supplierId)
+    this.suppliers().filter((s) => s.isActive || s.id === this.product()?.supplierId),
   );
-
-  /** El costo es el promedio de las entradas: solo se escribe cuando no hay existencias. */
-  costLocked = computed(() => (this.product()?.stock ?? 0) !== 0);
-  /** Con varias variantes, el stock mostrado es la suma: se corrige por variante. */
-  stockLocked = computed(() => (this.product()?.variantCount ?? 1) > 1);
-
-  // Getters for form controls
-  get code() { return this.productForm.controls.code; }
-  get name() { return this.productForm.controls.name; }
-  get description() { return this.productForm.controls.description; }
-  get price() { return this.productForm.controls.price; }
-  get cost() { return this.productForm.controls.cost; }
-  get stock() { return this.productForm.controls.stock; }
-  get minStock() { return this.productForm.controls.minStock; }
-  get categoryId() { return this.productForm.controls.categoryId; }
-  get active() { return this.productForm.controls.active; }
-
-  getErrorMessage(controlName: keyof ProductFormGroup): string {
-    const control = this.productForm.get(controlName as string);
-    if (!control || !control.errors || !control.touched) return '';
-
-    const errors = control.errors;
-    if (errors['required']) return 'Este campo es requerido';
-    if (errors['minlength']) {
-      const minLength = errors['minlength'].requiredLength;
-      return `Mínimo ${minLength} caracteres`;
-    }
-    if (errors['min']) {
-      const min = errors['min'].min;
-      return `El valor mínimo es ${min}`;
-    }
-    if (errors['maxlength']) return `Máximo ${errors['maxlength'].requiredLength} caracteres`;
-    if (errors['pattern']) return 'Solo letras, números, punto, guion y guion bajo (sin espacios)';
-    return '';
-  }
 
   ngOnInit() {
-    const prod = this.product();
-    if (prod) {
-      this.productForm.patchValue({
-        code: prod.code,
-        name: prod.name,
-        description: prod.description,
-        price: prod.price,
-        cost: prod.cost || 0,
-        stock: prod.stock,
-        minStock: prod.minStock || 0,
-        categoryId: prod.categoryId,
-        supplierId: prod.supplierId ?? '',
-        active: prod.active
-      });
+    const p = this.product();
+    if (!p) return;
+    this.type.set(p.type);
+    this.form.patchValue({
+      name: p.name,
+      description: p.description,
+      categoryId: p.categoryId,
+      supplierId: p.supplierId ?? '',
+      active: p.active,
+    });
+    this.variants.clear();
+    for (const v of p.variants) this.variants.push(this.newRow(v));
+    this.components.set(p.variants[0]?.components ?? []);
+    const used = new Set(p.variants.flatMap((v) => v.valueIds));
+    this.axes.set(this.attributes().filter((a) => a.values.some((v) => used.has(v.id))).map((a) => a.id));
+  }
+
+  newRow(v?: ProductVariant) {
+    const row = this.fb.group({
+      id: [v?.id ?? ''],
+      code: [v?.code ?? '', [Validators.required, Validators.maxLength(40), Validators.pattern(/^\s*[A-Za-z0-9._-]+\s*$/)]],
+      price: [v?.price ?? 0, [Validators.required, Validators.min(0.01)]],
+      cost: [v?.cost ?? 0, [Validators.required, Validators.min(0)]],
+      stock: [v?.stock ?? 0, [Validators.required]],
+      minStock: [v?.minStock ?? 0, [Validators.required, Validators.min(0)]],
+      valueIds: [v?.valueIds ?? ([] as string[])],
+    });
+    // Con existencias, el costo es el promedio de las entradas: no se escribe a mano.
+    if (v && v.stock !== 0) row.controls.cost.disable();
+    return row;
+  }
+
+  setType(type: Product['type']) {
+    this.type.set(type);
+    this.problem.set('');
+    if (type !== 'variant') while (this.variants.length > 1) this.variants.removeAt(this.variants.length - 1);
+  }
+
+  addVariant() {
+    const last = this.variants.at(this.variants.length - 1).getRawValue();
+    const row = this.newRow();
+    // Casi siempre valen lo mismo.
+    row.patchValue({ price: last.price, cost: last.cost, minStock: last.minStock });
+    this.variants.push(row);
+  }
+
+  toggleAxis(id: string) {
+    const removing = this.axes().includes(id);
+    this.axes.update((axes) => (removing ? axes.filter((a) => a !== id) : [...axes, id]));
+    if (removing) {
+      const attribute = this.attributes().find((a) => a.id === id)!;
+      for (const row of this.variants.controls) this.setValue(row, attribute, '');
     }
   }
 
-  onSubmit() {
-    if (this.productForm.invalid) {
-      this.productForm.markAllAsTouched();
-      return;
-    }
-    this.save.emit({ ...this.productForm.getRawValue(), photo: this.photo });
+  setValue(row: VariantRow, attribute: Attribute, valueId: string) {
+    const others = row.controls.valueIds.value.filter((id) => !attribute.values.some((v) => v.id === id));
+    row.controls.valueIds.setValue(valueId ? [...others, valueId] : others);
   }
 
-  onCancel() {
-    this.cancel.emit();
+  addPiece(item: Sellable, quantity: number) {
+    const current = this.components().find((c) => c.variantId === item.variantId);
+    if (current) this.setPiece(item.variantId, current.quantity + quantity);
+    else this.components.update((c) => [...c, { variantId: item.variantId, sku: item.sku, name: item.name, quantity }]);
+  }
+
+  setPiece(variantId: string, quantity: number) {
+    this.components.update((list) =>
+      quantity > 0
+        ? list.map((c) => (c.variantId === variantId ? { ...c, quantity } : c))
+        : list.filter((c) => c.variantId !== variantId),
+    );
+  }
+
+  submit() {
+    this.form.markAllAsTouched();
+    this.problem.set(this.findProblem());
+    if (this.problem() || this.saving()) return;
+    const { variants, ...fields } = this.form.getRawValue();
+    this.save.emit({
+      ...fields,
+      name: fields.name.trim(),
+      description: fields.description.trim(),
+      type: this.type(),
+      variants: variants.map((v) => ({
+        ...v,
+        code: v.code.trim(),
+        valueIds: this.type() === 'variant' ? v.valueIds : [],
+      })),
+      components: this.components().map(({ variantId, quantity }) => ({ variantId, quantity })),
+      photo: this.photo,
+    });
+  }
+
+  private findProblem(): string {
+    if (this.form.invalid) return 'Revisa los campos marcados.';
+    if (this.type() === 'bundle' && !this.components().length) return 'Agrega las piezas del kit.';
+    if (this.type() !== 'variant') return '';
+    const rows = this.variants.getRawValue();
+    if (!this.axes().length) return 'Marca en qué se diferencian las variantes.';
+    if (rows.some((r) => r.valueIds.length !== this.axes().length)) return 'A alguna variante le falta un valor.';
+    if (new Set(rows.map((r) => [...r.valueIds].sort().join())).size !== rows.length)
+      return 'Hay dos variantes con la misma combinación.';
+    return '';
   }
 }

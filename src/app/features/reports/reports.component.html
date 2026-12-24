@@ -1,0 +1,176 @@
+<div class="page">
+  <header class="page-header"><h1>Reportes</h1></header>
+
+  <nav class="tabs" aria-label="Reporte">
+    @for (t of tabs; track t.value) {
+      <button type="button" [class.active]="tab() === t.value" (click)="show(t.value)">{{ t.label }}</button>
+    }
+  </nav>
+
+  @if (tab() === 'sales' || tab() === 'products') {
+    <div class="filters">
+      <app-field label="Desde"><input class="control" type="date" [value]="from()" (change)="setDate(from, $event)" /></app-field>
+      <app-field label="Hasta"><input class="control" type="date" [value]="to()" (change)="setDate(to, $event)" /></app-field>
+      @for (p of presets; track p.label) {<button type="button" class="link" (click)="preset(p.range())">{{ p.label }}</button>}
+      @if (tab() === 'products') {
+        <app-field label="Ordenar por">
+          <select class="control" (change)="sort.set($any($event.target).value); products.load(1)">
+            <option value="amount">Valor vendido</option>
+            <option value="quantity">Unidades</option>
+            <option value="profit">Utilidad</option>
+          </select>
+        </app-field>
+      }
+    </div>
+  }
+
+  @if (error()) {<p class="notice" role="alert">{{ error() }}</p>}
+
+  @switch (tab()) {
+    @case ('sales') {
+      @if (sales(); as r) {
+        <div class="metrics">
+          <div><span>Vendido</span><strong>{{ r.totals.amount | money }}</strong><small>Ventas: {{ r.totals.sales }}. Ya sin devoluciones</small></div>
+          <div><span>Utilidad</span><strong [class.text-bad]="+r.totals.profit < 0">{{ r.totals.profit | money }}</strong><small>Sin IVA y menos el costo</small></div>
+          <div><span>Costo de lo vendido</span><strong>{{ r.totals.cost | money }}</strong></div>
+          <div><span>Fiado</span><strong>{{ r.totals.credit | money }}</strong><small>Recargos: {{ r.totals.surcharge | money }}</small></div>
+          <div><span>Devoluciones</span><strong>{{ r.totals.returned | money }}</strong><small>Cantidad: {{ r.totals.returns }} · Ventas anuladas: {{ r.totals.cancelled }}</small></div>
+          <div><span>Descuentos</span><strong>{{ r.totals.discounts | money }}</strong></div>
+        </div>
+
+        <section class="panel">
+          <div class="tabs">
+            <button type="button" [class.active]="metric() === 'amount'" [attr.aria-pressed]="metric() === 'amount'" (click)="metric.set('amount')">Vendido por {{ byMonth() ? 'mes' : 'día' }}</button>
+            <button type="button" [class.active]="metric() === 'profit'" [attr.aria-pressed]="metric() === 'profit'" (click)="metric.set('profit')">Utilidad por {{ byMonth() ? 'mes' : 'día' }}</button>
+          </div>
+          <app-bar-chart [points]="points()" [label]="(metric() === 'amount' ? 'Vendido' : 'Utilidad') + ' en el periodo'" [format]="format" />
+          <details>
+            <summary class="link">Ver como tabla</summary>
+            <table class="data-table">
+              <thead><tr><th>Fecha</th><th class="num">Vendido</th><th class="num">Utilidad</th></tr></thead>
+              <tbody>
+                @for (s of r.series; track s.date) {
+                  <tr><td>{{ s.date | date: (byMonth() ? 'MMMM yyyy' : 'dd/MM/yyyy') }}</td><td class="num">{{ s.amount | money }}</td><td class="num">{{ s.profit | money }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </details>
+        </section>
+
+        <div class="form-grid">
+          <section class="panel">
+            <h2>Por categoría</h2>
+            <table class="data-table">
+              <thead><tr><th>Categoría</th><th class="num">Vendido</th><th class="num">Utilidad</th></tr></thead>
+              <tbody>
+                @for (c of r.categories; track c.name) {
+                  <tr><td>{{ c.name }}</td><td class="num">{{ c.amount | money }}</td><td class="num">{{ c.profit | money }}</td></tr>
+                } @empty {<tr><td colspan="3" class="empty">Sin ventas en el periodo.</td></tr>}
+              </tbody>
+            </table>
+          </section>
+          <section class="panel">
+            <h2>Por vendedor</h2>
+            <table class="data-table">
+              <thead><tr><th>Vendedor</th><th class="num">Vendido</th><th class="num">Utilidad</th></tr></thead>
+              <tbody>
+                @for (c of r.sellers; track $index) {
+                  <tr><td>{{ c.name }}</td><td class="num">{{ c.amount | money }}</td><td class="num">{{ c.profit | money }}</td></tr>
+                } @empty {<tr><td colspan="3" class="empty">Sin ventas en el periodo.</td></tr>}
+              </tbody>
+            </table>
+          </section>
+          <section class="panel">
+            <h2>Plata recibida</h2>
+            <p class="muted">Incluye abonos de ventas anteriores.</p>
+            <table class="data-table">
+              <thead><tr><th>Medio</th><th class="num">Pagos</th><th class="num">Valor</th></tr></thead>
+              <tbody>
+                @for (m of received(); track m.code) {
+                  <tr><td>{{ m.name }}</td><td class="num">{{ m.count }}</td><td class="num">{{ m.amount | money }}</td></tr>
+                } @empty {<tr><td colspan="3" class="empty">Sin pagos en el periodo.</td></tr>}
+              </tbody>
+            </table>
+          </section>
+        </div>
+      }
+    }
+    @case ('products') {
+      @if (products.error()) {<p class="notice" role="alert">{{ products.error() }}</p>}
+      <section class="panel">
+        @if (products.items().length) {
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr><th>Producto</th><th class="num">Unidades</th><th class="num">Vendido</th><th class="num">Costo</th><th class="num">Utilidad</th></tr></thead>
+              <tbody>
+                @for (p of products.items(); track p.variantId) {
+                  <tr>
+                    <td>{{ p.name }}<small>{{ p.sku }}</small></td>
+                    <td class="num">{{ +p.quantity }}</td>
+                    <td class="num">{{ p.amount | money }}</td>
+                    <td class="num">{{ p.cost | money }}</td>
+                    <td class="num">{{ p.profit | money }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <app-pagination [totalItems]="products.total()" [currentPage]="products.page()" [itemsPerPage]="products.pageSize" itemLabel="productos" (pageChange)="products.load($event)" />
+        } @else if (!products.loading()) {<p class="empty">Sin ventas en el periodo.</p>}
+      </section>
+    }
+    @case ('receivables') {
+      @if (receivables(); as r) {
+        <div class="metrics">
+          <div><span>Le deben a la tienda</span><strong>{{ r.totals.balance | money }}</strong><small>Clientes: {{ r.customers.length }}</small></div>
+          <div><span>Vencido</span><strong [class.text-bad]="+r.totals.overdue">{{ r.totals.overdue | money }}</strong></div>
+        </div>
+        <section class="panel">
+          @if (r.customers.length) {
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Cliente</th><th class="num">Debe</th><th class="num">Al día</th><th class="num">1 a 30 días</th><th class="num">31 a 60</th><th class="num">Más de 60</th><th>Atraso</th></tr></thead>
+                <tbody>
+                  @for (c of r.customers; track c.customerId) {
+                    <tr>
+                      <td><a class="link" [routerLink]="['/customers', c.customerId]">{{ c.name }}</a>@if (c.phone) {<small>{{ c.phone }}</small>}</td>
+                      <td class="num"><b>{{ c.balance | money }}</b></td>
+                      <td class="num">{{ c.current | money }}</td>
+                      <td class="num">{{ c.days30 | money }}</td>
+                      <td class="num">{{ c.days60 | money }}</td>
+                      <td class="num">{{ c.older | money }}</td>
+                      <td>@if (c.daysOverdue) {<span class="badge badge--bad">{{ c.daysOverdue }} días</span>} @else {<span class="badge badge--ok">Al día</span>}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {<p class="empty">Nadie debe nada.</p>}
+        </section>
+      }
+    }
+    @case ('inventory') {
+      @if (inventory(); as r) {
+        <div class="metrics">
+          <div><span>Vale al costo</span><strong>{{ r.totals.cost | money }}</strong></div>
+          <div><span>Vale a precio de venta</span><strong>{{ r.totals.retail | money }}</strong><small>IVA incluido</small></div>
+          <div><span>Unidades</span><strong>{{ +r.totals.units }}</strong></div>
+          <div><span>Agotados</span><strong>{{ r.totals.outOfStock }}</strong><small>{{ r.totals.lowStock }} por agotarse</small></div>
+        </div>
+        <section class="panel">
+          <h2>Por categoría</h2>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr><th>Categoría</th><th class="num">Unidades</th><th class="num">Al costo</th><th class="num">A precio de venta</th></tr></thead>
+              <tbody>
+                @for (c of r.categories; track c.name) {
+                  <tr><td>{{ c.name }}</td><td class="num">{{ +c.units }}</td><td class="num">{{ c.cost | money }}</td><td class="num">{{ c.retail | money }}</td></tr>
+                } @empty {<tr><td colspan="4" class="empty">No hay existencias.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+    }
+  }
+</div>

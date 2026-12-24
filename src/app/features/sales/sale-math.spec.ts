@@ -2,7 +2,7 @@ import { CartLine } from '@core/models/sale';
 import { addPeriod, cartTotal, resolvePayments, splitEvenly, sum, surchargeAmount } from './sale-math';
 
 const line = (price: number, quantity: number, discount = 0): CartLine => ({
-  item: { variantId: 'v', sku: 'S', name: 'N', price, stock: 1, imageUrl: null },
+  item: { variantId: 'v', type: 'simple', sku: 'S', name: 'N', price, stock: 1, imageUrl: null },
   quantity,
   discount,
 });

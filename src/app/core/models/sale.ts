@@ -3,6 +3,7 @@ import { Installment } from './customer';
 /** Lo que se puede vender: una variante activa con lo que hay de ella. */
 export interface Sellable {
   variantId: string;
+  type: 'simple' | 'variant' | 'service' | 'bundle';
   sku: string;
   name: string;
   price: number;

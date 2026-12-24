@@ -1,14 +1,16 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { InventoryService } from '@core/services/inventory.service';
+import { InventoryService, ProductInput } from '@core/services/inventory.service';
 import { CategoryService } from '@core/services/category.service';
 import { AuthService } from '@core/services/auth.service';
 import { apiErrorMessage } from '@core/services/api-error';
 import { Product } from '@core/models';
+import { Attribute } from '@core/models/attribute';
 import { Supplier } from '@core/models/supplier';
+import { SellablesService } from '@core/services/sellables.service';
+import { CatalogTabsComponent } from '@shared/components/catalog-tabs/catalog-tabs.component';
 import { ApiService } from '@core/services/api.service';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
-import { ProductFormData } from './models/product-form';
 import { ProductListComponent } from './components/product-list/product-list.component';
 import { ProductFormComponent } from './components/product-form/product-form.component';
 import { ButtonComponent } from '@shared/components/button/button.component';
@@ -21,7 +23,7 @@ import { Plus, Package, DollarSign, FunnelX, Trash2 } from 'lucide-angular';
 @Component({
   selector: 'app-inventory',
   standalone: true,
-  imports: [CommonModule, MoneyPipe, ProductListComponent, ProductFormComponent, ButtonComponent, StatsCardComponent, SearchBoxComponent, SelectComponent, ConfirmationModalComponent],
+  imports: [CommonModule, MoneyPipe, CatalogTabsComponent, ProductListComponent, ProductFormComponent, ButtonComponent, StatsCardComponent, SearchBoxComponent, SelectComponent, ConfirmationModalComponent],
   templateUrl: './inventory.component.html',
   styleUrls: ['./inventory.component.scss']
 })
@@ -37,6 +39,7 @@ export class InventoryComponent {
   private categoryService = inject(CategoryService);
   private authService = inject(AuthService);
   private api = inject(ApiService);
+  private sellables = inject(SellablesService);
 
   canManage = computed(() => this.authService.can('catalog.manage'));
 
@@ -44,6 +47,7 @@ export class InventoryComponent {
   products = this.inventoryService.products$;
   categories = this.categoryService.categories$;
   suppliers = signal<Supplier[]>([]);
+  attributes = signal<Attribute[]>([]);
 
   showForm = signal(false);
   saving = signal(false);
@@ -64,7 +68,7 @@ export class InventoryComponent {
     if (search) {
       filtered = filtered.filter(p =>
         p.name.toLowerCase().includes(search) ||
-        p.code?.toLowerCase().includes(search) ||
+        p.variants.some(v => `${v.code} ${v.name}`.toLowerCase().includes(search)) ||
         p.description?.toLowerCase().includes(search)
       );
     }
@@ -78,9 +82,9 @@ export class InventoryComponent {
     // Filter by stock status
     const stockStatus = this.stockFilter();
     if (stockStatus === 'low') {
-      filtered = filtered.filter(p => p.minStock && p.stock <= p.minStock);
+      filtered = filtered.filter(p => this.isLow(p));
     } else if (stockStatus === 'out') {
-      filtered = filtered.filter(p => p.stock === 0);
+      filtered = filtered.filter(p => p.stock <= 0);
     } else if (stockStatus === 'available') {
       filtered = filtered.filter(p => p.stock > 0);
     }
@@ -105,12 +109,18 @@ export class InventoryComponent {
   ]);
 
   totalValue = computed(() => {
-    return this.filteredProducts().reduce((sum, p) => sum + (p.cost * p.stock), 0);
+    return this.filteredProducts()
+      // Un kit no tiene existencias propias: ya cuentan sus piezas.
+      .filter(p => p.type !== 'bundle')
+      .reduce((sum, p) => sum + p.variants.reduce((s, v) => s + v.cost * v.stock, 0), 0);
   });
 
   lowStockCount = computed(() => {
-    return this.products().filter(p => p.minStock && p.stock <= p.minStock).length;
+    return this.products().filter(p => p.active && this.isLow(p)).length;
   });
+
+  /** Alguna variante llegó a su mínimo. */
+  private isLow = (p: Product) => p.variants.some(v => v.minStock > 0 && v.stock <= v.minStock);
 
   constructor() {
     this.load();
@@ -121,14 +131,23 @@ export class InventoryComponent {
       await Promise.all([
         this.inventoryService.load(),
         this.categoryService.load(),
-        // Solo quien edita productos necesita elegir proveedor.
-        this.canManage() && this.api.all<Supplier>('/suppliers').then(s => this.suppliers.set(s)),
+        ...(this.canManage() ? [this.loadFormOptions()] : []),
       ]);
     } catch (error) {
       this.errorMessage.set(apiErrorMessage(error, 'No se pudieron cargar los productos'));
     }
   }
 
+  /** Lo que solo necesita quien edita: proveedores, atributos y piezas para kits. */
+  private async loadFormOptions() {
+    const [suppliers, attributes] = await Promise.all([
+      this.api.all<Supplier>('/suppliers'),
+      this.api.get<Attribute[]>('/attributes'),
+      this.sellables.load(),
+    ]);
+    this.suppliers.set(suppliers);
+    this.attributes.set(attributes);
+  }
 
   onNewProduct() {
     this.errorMessage.set('');
@@ -148,7 +167,7 @@ export class InventoryComponent {
     this.errorMessage.set('');
   }
 
-  async onSaveProduct(data: ProductFormData) {
+  async onSaveProduct(data: ProductInput) {
     const editing = this.selectedProduct();
     this.saving.set(true);
     this.errorMessage.set('');
@@ -160,6 +179,7 @@ export class InventoryComponent {
       }
       this.showForm.set(false);
       this.selectedProduct.set(null);
+      void this.sellables.load().catch(() => {});
     } catch (error) {
       const fallback = error instanceof Error ? error.message : 'Error al guardar el producto';
       this.errorMessage.set(apiErrorMessage(error, fallback));

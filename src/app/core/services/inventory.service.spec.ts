@@ -3,17 +3,20 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { environment } from '@environments/environment';
 import { InventoryService, ProductInput } from './inventory.service';
+import { kitsAvailable } from './sellables.service';
 
 const API = environment.apiUrl;
 const apiProduct = {
   id: 'p1', name: 'Anillo', type: 'simple', imageUrl: null, description: null, categoryId: 'c1', categoryName: 'Anillos',
   isActive: true, createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z',
-  variants: [{ id: 'v1', sku: 'ANI-1', price: '23800.00', costAvg: '9000.0000', minStock: '2.000', isDefault: true }],
+  variants: [{ id: 'v1', sku: 'ANI-1', price: '23800.00', costAvg: '9000.0000', minStock: '2.000', isDefault: true, isActive: true, attributes: [], components: [] }],
 };
+const variant = { id: 'v1', code: 'ANI-1', price: 23800, cost: 9000, stock: 5, minStock: 2, valueIds: [] };
 const input: ProductInput = {
-  code: 'ANI-1', name: 'Anillo', description: '', price: 23800, cost: 9000,
-  stock: 5, minStock: 2, categoryId: 'c1', supplierId: '', active: true,
+  type: 'simple', name: 'Anillo', description: '', categoryId: 'c1', supplierId: '', active: true,
+  variants: [variant], components: [],
 };
+const withVariant = (patch: object): ProductInput => ({ ...input, variants: [{ ...variant, ...patch }] });
 
 describe('InventoryService', () => {
   let service: InventoryService;
@@ -80,6 +83,28 @@ describe('InventoryService', () => {
     await done;
   });
 
+  it('en un producto con variantes agrega, quita y cambia solo lo necesario', async () => {
+    const current = await loaded('5.000');
+    const done = service.updateProduct(current, {
+      ...input,
+      type: 'variant',
+      variants: [{ ...variant, id: '', code: 'ANI-2', stock: 3, valueIds: ['dorado'] }],
+    });
+    expect((await reply('PATCH', '/products/p1')).body.type).toBe('variant');
+    await reply('DELETE', '/variants/v1');
+    const created = await reply('POST', '/products/p1/variants', { id: 'v2' });
+    expect(created.body.attributeValueIds).toEqual(['dorado']);
+    expect((await reply('POST', '/inventory/receipts')).body.items).toEqual([{ variantId: 'v2', quantity: 3, unitCost: 9000 }]);
+    await flushLoad('5.000');
+    await done;
+  });
+
+  it('un kit alcanza según su pieza más escasa', () => {
+    const stock = new Map([['a', 7], ['b', 5]]);
+    expect(kitsAvailable([{ variantId: 'a', quantity: '1' }, { variantId: 'b', quantity: '2.000' }], stock)).toBe(2);
+    expect(kitsAvailable([{ variantId: 'x', quantity: '1' }], stock)).toBe(0);
+  });
+
   it('la foto nueva se sube antes de borrar la anterior', async () => {
     const current = await loaded('5.000');
     const done = service.updateProduct(current, { ...input, photo: new File(['x'], 'a.png', { type: 'image/png' }) });
@@ -93,12 +118,12 @@ describe('InventoryService', () => {
 
   it('corregir existencias es un conteo; desde cero, una entrada', async () => {
     const five = await loaded('5.000');
-    let done = service.updateProduct(five, { ...input, stock: 3 });
+    let done = service.updateProduct(five, withVariant({ stock: 3 }));
     await reply('PATCH', '/products/p1');
     expect((await reply('POST', '/inventory/counts')).body.items).toEqual([{ variantId: 'v1', counted: 3 }]);
     await flushLoad('0');
     await done;
-    done = service.updateProduct(service.products$()[0], { ...input, stock: 4, cost: 8000 });
+    done = service.updateProduct(service.products$()[0], withVariant({ stock: 4, cost: 8000 }));
     await reply('PATCH', '/products/p1');
     expect((await reply('POST', '/inventory/receipts')).body.items).toEqual([{ variantId: 'v1', quantity: 4, unitCost: 8000 }]);
     await flushLoad('4.000');

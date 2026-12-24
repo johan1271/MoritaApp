@@ -1,27 +1,35 @@
 import { Injectable, inject, signal } from '@angular/core';
-import {
-  ApiProduct,
-  ApiStock,
-  toProduct,
-} from '../mappers/product.mapper';
-import { Product } from '../models';
+import { ApiProduct, ApiStock, ApiVariant, toProduct } from '../mappers/product.mapper';
+import { Product, ProductVariant } from '../models';
 import { apiErrorMessage } from './api-error';
 import { ApiService } from './api.service';
 
-export interface ProductInput {
+export interface VariantInput {
+  /** Vacío si es nueva. */
+  id: string;
   code: string;
-  name: string;
-  description: string;
   price: number;
   cost: number;
   stock: number;
   minStock: number;
+  valueIds: string[];
+}
+
+export interface ProductInput {
+  type: Product['type'];
+  name: string;
+  description: string;
   categoryId: string;
   supplierId: string;
   active: boolean;
+  variants: VariantInput[];
+  /** Solo en un kit. */
+  components: { variantId: string; quantity: number }[];
   /** Foto nueva; null la quita; sin definir, queda la que tenga. */
   photo?: File | null;
 }
+
+const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
 @Injectable({
   providedIn: 'root'
@@ -49,18 +57,16 @@ export class InventoryService {
   async addProduct(input: ProductInput): Promise<void> {
     try {
       const created = await this.api.post<ApiProduct>('/products', {
-        name: input.name,
-        description: input.description || null,
-        categoryId: input.categoryId,
-        supplierId: input.supplierId || null,
-        isActive: input.active,
-        variants: [
-          { sku: input.code, price: input.price, minStock: input.minStock },
-        ],
+        ...this.productBody(input),
+        type: input.type,
+        variants: input.variants.map((v) => this.variantBody(v)),
+        ...(input.type === 'bundle' && { components: input.components }),
       });
-      if (input.stock > 0) {
+      if (this.tracksStock(input)) {
+        // La API no promete el orden: cada una se busca por su código.
+        const idOf = new Map(created.variants.map((v) => [v.sku, v.id]));
         try {
-          await this.receive(created.variants[0].id, input);
+          await this.receive(input.variants.map((v) => ({ ...v, id: idOf.get(v.code.toUpperCase())! })));
         } catch {
           throw new Error(
             'El producto se creó, pero no se registraron sus existencias. Ciérralo y edítalo desde la lista para agregarlas.',
@@ -75,27 +81,88 @@ export class InventoryService {
 
   /** Envía solo lo que cambió: precio y existencias tienen permisos e historial propios. */
   async updateProduct(current: Product, input: ProductInput): Promise<void> {
-    const variant: Record<string, unknown> = {};
-    if (input.code.toUpperCase() !== current.code) variant['sku'] = input.code;
-    if (input.price !== current.price) variant['price'] = input.price;
-    if (input.minStock !== (current.minStock ?? 0))
-      variant['minStock'] = input.minStock;
+    const url = `/products/${current.id}`;
     try {
-      if (Object.keys(variant).length)
-        await this.api.patch(`/variants/${current.variantId}`, variant);
-      await this.api.patch(`/products/${current.id}`, {
-        name: input.name,
-        description: input.description || null,
-        categoryId: input.categoryId,
-        supplierId: input.supplierId || null,
-        isActive: input.active,
+      await this.api.patch(url, {
+        ...this.productBody(input),
+        ...(input.type !== current.type && { type: input.type }),
       });
-      if (input.stock !== current.stock)
-        await this.changeStock(current, input);
+      if (input.type === 'bundle' && this.piecesChanged(current, input))
+        await this.api.put(`${url}/components`, { components: input.components });
+
+      const kept = new Set(input.variants.map((v) => v.id));
+      for (const v of current.variants) if (!kept.has(v.id)) await this.api.delete(`/variants/${v.id}`);
+      const received: VariantInput[] = [];
+      const counted: VariantInput[] = [];
+      for (const v of input.variants) {
+        const before = current.variants.find((c) => c.id === v.id);
+        if (!before) {
+          const created = await this.api.post<ApiVariant>(`${url}/variants`, this.variantBody(v));
+          received.push({ ...v, id: created.id });
+          continue;
+        }
+        const changes = this.variantChanges(before, v);
+        if (Object.keys(changes).length) await this.api.patch(`/variants/${v.id}`, changes);
+        // Estando en cero, lo que entra es mercancía con costo; si ya había, es un conteo.
+        if (v.stock !== before.stock) (before.stock === 0 ? received : counted).push(v);
+      }
+      if (this.tracksStock(input)) {
+        await this.receive(received);
+        if (counted.length)
+          await this.api.post('/inventory/counts', {
+            reason: 'Corrección desde la ficha del producto',
+            items: counted.map((v) => ({ variantId: v.id, counted: v.stock })),
+          });
+      }
       await this.savePhoto(current.id!, input.photo);
     } finally {
       await this.load();
     }
+  }
+
+  /** Lo oculta de la venta sin borrarlo: el historial lo conserva y se puede reactivar. */
+  async deactivateProduct(id: string): Promise<void> {
+    await this.api.patch(`/products/${id}`, { isActive: false });
+    await this.load();
+  }
+
+  private tracksStock = (input: ProductInput) => input.type === 'simple' || input.type === 'variant';
+
+  private productBody = (input: ProductInput) => ({
+    name: input.name,
+    description: input.description || null,
+    categoryId: input.categoryId,
+    supplierId: input.supplierId || null,
+    isActive: input.active,
+  });
+
+  private variantBody = (v: VariantInput) => ({
+    sku: v.code,
+    price: v.price,
+    minStock: v.minStock,
+    attributeValueIds: v.valueIds,
+  });
+
+  private variantChanges(before: ProductVariant, v: VariantInput): Record<string, unknown> {
+    return {
+      ...(v.code.toUpperCase() !== before.code && { sku: v.code }),
+      ...(v.price !== before.price && { price: v.price }),
+      ...(v.minStock !== before.minStock && { minStock: v.minStock }),
+      ...(!same(v.valueIds, before.valueIds) && { attributeValueIds: v.valueIds }),
+    };
+  }
+
+  private piecesChanged(current: Product, input: ProductInput): boolean {
+    const key = (c: { variantId: string; quantity: number }) => `${c.variantId}:${c.quantity}`;
+    return !same(input.components.map(key), current.variants[0].components.map(key));
+  }
+
+  private async receive(variants: VariantInput[]) {
+    const items = variants
+      .filter((v) => v.stock > 0)
+      .map((v) => ({ variantId: v.id, quantity: v.stock, unitCost: v.cost }));
+    if (items.length)
+      await this.api.post('/inventory/receipts', { note: 'Registrado desde la ficha del producto', items });
   }
 
   /** Sube la nueva y después borra la anterior: si la subida falla, el producto conserva su foto. */
@@ -110,30 +177,5 @@ export class InventoryService {
         `El producto se guardó, pero la foto no (${apiErrorMessage(error, 'no se pudo subir')}). Ciérralo y edítalo desde la lista para intentarlo de nuevo.`,
       );
     }
-  }
-
-  /** Lo oculta de la venta sin borrarlo: el historial lo conserva y se puede reactivar. */
-  async deactivateProduct(id: string): Promise<void> {
-    await this.api.patch(`/products/${id}`, { isActive: false });
-    await this.load();
-  }
-
-  /** Estando en cero, lo que entra es mercancía con costo; si ya había, es un conteo. */
-  private async changeStock(current: Product, input: ProductInput) {
-    if (current.stock === 0) {
-      await this.receive(current.variantId!, input);
-      return;
-    }
-    await this.api.post('/inventory/counts', {
-      reason: 'Corrección desde la ficha del producto',
-      items: [{ variantId: current.variantId, counted: input.stock }],
-    });
-  }
-
-  private receive(variantId: string, input: ProductInput) {
-    return this.api.post('/inventory/receipts', {
-      note: 'Registrado desde la ficha del producto',
-      items: [{ variantId, quantity: input.stock, unitCost: input.cost }],
-    });
   }
 }

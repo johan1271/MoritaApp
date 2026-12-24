@@ -1,167 +1,132 @@
-<div class="product-form">
+<app-modal [title]="product() ? 'Editar producto' : 'Agregar producto'" (closed)="cancel.emit()">
+  <form class="modal-body" [formGroup]="form" (ngSubmit)="submit()">
+    @if (error()) {<p class="notice" role="alert">{{ error() }}</p>}
 
-  <div class="form-header">
-    <h2>{{ product() ? 'Editar Producto' : 'Agregar Producto' }}</h2>
-  </div>
+    @if (types().length > 1) {
+      <div class="tabs" role="group" aria-label="Tipo de producto">
+        @for (t of types(); track t.value) {
+          <button type="button" [class.active]="type() === t.value" [attr.aria-pressed]="type() === t.value" (click)="setType(t.value)">{{ t.label }}</button>
+        }
+      </div>
+    }
 
-  <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+    <div class="form-grid">
+      <app-field class="wide" label="Nombre" [required]="true" [control]="form.controls.name">
+        <input class="control" placeholder="Ej: Cadena Ref 001" formControlName="name" />
+      </app-field>
+      <app-field label="Categoría" [required]="true" [control]="form.controls.categoryId">
+        <select class="control" formControlName="categoryId">
+          <option value="">Selecciona una categoría</option>
+          @for (c of selectableCategories(); track c.id) {<option [value]="c.id">{{ c.name }}</option>}
+        </select>
+      </app-field>
+      <app-field label="Proveedor">
+        <select class="control" formControlName="supplierId">
+          <option value="">Sin proveedor</option>
+          @for (s of selectableSuppliers(); track s.id) {<option [value]="s.id">{{ s.name }}</option>}
+        </select>
+      </app-field>
+      <app-field class="wide" label="Descripción">
+        <textarea class="control" rows="2" formControlName="description"></textarea>
+      </app-field>
+    </div>
+    <br />
 
-    <div class="form-content">
-      <div class="form-section">
-      <h3>Información Básica</h3>
-      
-      <div class="form-row">
-        <app-input-text
-          label="Nombre del Producto"
-          placeholder="Ej: Cadena Ref 001"
-          [required]="true"
-          [errorMessage]="getErrorMessage('name')"
-          formControlName="name"
-        />
-
-        <app-input-text
-          label="Código"
-          placeholder="Ej: PROD-001"
-          [required]="true"
-          [errorMessage]="getErrorMessage('code')"
-          formControlName="code"
-        />
-
-        <div class="form-group">
-          <label for="category">Categoría *</label>
-          <select
-            id="category"
-            formControlName="categoryId"
-            class="form-control"
-            [class.invalid]="categoryId.invalid && categoryId.touched"
-          >
-            <option value="">Selecciona una categoría</option>
-            @for (category of selectableCategories(); track category.id) {
-              <option [value]="category.id">{{ category.name }}</option>
-            }
-          </select>
-          @if (categoryId.invalid && categoryId.touched) {
-            <span class="error-text">{{ getErrorMessage('categoryId') }}</span>
+    @if (type() === 'variant') {
+      @if (attributes().length) {
+        <p class="field__label">¿En qué se diferencian?</p>
+        <div class="filters">
+          @for (a of attributes(); track a.id) {
+            <label class="check">
+              <input type="checkbox" [checked]="axes().includes(a.id)" (change)="toggleAxis(a.id)" /> {{ a.name }}
+            </label>
           }
         </div>
-
-        <div class="form-group">
-          <label for="supplier">Proveedor</label>
-          <select id="supplier" formControlName="supplierId" class="form-control">
-            <option value="">Sin proveedor</option>
-            @for (supplier of selectableSuppliers(); track supplier.id) {
-              <option [value]="supplier.id">{{ supplier.name }}</option>
+      } @else {
+        <p class="notice notice--warn">Primero crea atributos como Color o Talla en Productos → Color, talla y otros.</p>
+      }
+      <div class="table-scroll">
+        <table class="data-table" formArrayName="variants">
+          <thead>
+            <tr>
+              @for (a of usedAttributes(); track a.id) {<th>{{ a.name }}</th>}
+              <th>Código *</th><th>Precio *</th><th>Costo</th><th>Hay</th><th>Mínimo</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of variants.controls; track row; let i = $index) {
+              <tr [formGroupName]="i">
+                @for (a of usedAttributes(); track a.id) {
+                  <td>
+                    <select class="control" [attr.aria-label]="a.name + ' de la variante ' + (i + 1)" (change)="setValue(row, a, $any($event.target).value)">
+                      <option value="">—</option>
+                      @for (v of a.values; track v.id) {<option [value]="v.id" [selected]="row.controls.valueIds.value.includes(v.id)">{{ v.value }}</option>}
+                    </select>
+                  </td>
+                }
+                <td><input class="control code" formControlName="code" [attr.aria-label]="'Código de la variante ' + (i + 1)" /></td>
+                <td><input class="control" type="number" min="0" step="any" formControlName="price" [attr.aria-label]="'Precio de la variante ' + (i + 1)" /></td>
+                <td><input class="control" type="number" min="0" step="any" formControlName="cost" [attr.aria-label]="'Costo de la variante ' + (i + 1)" /></td>
+                <td><input class="control" type="number" min="0" step="any" formControlName="stock" [attr.aria-label]="'Existencias de la variante ' + (i + 1)" /></td>
+                <td><input class="control" type="number" min="0" step="any" formControlName="minStock" [attr.aria-label]="'Mínimo de la variante ' + (i + 1)" /></td>
+                <td>@if (variants.length > 1) {<button type="button" class="link link--danger" (click)="variants.removeAt(i)">Quitar</button>}</td>
+              </tr>
             }
-          </select>
-        </div>
+          </tbody>
+        </table>
       </div>
-
-      <app-input-text
-        label="Descripción"
-        placeholder="Describe las características del producto..."
-        [rows]="3"
-        [errorMessage]="getErrorMessage('description')"
-        formControlName="description"
-      />
-    </div>
-
-    <!-- Precios e Inventario -->
-    <div class="form-section">
-      <h3>Precios e Inventario</h3>
-      
-      <div class="form-row">
-        <app-input-number
-          label="Precio de Venta"
-          placeholder="0.00"
-          [required]="true"
-          [min]="0.01"
-          [step]="0.01"
-          prefix="$"
-          [errorMessage]="getErrorMessage('price')"
-          formControlName="price"
-        />
-
-        <app-input-number
-          label="Costo"
-          placeholder="0"
-          [min]="0"
-          prefix="$"
-          [disabled]="costLocked()"
-          [helperText]="costLocked() ? 'Promedio de las entradas de mercancía' : 'Precio de costo para cálculo de ganancia'"
-          [errorMessage]="getErrorMessage('cost')"
-          formControlName="cost"
-        />
+      <button type="button" class="link" (click)="addVariant()">+ Otra variante</button>
+      <p class="field__hint">El costo se escribe solo cuando no hay existencias; después es el promedio de las entradas.</p>
+    } @else {
+      <div class="form-grid" [formGroup]="variants.at(0)">
+        <app-field label="Código" [required]="true" hint="Letras, números, punto y guion" [control]="variants.at(0).controls.code">
+          <input class="control" placeholder="Ej: PROD-001" formControlName="code" />
+        </app-field>
+        <app-field label="Precio de venta" [required]="true" [control]="variants.at(0).controls.price">
+          <input class="control" type="number" min="0" step="any" formControlName="price" />
+        </app-field>
+        @if (type() === 'simple') {
+          <app-field
+            label="Costo"
+            [hint]="variants.at(0).controls.cost.disabled ? 'Promedio de las entradas de mercancía' : 'Para calcular la ganancia'"
+            [control]="variants.at(0).controls.cost"
+          >
+            <input class="control" type="number" min="0" step="any" formControlName="cost" />
+          </app-field>
+          <app-field label="Existencias" [control]="variants.at(0).controls.stock">
+            <input class="control" type="number" min="0" step="any" formControlName="stock" />
+          </app-field>
+          <app-field label="Existencias mínimas" hint="Avisa cuando queden estas o menos" [control]="variants.at(0).controls.minStock">
+            <input class="control" type="number" min="0" step="any" formControlName="minStock" />
+          </app-field>
+        }
       </div>
+      @if (type() === 'bundle') {
+        <br />
+        <p class="field__label">Piezas del kit *</p>
+        <p class="field__hint">Al venderlo se descuenta cada pieza del inventario.</p>
+        @for (c of components(); track c.variantId) {
+          <div class="piece">
+            <span>{{ c.name }} <small class="muted">{{ c.sku }}</small></span>
+            <input class="control" type="number" min="0" step="any" [attr.aria-label]="'Cantidad de ' + c.name" [value]="c.quantity" (change)="setPiece(c.variantId, +$any($event.target).value)" />
+            <button type="button" class="link link--danger" (click)="setPiece(c.variantId, 0)">Quitar</button>
+          </div>
+        }
+        <br />
+        <app-product-picker [forKit]="true" (picked)="addPiece($event.item, $event.quantity)" />
+      }
+    }
 
-      <div class="form-row">
-        <app-input-number
-          label="Stock Actual"
-          placeholder="0"
-          [disabled]="stockLocked()"
-          [required]="true"
-          [min]="0"
-          [errorMessage]="getErrorMessage('stock')"
-          formControlName="stock"
-        />
+    <br />
+    <p class="field__label">Foto</p>
+    <app-image-selector [previewUrl]="product()?.imageUrl ?? ''" [disabled]="saving()" (fileSelected)="photo = $event" (imageCleared)="photo = null" />
+    <br />
+    <label class="check"><input type="checkbox" formControlName="active" /> Activo: se puede vender</label>
 
-        <app-input-number
-          label="Stock Mínimo (Alerta)"
-          placeholder="0"
-          [min]="0"
-          helperText="Recibir alertas cuando el stock esté por debajo de este nivel"
-          [errorMessage]="getErrorMessage('minStock')"
-          formControlName="minStock"
-        />
-      </div>
-    </div>
-
-    <!-- Foto -->
-    <div class="form-section">
-      <h3>Foto</h3>
-      <app-image-selector
-        [previewUrl]="product()?.imageUrl ?? ''"
-        [disabled]="saving()"
-        (fileSelected)="photo = $event"
-        (imageCleared)="photo = null"
-      />
-    </div>
-
-    <!-- Estado -->
-    <div class="form-section">
-      <h3>Estado del Producto</h3>
-      <div class="form-group">
-        <app-toggle-button
-          label="Producto Activo"
-          formControlName="active"
-          color="success"
-          size="md"
-        />
-        <small class="form-text">Solo los productos activos son visibles para la venta</small>
-      </div>
-    </div>
-    </div>
-
-    <div class="form-actions">
-
-      <app-button
-        type="button"
-        variant="outline"
-        size="md"
-        label="Cancelar"
-        [icon]="X"
-        [disabled]="saving()"
-        (clicked)="onCancel()"
-      />
-      <app-button
-        type="submit"
-        variant="primary"
-        size="md"
-        [label]="saving() ? 'Guardando...' : 'Guardar'"
-        [icon]="Save"
-        [loading]="saving()"
-        [disabled]="productForm.invalid"
-      />
-      
+    <div class="modal-footer">
+      @if (problem()) {<p class="text-bad" role="alert">{{ problem() }}</p>}
+      <app-button variant="outline" label="Cancelar" [disabled]="saving()" (clicked)="cancel.emit()" />
+      <app-button type="submit" label="Guardar" [loading]="saving()" />
     </div>
   </form>
-</div>
+</app-modal>

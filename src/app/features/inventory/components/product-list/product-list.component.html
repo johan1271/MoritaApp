@@ -44,11 +44,15 @@
                 }
               </td>
               <td class="product-code">{{ product.code }}</td>
-              <td class="product-name">{{ product.name }}</td>
+              <td class="product-name">
+                {{ product.name }}
+                @if (product.variants.length > 1) {<small class="muted"> · {{ product.variants.length }} variantes</small>}
+                @if (product.type === 'bundle') {<small class="muted"> · Kit</small>}
+              </td>
               <td>
                 <span class="category-badge">{{ product.categoryName }}</span>
               </td>
-              <td class="amount">{{ product.price | money }}</td>
+              <td class="amount">{{ hasRange(product) ? 'Desde ' : '' }}{{ minPrice(product) | money }}</td>
               <td class="amount">{{ product.cost || 0 | money }}</td>
               <td [class]="'amount profit-' + (getProfit(product) > 0 ? 'positive' : 'negative')">
                 {{ getProfit(product) | money }}

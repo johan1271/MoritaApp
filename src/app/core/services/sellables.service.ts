@@ -10,6 +10,7 @@ export function toSellables(products: ApiProduct[], stock: ApiStock[]): Sellable
       .filter((v) => v.isActive)
       .map((v) => ({
         variantId: v.id,
+        type: p.type,
         sku: v.sku,
         name: v.name,
         price: Number(v.price),
