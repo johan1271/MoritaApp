@@ -1,13 +1,13 @@
 // ============================================
 // USER MODEL
 // ============================================
+/** El usuario de la sesión, como lo entrega GET /auth/me. */
 export interface User {
-  uid: string;
+  id: string;
   email: string;
-  displayName?: string;
-  photoURL?: string;
-  role?: 'admin' | 'employee' | 'viewer';
-  createdAt?: Date;
+  fullName: string;
+  role: string;
+  permissions: string[];
 }
 
 // ============================================
@@ -19,8 +19,6 @@ export interface Category {
   description?: string;
   imageUrl?: string;
   active: boolean;
-  createdAt: Date;
-  updatedAt: Date;
 }
 
 // ============================================
@@ -28,6 +26,8 @@ export interface Category {
 // ============================================
 export interface Product {
   id?: string;
+  variantId?: string; // Variante principal: la que lleva código, precio y existencias
+  variantCount?: number;
   code: string; // Unique product code or SKU
   name: string;
   description: string;

@@ -1,48 +1,53 @@
-import { Product } from "../models";
-import { BaseMapper } from "./base.mapper";
+import { Product } from '../models';
 
-
-export interface ExternalProduct {
-  id?: string;
-  code: string; // Unique product code 
-  name: string;
-  description: string;
-  price: number;
-  cost: number; // Cost price for profit calculation
-  stock: number;
-  minStock?: number; // Minimum stock level for alerts
-  categoryId: string; // Reference to Category
-  categoryName: string; // Denormalized for quick access
-  imageUrl?: string;
-  supplierId?: string; // Reference to Supplier
-  active: boolean;
-  createdAt: any;
-  updatedAt: any;
+/** Los montos y cantidades llegan como texto para no perder precisión. */
+export interface ApiVariant {
+  id: string;
+  sku: string;
+  price: string;
+  costAvg: string;
+  minStock: string;
+  isDefault: boolean;
 }
 
-export class ProductMapper extends BaseMapper<Product, ExternalProduct> {
+export interface ApiProduct {
+  id: string;
+  name: string;
+  description: string | null;
+  categoryId: string;
+  categoryName: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  variants: ApiVariant[];
+}
 
-  fromExternal(data: ExternalProduct): Product {
-    return {
-      id: data.id,
-      code: data.code || '',
-      name: data.name || '',
-      description: data.description || '',
-      price: data.price || 0,
-      cost: data.cost || 0,
-      stock: data.stock || 0,
-      minStock: data.minStock || 0,
-      categoryId: data.categoryId || '',
-      categoryName: data.categoryName || '',
-      imageUrl: data.imageUrl || '',
-      supplierId: data.supplierId || '',
-      active: data.active ?? true,
-      createdAt: this.toDate(data.createdAt),
-      updatedAt: this.toDate(data.updatedAt)
-    };
-  }
+export interface ApiStock {
+  variantId: string;
+  onHand: string;
+}
 
-  toExternal(product: Partial<Product>): Partial<ExternalProduct> {
-    return this.removeFields(product as any, ['id', 'createdAt', 'updatedAt']);
-  }
+/** Une el producto con sus existencias. Si tiene varias variantes, muestra la principal y suma el stock. */
+export function toProduct(
+  p: ApiProduct,
+  stock: ReadonlyMap<string, number>,
+): Product {
+  const main = p.variants.find((v) => v.isDefault) ?? p.variants[0];
+  return {
+    id: p.id,
+    variantId: main?.id,
+    variantCount: p.variants.length,
+    code: main?.sku ?? '',
+    name: p.name,
+    description: p.description ?? '',
+    price: Number(main?.price ?? 0),
+    cost: Number(main?.costAvg ?? 0),
+    stock: p.variants.reduce((sum, v) => sum + (stock.get(v.id) ?? 0), 0),
+    minStock: Number(main?.minStock ?? 0),
+    categoryId: p.categoryId,
+    categoryName: p.categoryName,
+    active: p.isActive,
+    createdAt: new Date(p.createdAt),
+    updatedAt: new Date(p.updatedAt),
+  };
 }

@@ -1,133 +1,152 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Firestore, collection, collectionData, addDoc, updateDoc, deleteDoc, doc, query, orderBy, Timestamp } from '@angular/fire/firestore';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '@environments/environment';
+import {
+  ApiProduct,
+  ApiStock,
+  toProduct,
+} from '../mappers/product.mapper';
 import { Product } from '../models';
-import { map } from 'rxjs';
-import { ExternalProduct, ProductMapper } from '../mappers/product.mapper';
+
+const API = environment.apiUrl;
+const PAGE_SIZE = 100;
+
+export interface ProductInput {
+  code: string;
+  name: string;
+  description: string;
+  price: number;
+  cost: number;
+  stock: number;
+  minStock: number;
+  categoryId: string;
+  active: boolean;
+}
+
+interface Page<T> {
+  items: T[];
+  total: number;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class InventoryService {
-  private firestore = inject(Firestore);
-  private productsCollection = collection(this.firestore, 'products');
-
+  private http = inject(HttpClient);
   private _products = signal<Product[]>([]);
+
   products$ = this._products.asReadonly();
 
-  constructor() {
-    this.fetchAllProducts()
+  /** Productos (también inactivos) con sus existencias en la sede principal. */
+  async load(): Promise<void> {
+    const [products, stock] = await Promise.all([
+      this.fetchAll<ApiProduct>('products'),
+      this.fetchAll<ApiStock>('inventory/stock'),
+    ]);
+    const onHand = new Map(stock.map((s) => [s.variantId, Number(s.onHand)]));
+    this._products.set(products.map((p) => toProduct(p, onHand)));
   }
 
   /**
-   * Fetches all active products by default
-   * @param includeInactive - Set to true to include soft-deleted products
+   * Crea el producto y registra lo que hay como entrada de mercancía con su costo.
+   * Pase lo que pase recarga la lista: si falla la entrada, el producto ya existe.
    */
-  async fetchAllProducts() {
-    const q = query(this.productsCollection, orderBy('name', 'asc'));
-    collectionData(q, { idField: 'id' })
-    
-    .pipe(map(data => new ProductMapper().fromExternalList(data as ExternalProduct[])))
-    .subscribe({
-      next: (products) => {
-        const allProducts = products as Product[];
-        
-        this._products.set(allProducts);
-      },
-      error: (error) => {
-        console.error('Error loading products:', error);
-        this._products.set([]);
+  async addProduct(input: ProductInput): Promise<void> {
+    try {
+      const created = await firstValueFrom(
+        this.http.post<ApiProduct>(`${API}/products`, {
+          name: input.name,
+          description: input.description || null,
+          categoryId: input.categoryId,
+          isActive: input.active,
+          variants: [
+            { sku: input.code, price: input.price, minStock: input.minStock },
+          ],
+        }),
+      );
+      if (input.stock > 0) {
+        try {
+          await this.receive(created.variants[0].id, input);
+        } catch {
+          throw new Error(
+            'El producto se creó, pero no se registraron sus existencias. Ciérralo y edítalo desde la lista para agregarlas.',
+          );
+        }
       }
-    })
-  }
-
-  async addProduct(product: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>): Promise<void> {
-    try {
-      const now = Timestamp.now();
-      await addDoc(this.productsCollection, {
-        ...product,
-        createdAt: now,
-        updatedAt: now
-      });
-    } catch (error) {
-      console.error('Error adding product:', error);
-      throw error;
+    } finally {
+      await this.load();
     }
   }
 
-  async updateProduct(productId: string, product: Partial<Product>): Promise<void> {
+  /** Envía solo lo que cambió: precio y existencias tienen permisos e historial propios. */
+  async updateProduct(current: Product, input: ProductInput): Promise<void> {
+    const variant: Record<string, unknown> = {};
+    if (input.code.toUpperCase() !== current.code) variant['sku'] = input.code;
+    if (input.price !== current.price) variant['price'] = input.price;
+    if (input.minStock !== (current.minStock ?? 0))
+      variant['minStock'] = input.minStock;
     try {
-      const productDoc = doc(this.firestore, 'products', productId);
-      await updateDoc(productDoc, {
-        ...product,
-        updatedAt: Timestamp.now()
-      });
-    } catch (error) {
-      console.error('Error updating product:', error);
-      throw error;
+      if (Object.keys(variant).length)
+        await firstValueFrom(
+          this.http.patch(`${API}/variants/${current.variantId}`, variant),
+        );
+      await firstValueFrom(
+        this.http.patch(`${API}/products/${current.id}`, {
+          name: input.name,
+          description: input.description || null,
+          categoryId: input.categoryId,
+          isActive: input.active,
+        }),
+      );
+      if (input.stock !== current.stock)
+        await this.changeStock(current, input);
+    } finally {
+      await this.load();
     }
   }
 
-  /**
-   * Soft delete: Marks product as inactive instead of physical deletion
-   * This preserves data integrity for existing sales
-   */
-  async deleteProduct(productId: string): Promise<void> {
-    try {
-      const productDoc = doc(this.firestore, 'products', productId);
-      await updateDoc(productDoc, {
-        active: false,
-        updatedAt: Timestamp.now()
-      });
-    } catch (error) {
-      console.error('Error deleting product:', error);
-      throw error;
-    }
+  /** Lo oculta de la venta sin borrarlo: el historial lo conserva y se puede reactivar. */
+  async deactivateProduct(id: string): Promise<void> {
+    await firstValueFrom(
+      this.http.patch(`${API}/products/${id}`, { isActive: false }),
+    );
+    await this.load();
   }
 
-  /**
-   * Permanently deletes a product (use with caution)
-   * Only use if you're sure the product has no sales history
-   */
-  async permanentDeleteProduct(productId: string): Promise<void> {
-    try {
-      const productDoc = doc(this.firestore, 'products', productId);
-      await deleteDoc(productDoc);
-    } catch (error) {
-      console.error('Error permanently deleting product:', error);
-      throw error;
+  /** Estando en cero, lo que entra es mercancía con costo; si ya había, es un conteo. */
+  private async changeStock(current: Product, input: ProductInput) {
+    if (current.stock === 0) {
+      await this.receive(current.variantId!, input);
+      return;
     }
+    await firstValueFrom(
+      this.http.post(`${API}/inventory/counts`, {
+        reason: 'Corrección desde la ficha del producto',
+        items: [{ variantId: current.variantId, counted: input.stock }],
+      }),
+    );
   }
 
-  /**
-   * Restores a soft-deleted product
-   */
-  async restoreProduct(productId: string): Promise<void> {
-    try {
-      const productDoc = doc(this.firestore, 'products', productId);
-      await updateDoc(productDoc, {
-        active: true,
-        updatedAt: Timestamp.now()
-      });
-    } catch (error) {
-      console.error('Error restoring product:', error);
-      throw error;
-    }
+  private receive(variantId: string, input: ProductInput) {
+    return firstValueFrom(
+      this.http.post(`${API}/inventory/receipts`, {
+        note: 'Registrado desde la ficha del producto',
+        items: [{ variantId, quantity: input.stock, unitCost: input.cost }],
+      }),
+    );
   }
 
-  async updateStock(productId: string, quantity: number): Promise<void> {
-    try {
-      const productDoc = doc(this.firestore, 'products', productId);
-      await updateDoc(productDoc, {
-        stock: quantity,
-        updatedAt: Timestamp.now()
-      });
-    } catch (error) {
-      console.error('Error updating stock:', error);
-      throw error;
+  private async fetchAll<T>(path: string): Promise<T[]> {
+    const items: T[] = [];
+    for (let page = 1; ; page++) {
+      const res = await firstValueFrom(
+        this.http.get<Page<T>>(`${API}/${path}`, {
+          params: { page, pageSize: PAGE_SIZE },
+        }),
+      );
+      items.push(...res.items);
+      if (!res.items.length || items.length >= res.total) return items;
     }
   }
 }
-
-  
-
-  

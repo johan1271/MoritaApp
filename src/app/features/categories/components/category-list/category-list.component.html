@@ -15,7 +15,9 @@
             <th>Nombre</th>
             <th>Descripción</th>
             <th>Estado</th>
-            <th>Acciones</th>
+            @if (canManage()) {
+              <th>Acciones</th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -41,6 +43,7 @@
               <td>
                 <app-status-badge [active]="category.active" />
               </td>
+              @if (canManage()) {
               <td class="actions">
                 <app-table-actions
                   size="sm"
@@ -48,6 +51,7 @@
                   (delete)="onDelete(category.id!)"
                 />
               </td>
+              }
             </tr>
           }
         </tbody>

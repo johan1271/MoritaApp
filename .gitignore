@@ -42,8 +42,6 @@ testem.log
 Thumbs.db
 
 # Environment variables
-/src/environments/environment.ts
-/src/environments/environment.prod.ts
 .env
 .env.local
 .env.*.local
