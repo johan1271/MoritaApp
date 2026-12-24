@@ -3,17 +3,23 @@
 Admin de inventario y ventas de la tienda, en Angular 19. Los datos vienen de la API
 [morita-api](https://github.com/johan1271/morita-api) (NestJS + Postgres).
 
-## Estado de la migración de Firebase a la API
+Todas las pantallas usan la API; Firebase ya no se usa en el código. Solo queda su Hosting, donde
+`master` publica la app.
 
-| Pantalla | Fuente |
+> **No fusionar `develop` en `master` todavía.** Eso publica la app, y falta alojar la API en un
+> servidor, pasar los datos que sigan en Firebase y actualizar el flujo de publicación.
+
+## Pantallas
+
+| Pantalla | Qué hace |
 | --- | --- |
-| Inicio de sesión, categorías, productos | API |
-| Clientes, proveedores, ventas | Pendiente: fuera del menú hasta conectarlas |
-
-La API todavía no recibe imágenes ni proveedores, por eso esos campos no están en los formularios.
-
-> **No fusionar `develop` en `master` todavía.** `master` publica la app en Firebase Hosting y
-> perdería las pantallas pendientes.
+| Vender | De contado o fiado (hasta 6 cuotas, con recargo opcional), con uno o varios medios de pago |
+| Ventas | Historial, anulaciones, devoluciones y cambios |
+| Caja | Apertura, entradas y salidas de efectivo, cierre y diferencias |
+| Productos | Simples, con variantes (color, talla…) o kits; categorías y atributos |
+| Clientes | Cupo para fiarles, deuda, cuotas y abonos |
+| Proveedores | Datos de contacto y plazo de pago |
+| Reportes | Ventas y utilidad, más vendidos, cartera e inventario |
 
 ## Desarrollo
 
@@ -46,6 +52,7 @@ en `src/environments/`; esos archivos van en el repo porque no llevan secretos.
 - **Permisos**: `auth.can('catalog.manage')` oculta botones; quien decide es la API.
 - **Existencias**: no se escriben directo. Lo inicial entra como mercancía con su costo; corregir
   la cantidad registra un conteo. Todo queda en el kardex.
+- **Kits**: no tienen existencias propias; alcanza para lo que permita su pieza más escasa.
 - **Costo**: es el promedio de las entradas; solo se escribe cuando no hay existencias.
 
 ```
