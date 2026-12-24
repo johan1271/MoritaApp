@@ -35,6 +35,30 @@ export const routes: Routes = [
     loadComponent: () => import('./features/customers/customer-detail.component').then(m => m.CustomerDetailComponent),
     canActivate: [permissionGuard('customers.view')]
   },
-  // Las ventas vuelven cuando su pantalla use la API (hoy lee de Firebase).
+  {
+    path: 'sales',
+    loadComponent: () => import('./features/sales/sales.component').then(m => m.SalesComponent),
+    canActivate: [permissionGuard('sales.create', 'reports.view')]
+  },
+  {
+    path: 'sales/new',
+    loadComponent: () => import('./features/sales/new-sale.component').then(m => m.NewSaleComponent),
+    canActivate: [permissionGuard('sales.create')]
+  },
+  {
+    path: 'sales/:id',
+    loadComponent: () => import('./features/sales/sale-detail.component').then(m => m.SaleDetailComponent),
+    canActivate: [permissionGuard('sales.create', 'reports.view')]
+  },
+  {
+    path: 'sales/:id/return',
+    loadComponent: () => import('./features/sales/return-sale.component').then(m => m.ReturnSaleComponent),
+    canActivate: [permissionGuard('returns.create')]
+  },
+  {
+    path: 'cash',
+    loadComponent: () => import('./features/cash/cash.component').then(m => m.CashComponent),
+    canActivate: [permissionGuard('cash.operate', 'reports.view')]
+  },
   { path: '**', redirectTo: '/auth/login' }
 ];

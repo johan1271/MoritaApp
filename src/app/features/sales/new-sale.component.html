@@ -1,0 +1,144 @@
+<div class="page">
+  <header class="page-header">
+    <h1>Vender</h1>
+    <app-register-notice />
+  </header>
+
+  <div class="sale-layout">
+    <div>
+      <section class="panel">
+        <h2>Productos</h2>
+        <app-product-picker (picked)="add($event)" />
+      </section>
+      <section class="panel">
+        <h2>En esta venta</h2>
+        <app-cart [(lines)]="lines" [canDiscount]="canDiscount()" />
+      </section>
+    </div>
+
+    <aside>
+      <section class="panel">
+        <h2>Cliente</h2>
+        <app-customer-picker [customer]="customer()" (customerChange)="setCustomer($event)" />
+        @if (account(); as a) {
+          <p class="muted">
+            @if (a.customer.creditStatus === 'blocked') {<span class="text-bad">Crédito bloqueado.</span>}
+            @else {Se le puede fiar {{ a.customer.available | money }}.}
+            @if (+a.customer.balance) {Debe {{ a.customer.balance | money }}.}
+            @if (+a.overdue) {<span class="text-bad">Vencido: {{ a.overdue | money }}.</span>}
+            @if (+a.storeCredit) {Saldo a favor: {{ a.storeCredit | money }}.}
+          </p>
+        }
+      </section>
+
+      <section class="panel">
+        <h2>Pago</h2>
+        <div class="tabs">
+          <button type="button" [class.active]="!credit()" [attr.aria-pressed]="!credit()" (click)="credit.set(false)">De contado</button>
+          <button type="button" [class.active]="credit()" [attr.aria-pressed]="credit()" (click)="credit.set(true)">Fiado</button>
+        </div>
+
+        @if (credit()) {
+          <div class="form-grid">
+            <app-field label="Cuotas">
+              <select class="control" (change)="setCount(+value($event))">
+                @for (n of [1, 2, 3, 4, 5, 6]; track n) {<option [value]="n" [selected]="n === count()">{{ n }}</option>}
+              </select>
+            </app-field>
+            <app-field label="Cada">
+              <select class="control" (change)="setFrequency($any(value($event)))">
+                @for (f of frequencies; track f.value) {<option [value]="f.value" [selected]="f.value === frequency()">{{ f.label }}</option>}
+              </select>
+            </app-field>
+            <app-field label="Primera cuota">
+              <input class="control" type="date" [min]="today" [value]="firstDue()" (change)="firstDue.set(value($event) || firstDue())" />
+            </app-field>
+            <app-field label="Recargo">
+              <div class="pair">
+                <input class="control" type="number" min="0" step="any" [value]="surchargeValue()" (input)="surchargeValue.set(positive($event))" />
+                <select class="control" aria-label="Tipo de recargo" (change)="surchargeType.set($any(value($event)))">
+                  <option value="percent" [selected]="surchargeType() === 'percent'">%</option>
+                  <option value="amount" [selected]="surchargeType() === 'amount'">$</option>
+                </select>
+              </div>
+            </app-field>
+          </div>
+          <br />
+          <p class="field__label">Abono inicial (opcional)</p>
+        }
+
+        <app-payment-lines [methods]="methods()" [(lines)]="payments" [placeholder]="credit() ? 'Sin abono' : 'Valor exacto'" />
+        @if (credit() && total() > 0) {
+          <br />
+          <table class="data-table">
+            <thead><tr><th>Cuota</th><th>Vence</th><th class="num">Valor</th></tr></thead>
+            <tbody>
+              @for (i of schedule(); track i.number) {
+                <tr>
+                  <td>{{ i.number }}</td>
+                  <td>{{ i.dueDate | date: 'dd/MM/yyyy' }}</td>
+                  <td class="num">
+                    @if (amounts()) {
+                      <input
+                        class="control" type="number" min="0" step="any"
+                        [attr.aria-label]="'Valor de la cuota ' + i.number"
+                        [value]="i.amount"
+                        (change)="setAmount(i.number - 1, positive($event))"
+                      />
+                    } @else {{{ i.amount | money }}}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (count() > 1) {
+            <label class="check">
+              <input type="checkbox" [checked]="!!amounts()" (change)="toggleAmounts()" />
+              Cuotas de distinto valor
+            </label>
+          }
+          @if (amountsDiff()) {
+            <p class="text-bad" role="alert">
+              {{ amountsDiff() > 0 ? 'Faltan' : 'Sobran' }} {{ abs(amountsDiff()) | money }} para completar el saldo.
+            </p>
+          }
+        }
+      </section>
+
+      <section class="panel">
+        <dl class="totals">
+          <dt>Productos</dt><dd>{{ itemsTotal() | money }}</dd>
+          @if (surcharge()) {<dt>Recargo</dt><dd>{{ surcharge() | money }}</dd>}
+          <dt class="big">Total</dt><dd class="big">{{ total() | money }}</dd>
+          @if (credit()) {
+            <dt>Abona hoy</dt><dd>{{ paid() | money }}</dd>
+            <dt>Queda debiendo</dt><dd>{{ balance() | money }}</dd>
+          } @else if (change() > 0) {
+            <dt>Cambio</dt><dd>{{ change() | money }}</dd>
+          }
+        </dl>
+        <app-field label="Notas"><input class="control" maxlength="500" [value]="notes()" (input)="notes.set(value($event))" /></app-field>
+        <br />
+        @if (error()) {<p class="notice" role="alert">{{ error() }}</p>}
+        <app-button [fullWidth]="true" size="lg" [label]="credit() ? 'Fiar venta' : 'Cobrar'" [disabled]="!!blocker()" [loading]="saving()" (clicked)="save()" />
+        @if (blocker() && lines().length) {<p class="muted">{{ blocker() }}</p>}
+      </section>
+    </aside>
+  </div>
+</div>
+
+@if (done(); as sale) {
+  <app-modal [title]="'Venta ' + sale.number" [narrow]="true" (closed)="reset()">
+    <div class="modal-body">
+      <div class="metrics">
+        <div><span>Total</span><strong>{{ sale.total | money }}</strong></div>
+        @if (+sale.change) {<div><span>Entrega de cambio</span><strong>{{ sale.change | money }}</strong></div>}
+        @if (+sale.balance) {<div><span>Queda debiendo</span><strong>{{ sale.balance | money }}</strong></div>}
+      </div>
+      <div class="modal-footer">
+        <app-button variant="outline" label="Ver venta" (clicked)="open(sale.id)" />
+        <app-button label="Nueva venta" (clicked)="reset()" />
+      </div>
+    </div>
+  </app-modal>
+}

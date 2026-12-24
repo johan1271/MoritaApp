@@ -1,0 +1,35 @@
+.sale-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 24px;
+  align-items: start;
+
+  @media (max-width: 1023px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 64px;
+  gap: 6px;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  margin-bottom: 16px;
+  color: var(--color-gray-700);
+
+  dd {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .big {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--color-gray-900);
+  }
+}

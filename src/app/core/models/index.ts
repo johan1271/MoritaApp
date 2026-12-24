@@ -43,39 +43,3 @@ export interface Product {
   createdAt: Date;
   updatedAt: Date;
 }
-
-// ============================================
-// SALE MODEL
-// ============================================
-export interface Sale {
-  id?: string;
-  saleNumber: string; // Unique sale number (e.g., "VTA-2024-0001")
-  customerId?: string; // Reference to Customer
-  customerName?: string; // Denormalized
-  items: SaleItem[];
-  subtotal: number;
-  tax?: number; // Tax amount
-  taxRate?: number; // Tax rate percentage
-  discount?: number; // Discount amount
-  total: number;
-  paymentMethod: 'cash' | 'card' | 'transfer' | 'credit';
-  paymentStatus: 'paid' | 'pending' | 'partial';
-  status: 'completed' | 'pending' | 'cancelled'; // Overall sale status
-  notes?: string;
-  date: Date; // Alias for saleDate (for convenience)
-  saleDate: Date;
-  userId: string; // User who made the sale
-  userName?: string; // Denormalized
-  createdAt: Date;
-}
-
-export interface SaleItem {
-  productId: string;
-  productName: string;
-  quantity: number;
-  unitPrice: number;
-  discount?: number; // Discount per item
-  subtotal: number; // quantity * unitPrice - discount
-  tax?: number;
-  total?: number; // Made optional for flexibility
-}

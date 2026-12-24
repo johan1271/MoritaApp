@@ -6,7 +6,7 @@ import { InventoryService, ProductInput } from './inventory.service';
 
 const API = environment.apiUrl;
 const apiProduct = {
-  id: 'p1', name: 'Anillo', description: null, categoryId: 'c1', categoryName: 'Anillos',
+  id: 'p1', name: 'Anillo', type: 'simple', imageUrl: null, description: null, categoryId: 'c1', categoryName: 'Anillos',
   isActive: true, createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z',
   variants: [{ id: 'v1', sku: 'ANI-1', price: '23800.00', costAvg: '9000.0000', minStock: '2.000', isDefault: true }],
 };

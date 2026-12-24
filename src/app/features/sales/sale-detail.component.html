@@ -1,0 +1,140 @@
+<div class="page">
+  @if (error()) {<p class="notice" role="alert">{{ error() }}</p>}
+  @if (sale(); as s) {
+    <header class="page-header">
+      <div>
+        <a class="link" routerLink="/sales">← Ventas</a>
+        <h1>{{ s.number }}</h1>
+        <p>
+          {{ s.soldAt | date: 'dd/MM/yyyy h:mm a' }} · Vendió {{ s.sellerName }}
+          @if (s.customerName) {· <a class="link" [routerLink]="['/customers', s.customerId]">{{ s.customerName }}</a>}
+        </p>
+      </div>
+      @if (s.status === 'completed') {
+        <div class="page-header__actions">
+          @if (canCancel() && !+s.returnedTotal) {
+            <app-button variant="outline" label="Anular" (clicked)="cancelling.set(true)" />
+          }
+          @if (canReturn() && pending()) {
+            <app-button label="Devolver o cambiar" (clicked)="goReturn()" />
+          }
+        </div>
+      }
+    </header>
+
+    @if (s.status === 'cancelled') {<p class="notice">Esta venta está anulada. {{ s.notes }}</p>}
+    @else if (s.notes) {<p class="muted">{{ s.notes }}</p><br />}
+
+    <div class="metrics">
+      <div><span>Total</span><strong>{{ s.total | money }}</strong><small>IVA incluido {{ s.taxTotal | money }}</small></div>
+      @if (+s.surcharge) {<div><span>Recargo</span><strong>{{ s.surcharge | money }}</strong></div>}
+      @if (+s.discountTotal) {<div><span>Descuentos</span><strong>{{ s.discountTotal | money }}</strong></div>}
+      <div><span>Pagado</span><strong>{{ s.paidTotal | money }}</strong></div>
+      @if (+s.balance) {<div><span>Debe</span><strong class="text-bad">{{ s.balance | money }}</strong></div>}
+      @if (+s.returnedTotal) {<div><span>Devuelto</span><strong>{{ s.returnedTotal | money }}</strong></div>}
+    </div>
+
+    <section class="panel">
+      <h2>Productos</h2>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Precio</th><th class="num">Descuento</th><th class="num">Total</th></tr></thead>
+          <tbody>
+            @for (i of s.items; track i.id) {
+              <tr>
+                <td>{{ i.name }}<small>{{ i.sku }}</small></td>
+                <td class="num">{{ +i.quantity }}@if (+i.returnedQuantity) {<small>Devueltas {{ +i.returnedQuantity }}</small>}</td>
+                <td class="num">{{ i.unitPrice | money }}</td>
+                <td class="num">{{ +i.discount ? (i.discount | money) : '—' }}</td>
+                <td class="num">{{ i.lineTotal | money }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Pagos</h2>
+      @if (s.payments.length) {
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Fecha</th><th>Medio</th><th>Comprobante</th><th class="num">Valor</th><th></th></tr></thead>
+            <tbody>
+              @for (p of s.payments; track p.id) {
+                <tr>
+                  <td>{{ p.receivedAt | date: 'dd/MM/yyyy h:mm a' }}</td>
+                  <td>{{ p.method }}</td>
+                  <td>{{ p.reference || '—' }}</td>
+                  <td class="num">{{ p.amount | money }}</td>
+                  <td>
+                    @if (p.status === 'voided') {<span class="badge badge--bad">Anulado</span>}
+                    @else if (p.source === 'collection') {<span class="badge">Abono</span>}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {<p class="empty">Sin pagos todavía.</p>}
+    </section>
+
+    @if (s.installments.length) {
+      <section class="panel">
+        <h2>Cuotas</h2>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Cuota</th><th>Vence</th><th class="num">Valor</th><th class="num">Pagado</th></tr></thead>
+            <tbody>
+              @for (i of s.installments; track i.number) {
+                <tr>
+                  <td>{{ i.number }}</td>
+                  <td>{{ i.dueDate | date: 'dd/MM/yyyy' }}</td>
+                  <td class="num">{{ i.amount | money }}</td>
+                  <td class="num">{{ i.paidAmount | money }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    @if (returns().length) {
+      <section class="panel">
+        <h2>Devoluciones y cambios</h2>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Número</th><th>Motivo</th><th class="num">Valor</th><th>Cómo se entregó</th></tr></thead>
+            <tbody>
+              @for (r of returns(); track r.id) {
+                <tr>
+                  <td>{{ r.number }}<small>{{ r.processedAt | date: 'dd/MM/yyyy h:mm a' }} · {{ r.processedBy }}</small></td>
+                  <td>{{ r.reason }}</td>
+                  <td class="num">{{ r.total | money }}</td>
+                  <td>
+                    @if (r.exchangeSaleId) {<div>Cambio por <a class="link" [routerLink]="['/sales', r.exchangeSaleId]">{{ r.exchangeSaleNumber }}</a></div>}
+                    @if (+r.debtApplied) {<div>Bajó la deuda {{ r.debtApplied | money }}</div>}
+                    @if (+r.cashRefunded) {<div>Efectivo {{ r.cashRefunded | money }}</div>}
+                    @if (+r.creditIssued) {<div>Saldo a favor {{ r.creditIssued | money }}</div>}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    @if (cancelling()) {
+      <app-reason-modal
+        [title]="'Anular ' + s.number"
+        text="Los productos vuelven al inventario y se deshacen los pagos. Lo que entró en efectivo sale de la caja. No se puede deshacer."
+        confirmLabel="Anular venta"
+        [action]="cancel"
+        (done)="cancelling.set(false); load()"
+        (closed)="cancelling.set(false)"
+      />
+    }
+  }
+</div>
