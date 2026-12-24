@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esquema ER MoritaApp</title>
+<meta name="claude:search" content="Diagrama entidad-relación de la base de datos Postgres de un sistema POS e inventario para comercio minorista. Muestra un mapa de las relaciones principales y fichas de cada tabla con sus columnas, llaves foráneas y fase (v1, v2, futuro), agrupadas por módulo. Se puede filtrar por fase y buscar tablas o columnas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#d9d9d9,#2e2e2e);--card:light-dark(#fff,#151515);--red:#e4002b;--soft:light-dark(#f4f4f4,#1b1b1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink);padding-bottom:16px}
+h1{font:800 clamp(32px,5vw,52px)/1.05 Archivo,sans-serif;font-stretch:112%;margin:0 0 14px}
+h2{font:800 clamp(24px,3vw,32px)/1.1 Archivo,sans-serif;font-stretch:112%;margin:0 0 6px}
+h3{margin:0;font-size:16px;font-weight:600}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:22px;border-top:2px solid var(--ink)}
+.facts div{padding:12px 16px 4px 0}
+.facts b{display:block;font:800 40px/1 Archivo,sans-serif;font-stretch:112%}
+.facts span{color:var(--grey);font-size:14px}
+.facts .hot b{color:var(--red)}
+figure{margin:0}
+.scroll{overflow-x:auto}
+svg.map{width:100%;min-width:760px;height:auto;display:block;color:var(--ink)}
+svg.map rect.t{fill:var(--card);stroke:currentColor;stroke-width:1.5}
+svg.map rect.hub{fill:var(--red);stroke:var(--red)}
+svg.map text{fill:currentColor;font:600 13px Archivo,sans-serif}
+svg.map text.hub{fill:#fff}
+svg.map text.l{font:400 11.5px Archivo,sans-serif;fill:var(--grey)}
+svg.map text.m{font:800 12px Archivo,sans-serif;fill:var(--grey)}
+svg.map path{fill:none;stroke:currentColor;stroke-width:1.3}
+svg.map path.d{stroke-dasharray:5 4;stroke:var(--grey)}
+figcaption{color:var(--grey);font-size:14px;margin-top:10px;max-width:80ch}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:8px}
+.keys div{border-top:2px solid var(--ink);padding-top:10px}
+.keys b{display:block;margin-bottom:4px}
+.keys p{font-size:15px;margin:0}
+nav.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+nav.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;border:1.5px solid var(--ink)}
+.seg button{font:600 14px Archivo,sans-serif;background:none;color:var(--ink);border:0;padding:0 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input#q{font:16px Archivo,sans-serif;padding:8px 12px;min-height:42px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);flex:1 1 200px;max-width:320px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mods{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px}
+.mods a{color:var(--grey);text-decoration:none}
+.mods a:hover{color:var(--ink)}
+section.mod{border-top:2px solid var(--ink);padding-top:22px;margin-top:40px}
+section.mod>p{color:var(--grey)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px;margin-top:14px}
+.tb{background:var(--card);border:1.5px solid var(--ink);display:flex;flex-direction:column}
+.tb.p2{border-style:dashed}
+.tb.p3{border-style:dotted;border-color:var(--grey)}
+.tb.flash{outline:3px solid var(--red)}
+.tb header{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:10px 12px 6px;border-bottom:1px solid var(--line)}
+.tb header h3{font-family:ui-monospace,Consolas,monospace;font-size:15px;overflow-wrap:anywhere}
+.tag{font-size:12px;font-weight:600;padding:1px 7px;border:1.5px solid var(--ink);white-space:nowrap}
+.tag.v1{background:var(--ink);color:var(--bg)}
+.tag.p3{border-color:var(--grey);color:var(--grey)}
+.tb .d{font-size:14px;color:var(--grey);padding:6px 12px 2px;margin:0}
+.tb ul{list-style:none;margin:0;padding:4px 12px 12px;font:13px/1.65 ui-monospace,Consolas,monospace}
+.tb li{display:flex;gap:8px;justify-content:space-between;border-bottom:1px dotted var(--line)}
+.tb li span:first-child{overflow-wrap:anywhere}
+.tb li .ty{color:var(--grey);text-align:right;white-space:nowrap}
+.tb li.pk span:first-child{font-weight:700}
+.tb li a{color:var(--red);text-decoration:none}
+.tb li a:hover{text-decoration:underline}
+.k{font:700 11px Archivo,sans-serif;color:var(--red);margin-left:4px}
+.empty{color:var(--grey);display:none;padding:30px 0}
+.conv{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 28px;padding:0;list-style:none}
+.conv li{border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+.conv b{display:block}
+footer{color:var(--grey);font-size:14px}
+@media (prefers-reduced-motion:no-preference){.tb.flash{transition:outline-color .6s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Esquema ER de MoritaApp</h1>
+<p class="lead">Base Postgres para la API NestJS: un catálogo genérico (producto → variante vendible), kardex de inventario, ventas a crédito con abonos y separados, y caja. Sirve para accesorios hoy y para cualquier tipo de producto mañana, sin cambiar tablas.</p>
+<div class="facts" id="facts"></div>
+</div></header>
+
+<section class="band" style="padding-top:8px"><div class="wrap">
+<h2>Cómo se conecta el núcleo</h2>
+<p style="color:var(--grey)">Todo gira alrededor de la variante: es lo que se compra, se vende, se cuenta y se devuelve.</p>
+<figure>
+<div class="scroll">
+<svg class="map" viewBox="0 0 1110 520" role="img" aria-label="Mapa de relaciones: la variante de producto es el centro; compras, ventas y devoluciones la referencian y generan movimientos de inventario que actualizan el stock; las ventas pertenecen a clientes y se pagan con abonos que se reparten entre ventas.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" stroke="none"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a8a8a" stroke="none"/></marker></defs>
+<text class="m" x="20" y="18">COMPRAS</text><text class="m" x="300" y="18">CATÁLOGO E INVENTARIO</text><text class="m" x="580" y="18">VENTAS Y CAJA</text><text class="m" x="860" y="18">CLIENTES Y CARTERA</text>
+<!-- boxes -->
+<g>
+<rect class="t" x="20" y="130" width="200" height="46"/><text x="120" y="158" text-anchor="middle">suppliers</text>
+<rect class="t" x="20" y="230" width="200" height="46"/><text x="120" y="258" text-anchor="middle">purchases</text>
+<rect class="t" x="20" y="330" width="200" height="46"/><text x="120" y="358" text-anchor="middle">purchase_items</text>
+<rect class="t" x="300" y="30" width="200" height="46"/><text x="400" y="58" text-anchor="middle">categories</text>
+<rect class="t" x="300" y="130" width="200" height="46"/><text x="400" y="158" text-anchor="middle">products</text>
+<rect class="hub" x="300" y="230" width="200" height="46"/><text class="hub" x="400" y="258" text-anchor="middle">product_variants</text>
+<rect class="t" x="300" y="330" width="200" height="46"/><text x="400" y="358" text-anchor="middle">stock_levels</text>
+<rect class="t" x="300" y="440" width="200" height="46"/><text x="400" y="468" text-anchor="middle">inventory_movements</text>
+<rect class="t" x="580" y="30" width="200" height="46"/><text x="680" y="58" text-anchor="middle">cash_sessions</text>
+<rect class="t" x="580" y="130" width="200" height="46"/><text x="680" y="158" text-anchor="middle">sales</text>
+<rect class="t" x="580" y="230" width="200" height="46"/><text x="680" y="258" text-anchor="middle">sale_items</text>
+<rect class="t" x="580" y="330" width="200" height="46"/><text x="680" y="358" text-anchor="middle">return_items</text>
+<rect class="t" x="860" y="130" width="200" height="46"/><text x="960" y="158" text-anchor="middle">customers</text>
+<rect class="t" x="860" y="230" width="200" height="46"/><text x="960" y="258" text-anchor="middle">payment_allocations</text>
+<rect class="t" x="860" y="330" width="200" height="46"/><text x="960" y="358" text-anchor="middle">payments</text>
+</g>
+<!-- relations (arrow points to the referenced table) -->
+<path d="M120 230V176" marker-end="url(#ah)"/><text class="l" x="128" y="207">proveedor</text>
+<path d="M120 330V276" marker-end="url(#ah)"/><text class="l" x="128" y="307">de la compra</text>
+<path d="M220 353H260V260H300" marker-end="url(#ah)"/><text class="l" x="228" y="250">compra</text>
+<path d="M400 130V76" marker-end="url(#ah)"/><text class="l" x="408" y="107">categoría (árbol)</text>
+<path d="M400 230V176" marker-end="url(#ah)"/><text class="l" x="408" y="207">variante de</text>
+<path d="M400 330V276" marker-end="url(#ah)"/><text class="l" x="408" y="307">stock por sede</text>
+<path d="M400 440V376" marker-end="url(#ah)"/><text class="l" x="408" y="412">actualiza</text>
+<path d="M580 248H500" marker-end="url(#ah)"/><text class="l" x="515" y="240">vende</text>
+<path d="M680 230V176" marker-end="url(#ah)"/><text class="l" x="688" y="207">de la venta</text>
+<path d="M680 130V76" marker-end="url(#ah)"/><text class="l" x="688" y="107">cobrada en caja</text>
+<path d="M680 330V276" marker-end="url(#ah)"/><text class="l" x="688" y="307">devuelve ítem</text>
+<path d="M780 145H860" marker-end="url(#ah)"/><text class="l" x="795" y="138">cliente</text>
+<path d="M860 253H820V167H780" marker-end="url(#ah)"/><text class="l" x="790" y="210">abona a</text>
+<path d="M960 276V330" marker-end="url(#ah)"/><text class="l" x="968" y="307">reparte</text>
+<path d="M1060 353H1090V153H1060" marker-end="url(#ah)"/><text class="l" x="1102" y="253" text-anchor="middle" transform="rotate(-90 1102 253)">paga el cliente</text>
+<!-- generated movements -->
+<path class="d" d="M120 376V463H300" marker-end="url(#ag)"/>
+<path class="d" d="M580 266H540V456H500" marker-end="url(#ag)"/>
+<path class="d" d="M680 376V476H500" marker-end="url(#ag)"/>
+<text class="l" x="130" y="456">entrada</text><text class="l" x="548" y="430">salida</text><text class="l" x="690" y="430">reingreso</text>
+</svg>
+</div>
+<figcaption>Las flechas apuntan a la tabla referenciada (llave foránea). Las líneas punteadas son movimientos que la API escribe en la misma transacción: cada compra, venta o devolución deja su línea en el kardex y ajusta <code>stock_levels</code>. La variante (en rojo) es lo único que se vende y se cuenta.</figcaption>
+</figure>
+
+<div class="keys" style="margin-top:28px">
+<div><b>Cualquier producto</b><p>Un producto siempre tiene al menos una variante. Los atributos (color, talla, material, voltaje…) son datos, y <code>category_attributes</code> dice cuáles aplican a cada categoría.</p></div>
+<div><b>Kits y unidades</b><p><code>bundle_items</code> arma combos que descuentan el stock de cada componente; <code>barcodes</code> con factor permite comprar por docena y vender por unidad.</p></div>
+<div><b>Separados sin tablas extra</b><p>Un separado es una venta con estado <code>reserved</code>: aparta stock en <code>reserved</code> y recibe abonos. Al quedar pagada pasa a <code>completed</code> y sale del inventario.</p></div>
+<div><b>Crédito y cartera</b><p>Un pago puede repartirse entre varias ventas (<code>payment_allocations</code>). El saldo de cada venta y del cliente se recalcula en la misma transacción; la cartera vencida es una vista.</p></div>
+</div>
+</div></section>
+
+<nav class="bar" aria-label="Filtros"><div class="wrap">
+<div class="seg" role="group" aria-label="Fase">
+<button id="f-all" aria-pressed="true" data-f="all">Todo</button><button id="f-v1" aria-pressed="false" data-f="v1">v1</button><button id="f-v2" aria-pressed="false" data-f="v2">v2</button><button id="f-p3" aria-pressed="false" data-f="p3">Futuro</button>
+</div>
+<input id="q" type="search" placeholder="Buscar tabla o columna" aria-label="Buscar tabla o columna">
+<div class="mods" id="mods"></div>
+</div></nav>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<div id="tables"></div>
+<p class="empty" id="empty">Ninguna tabla coincide con la búsqueda.</p>
+
+<section class="mod" id="convenciones">
+<h2>Reglas para todas las tablas</h2>
+<p>Lo que no se repite en cada ficha para no llenarlas de ruido.</p>
+<ul class="conv">
+<li><b>Llave primaria</b><code>id uuid</code> v7 (ordenable por tiempo) salvo en tablas puente, que usan llave compuesta.</li>
+<li><b>Auditoría de fila</b><code>created_at</code>, <code>updated_at</code> (timestamptz) en todas; <code>created_by</code>, <code>updated_by</code> y <code>deleted_at</code> en maestros y documentos.</li>
+<li><b>Dinero</b><code>numeric(14,2)</code>, nunca float. Cantidades en <code>numeric(12,3)</code> para poder vender por metro o gramo.</li>
+<li><b>Fotos del momento</b>Los ítems de venta, compra y devolución copian nombre, SKU, precio, costo e impuesto: cambiar un precio no altera el pasado.</li>
+<li><b>Reglas en la base</b>CHECK de stock ≥ 0 (configurable), precios ≥ 0, SKU y documento de cliente únicos, FKs con <code>ON DELETE RESTRICT</code>.</li>
+<li><b>Una transacción por operación</b>Venta, abono, compra y devolución escriben documento + kardex + stock + saldos juntos, con <code>SELECT … FOR UPDATE</code> sobre el stock y el consecutivo.</li>
+<li><b>Reportes como vistas</b>Más vendidos, utilidad por periodo, cartera por edades, stock bajo y cierre de caja salen de vistas SQL.</li>
+<li><b>Fases</b>v1 = lo necesario para operar el local; v2 = control y crecimiento; futuro = web pública, lotes/seriales y factura electrónica.</li>
+</ul>
+</section>
+</div></main>
+
+<footer class="band"><div class="wrap">Diseño propuesto para la Fase 3 (API NestJS + Postgres). Nombres en inglés y snake_case, como el código.</div></footer>
+
+<script>
+{
+const T = [
+// [module, name, phase, description, columns]  column: "name type [>ref] [PK] [UQ] [?]"
+['seg','users','v1','Personas que entran al sistema.',['email citext UQ','password_hash text','full_name text','role_id uuid >roles','is_active bool','last_login_at timestamptz ?']],
+['seg','roles','v1','Admin, cajero, solo lectura…',['code text UQ','name text']],
+['seg','permissions','v1','Acciones finas: sales.create, prices.edit…',['code text UQ','description text']],
+['seg','role_permissions','v1','Qué puede hacer cada rol.',['role_id uuid >roles PK','permission_id uuid >permissions PK']],
+['seg','refresh_tokens','v1','Sesiones JWT revocables.',['user_id uuid >users','token_hash text UQ','expires_at timestamptz','revoked_at timestamptz ?','user_agent text ?']],
+['seg','audit_log','v2','Quién cambió precios, stock o anuló documentos.',['user_id uuid >users','entity text','entity_id uuid','action text','before jsonb ?','after jsonb ?','at timestamptz']],
+
+['cfg','settings','v1','Una sola fila con los datos del negocio.',['business_name text','tax_id text ?','currency char(3)','default_tax_id uuid >taxes','allow_negative_stock bool','receipt_footer text ?']],
+['cfg','document_sequences','v1','Consecutivos sin choques (VTA-2027-0001).',['doc_type text UQ','prefix text','next_number int','padding smallint']],
+['cfg','locations','v1','Hoy solo el local; mañana más sedes o bodegas.',['name text','type text','address text ?','is_default bool']],
+['cfg','taxes','v1','IVA 19 %, 5 %, exento…',['name text','rate numeric(5,2)','is_default bool']],
+['cfg','payment_methods','v1','Efectivo, Nequi, Daviplata, tarjeta, saldo a favor.',['code text UQ','name text','kind text','affects_cash bool','is_active bool']],
+
+['cat','categories','v1','Árbol: Accesorios › Aretes › Topos.',['parent_id uuid >categories ?','name text','slug text UQ','description text ?','image_url text ?','sort_order int','is_active bool']],
+['cat','brands','v1','Marca del producto.',['name text UQ','slug text UQ']],
+['cat','units_of_measure','v1','Unidad, docena, metro, gramo.',['code text UQ','name text','base_uom_id uuid >units_of_measure ?','factor numeric(12,4)']],
+['cat','products','v1','La ficha general; no se vende directamente.',['category_id uuid >categories','brand_id uuid >brands ?','tax_id uuid >taxes','uom_id uuid >units_of_measure','type text','name text','slug text UQ','description text ?','specs jsonb','tracking_mode text','is_active bool','is_published bool','is_featured bool','seo_title text ?','seo_description text ?']],
+['cat','product_variants','v1','Lo que se vende: SKU, precio, costo y stock propios.',['product_id uuid >products','sku text UQ','name text','price numeric(14,2)','cost_avg numeric(14,4)','min_stock numeric(12,3)','weight_g numeric(10,2) ?','is_default bool','is_active bool']],
+['cat','attributes','v1','Color, Talla, Material, Voltaje…',['code text UQ','name text','input_type text','is_variant_axis bool']],
+['cat','attribute_values','v1','Dorado, Plateado, Talla 7…',['attribute_id uuid >attributes','value text','sort_order int']],
+['cat','category_attributes','v1','Qué atributos pide cada categoría.',['category_id uuid >categories PK','attribute_id uuid >attributes PK','is_required bool']],
+['cat','variant_attribute_values','v1','Combinación que define cada variante.',['variant_id uuid >product_variants PK','attribute_value_id uuid >attribute_values PK']],
+['cat','barcodes','v1','Varios códigos por variante, con factor de empaque.',['variant_id uuid >product_variants','code text UQ','uom_id uuid >units_of_measure','factor numeric(12,3)']],
+['cat','bundle_items','v1','Kits: el set collar + aretes descuenta cada pieza.',['bundle_variant_id uuid >product_variants PK','component_variant_id uuid >product_variants PK','quantity numeric(12,3)']],
+['cat','product_media','v1','Fotos ordenadas, por producto o por variante.',['product_id uuid >products','variant_id uuid >product_variants ?','url text','alt text','sort_order int']],
+['cat','tags','v2','Etiquetas libres para filtros y la web.',['name text UQ','slug text UQ']],
+['cat','product_tags','v2','',['product_id uuid >products PK','tag_id uuid >tags PK']],
+['cat','price_lists','v2','Detal, mayorista…',['name text','is_default bool','is_active bool']],
+['cat','price_list_items','v2','Precio por lista y cantidad mínima.',['price_list_id uuid >price_lists PK','variant_id uuid >product_variants PK','min_qty numeric(12,3) PK','price numeric(14,2)']],
+['cat','price_history','v2','Rastro de cambios de precio.',['variant_id uuid >product_variants','old_price numeric(14,2)','new_price numeric(14,2)','changed_by uuid >users','changed_at timestamptz']],
+['cat','promotions','v2','% o valor fijo, por fechas.',['name text','type text','value numeric(14,2)','starts_at timestamptz','ends_at timestamptz ?','is_active bool']],
+['cat','promotion_targets','v2','A qué aplica: categoría, producto o variante.',['promotion_id uuid >promotions','category_id uuid >categories ?','product_id uuid >products ?','variant_id uuid >product_variants ?']],
+
+['inv','stock_levels','v1','Existencias por variante y sede.',['variant_id uuid >product_variants PK','location_id uuid >locations PK','on_hand numeric(12,3)','reserved numeric(12,3)','updated_at timestamptz']],
+['inv','inventory_movements','v1','Kardex: cada entrada y salida, con costo.',['variant_id uuid >product_variants','location_id uuid >locations','type text','quantity numeric(12,3)','unit_cost numeric(14,4)','balance_after numeric(12,3)','ref_type text ?','ref_id uuid ?','reason text ?','user_id uuid >users','at timestamptz']],
+['inv','inventory_counts','v2','Conteos físicos y su cierre.',['location_id uuid >locations','status text','started_at timestamptz','closed_at timestamptz ?','user_id uuid >users']],
+['inv','inventory_count_items','v2','Esperado contra contado.',['count_id uuid >inventory_counts PK','variant_id uuid >product_variants PK','expected numeric(12,3)','counted numeric(12,3) ?']],
+['inv','stock_transfers','p3','Traslados entre sedes.',['from_location_id uuid >locations','to_location_id uuid >locations','status text','sent_at timestamptz ?','received_at timestamptz ?']],
+['inv','lots','p3','Lotes y vencimiento (alimentos, cosmética).',['variant_id uuid >product_variants','code text','expires_at date ?']],
+['inv','serial_numbers','p3','Seriales (electrónica, relojes).',['variant_id uuid >product_variants','serial text UQ','status text','sale_item_id uuid >sale_items ?']],
+
+['cli','customers','v1','Con documento y cupo de crédito.',['doc_type text','doc_number text UQ','name text','email citext ?','phone text ?','birthday date ?','credit_limit numeric(14,2)','credit_days smallint','credit_status text','balance numeric(14,2)','data_consent_at timestamptz ?','notes text ?']],
+['cli','customer_addresses','v2','Varias direcciones (envíos web).',['customer_id uuid >customers','label text','address text','city text','is_default bool']],
+['cli','store_credits','v1','Saldo a favor por devoluciones.',['customer_id uuid >customers','return_id uuid >returns ?','amount numeric(14,2)','remaining numeric(14,2)','expires_at date ?']],
+
+['ven','sales','v1','Venta o separado. Estados: draft, reserved, completed, cancelled.',['number text UQ','customer_id uuid >customers ?','location_id uuid >locations','cash_session_id uuid >cash_sessions ?','price_list_id uuid >price_lists ?','status text','payment_terms text','subtotal numeric(14,2)','discount_total numeric(14,2)','tax_total numeric(14,2)','total numeric(14,2)','paid_total numeric(14,2)','balance numeric(14,2)','due_date date ?','notes text ?','sold_by uuid >users','sold_at timestamptz']],
+['ven','sale_items','v1','Línea con foto de precio, costo e impuesto.',['sale_id uuid >sales','variant_id uuid >product_variants','sku text','name text','quantity numeric(12,3)','unit_price numeric(14,2)','unit_cost numeric(14,4)','discount numeric(14,2)','promotion_id uuid >promotions ?','tax_rate numeric(5,2)','tax_amount numeric(14,2)','line_total numeric(14,2)']],
+['ven','installments','v1','Plan de cuotas opcional de una venta a crédito.',['sale_id uuid >sales','number smallint','due_date date','amount numeric(14,2)','paid_amount numeric(14,2)','status text']],
+['ven','payments','v1','Cada pago o abono que entra.',['customer_id uuid >customers ?','method_id uuid >payment_methods','cash_session_id uuid >cash_sessions ?','amount numeric(14,2)','reference text ?','status text','received_by uuid >users','received_at timestamptz']],
+['ven','payment_allocations','v1','Reparte un pago entre ventas.',['payment_id uuid >payments PK','sale_id uuid >sales PK','amount numeric(14,2)']],
+['ven','returns','v1','Cambios y devoluciones parciales.',['number text UQ','sale_id uuid >sales','customer_id uuid >customers ?','reason text','refund_type text','total numeric(14,2)','processed_by uuid >users','processed_at timestamptz']],
+['ven','return_items','v1','Qué se devolvió y si vuelve al stock.',['return_id uuid >returns','sale_item_id uuid >sale_items','quantity numeric(12,3)','restock bool','amount numeric(14,2)']],
+
+['caj','cash_registers','v1','Cajas físicas del local.',['location_id uuid >locations','name text','is_active bool']],
+['caj','cash_sessions','v1','Apertura, cierre y arqueo.',['register_id uuid >cash_registers','opened_by uuid >users','opened_at timestamptz','opening_amount numeric(14,2)','closed_by uuid >users ?','closed_at timestamptz ?','expected_amount numeric(14,2) ?','counted_amount numeric(14,2) ?','status text']],
+['caj','cash_movements','v1','Entradas y salidas que no son ventas.',['session_id uuid >cash_sessions','type text','amount numeric(14,2)','reason text','expense_id uuid >expenses ?','user_id uuid >users','at timestamptz']],
+['caj','expense_categories','v2','Arriendo, servicios, nómina…',['name text UQ']],
+['caj','expenses','v2','Gastos para la utilidad neta.',['category_id uuid >expense_categories','amount numeric(14,2)','method_id uuid >payment_methods','cash_session_id uuid >cash_sessions ?','description text','receipt_url text ?','paid_at timestamptz']],
+
+['com','suppliers','v1','Ya existe hoy; se amplía.',['doc_type text ?','doc_number text ?','name text','contact_name text ?','email citext ?','phone text ?','website text ?','address text ?','city text ?','payment_terms_days smallint','is_active bool']],
+['com','product_suppliers','v2','Qué variante compra a quién y a cuánto.',['variant_id uuid >product_variants PK','supplier_id uuid >suppliers PK','supplier_sku text ?','last_cost numeric(14,4)','is_preferred bool']],
+['com','purchases','v2','Órdenes de compra y recepción.',['number text UQ','supplier_id uuid >suppliers','location_id uuid >locations','status text','supplier_invoice text ?','subtotal numeric(14,2)','tax_total numeric(14,2)','total numeric(14,2)','paid_total numeric(14,2)','balance numeric(14,2)','due_date date ?','ordered_at timestamptz','received_at timestamptz ?']],
+['com','purchase_items','v2','Al recibir suben stock y recalculan costo.',['purchase_id uuid >purchases','variant_id uuid >product_variants','uom_id uuid >units_of_measure','quantity numeric(12,3)','received_qty numeric(12,3)','unit_cost numeric(14,4)','tax_rate numeric(5,2)','line_total numeric(14,2)']],
+['com','supplier_payments','v2','Cuentas por pagar.',['supplier_id uuid >suppliers','purchase_id uuid >purchases ?','method_id uuid >payment_methods','cash_session_id uuid >cash_sessions ?','amount numeric(14,2)','paid_at timestamptz']],
+
+['web','web_orders','p3','Pedidos de la web pública (o por WhatsApp); reservan stock.',['number text UQ','customer_id uuid >customers ?','contact_name text','contact_phone text','status text','total numeric(14,2)','sale_id uuid >sales ?','created_at timestamptz']],
+['web','web_order_items','p3','',['web_order_id uuid >web_orders','variant_id uuid >product_variants','quantity numeric(12,3)','unit_price numeric(14,2)']],
+['web','e_invoices','p3','Factura electrónica DIAN, cuando haga falta.',['sale_id uuid >sales UQ','resolution text','cufe text UQ','status text','xml_url text ?','sent_at timestamptz ?']]
+];
+const M = {seg:['Seguridad','Login JWT, roles y permisos.'],cfg:['Configuración','Datos del negocio, consecutivos, sedes, impuestos y medios de pago.'],cat:['Catálogo','Producto genérico con variantes, atributos, kits, unidades, fotos y precios.'],inv:['Inventario','Stock por sede, kardex y conteos.'],cli:['Clientes','Documento, cupo de crédito y saldo a favor.'],ven:['Ventas y cartera','Ventas, separados, cuotas, abonos y devoluciones.'],caj:['Caja y gastos','Turnos de caja, arqueo y gastos.'],com:['Compras','Proveedores, órdenes de compra y cuentas por pagar.'],web:['Web pública y futuro','Lo que llega con la tienda en línea y la facturación.']};
+const PH = {v1:'v1',v2:'v2',p3:'Futuro'};
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parse = c => { const p=c.split(' '); const o={n:p[0],t:p[1],ref:null,pk:false,uq:false,opt:false}; p.slice(2).forEach(x=>{ if(x[0]==='>')o.ref=x.slice(1); else if(x==='PK')o.pk=true; else if(x==='UQ')o.uq=true; else if(x==='?')o.opt=true; }); return o; };
+
+const counts = {v1:0,v2:0,p3:0}; T.forEach(t=>counts[t[2]]++);
+const rels = T.reduce((a,t)=>a+t[4].filter(c=>c.includes(' >')).length,0);
+document.getElementById('facts').innerHTML = [
+  ['hot',counts.v1,'tablas en v1 para operar el local'],['',counts.v2,'tablas en v2 de control y crecimiento'],['',counts.p3,'tablas a futuro'],['',rels,'llaves foráneas'],['',Object.keys(M).length,'módulos']
+].map(([c,n,l])=>`<div class="${c}"><b>${n}</b><span>${l}</span></div>`).join('');
+
+document.getElementById('mods').innerHTML = Object.entries(M).map(([k,[n]])=>`<a href="#m-${k}">${esc(n)}</a>`).join('');
+
+document.getElementById('tables').innerHTML = Object.entries(M).map(([k,[n,d]])=>{
+  const rows = T.filter(t=>t[0]===k).map(([,name,ph,desc,cols])=>{
+    const li = cols.map(parse).map(c=>`<li class="${c.pk?'pk':''}"><span>${esc(c.n)}${c.pk?'<span class="k">PK</span>':''}${c.uq?'<span class="k">UQ</span>':''}</span><span class="ty">${c.ref?`→ <a href="#t-${esc(c.ref)}">${esc(c.ref)}</a>`:esc(c.t)}${c.opt?' ?':''}</span></li>`).join('');
+    return `<article class="tb ${ph}" id="t-${name}" data-ph="${ph}" data-s="${esc((name+' '+desc+' '+cols.join(' ')).toLowerCase())}"><header><h3>${name}</h3><span class="tag ${ph}">${PH[ph]}</span></header>${desc?`<p class="d">${esc(desc)}</p>`:''}<ul>${li}</ul></article>`;
+  }).join('');
+  return `<section class="mod" id="m-${k}" data-m><h2>${esc(n)}</h2><p>${esc(d)}</p><div class="grid">${rows}</div></section>`;
+}).join('');
+
+let phase='all', q='';
+const apply = () => {
+  let shown=0;
+  document.querySelectorAll('.tb').forEach(el=>{ const ok=(phase==='all'||el.dataset.ph===phase)&&(!q||el.dataset.s.includes(q)); el.hidden=!ok; if(ok)shown++; });
+  document.querySelectorAll('section[data-m]').forEach(s=>s.hidden=!s.querySelector('.tb:not([hidden])'));
+  document.getElementById('empty').style.display = shown?'none':'block';
+};
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{ phase=b.dataset.f; document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)); apply(); }));
+document.getElementById('q').addEventListener('input',e=>{ q=e.target.value.trim().toLowerCase(); apply(); });
+document.getElementById('tables').addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#t-"]'); if(!a)return;
+  const el=document.getElementById(a.getAttribute('href').slice(1)); if(!el)return;
+  if(el.hidden){ phase='all'; q=''; document.getElementById('q').value=''; document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all')); apply(); }
+  el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),1400);
+});
+addEventListener('claude:export',e=>e.detail.setRows('#tables',T.map(([m,n,p,d,c])=>({'Módulo':M[m][0],'Tabla':n,'Fase':PH[p],'Descripción':d,'Columnas':c.join(', ')}))));
+}
+</script>
+</body>
+</html>
