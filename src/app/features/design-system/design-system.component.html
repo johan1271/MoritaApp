@@ -35,7 +35,8 @@
       <ui-field label="Obligatorio" [required]="true" [control]="name"><ui-input [formControl]="name" /></ui-field>
       <ui-field label="Número" [control]="price"><ui-number [formControl]="price" /></ui-field>
       <ui-field label="Lista"><ui-select [options]="options" [value]="option()" (valueChange)="option.set($event)" /></ui-field>
-      <ui-field label="Fecha"><ui-input type="date" value="2026-01-15" /></ui-field>
+      <ui-field label="Fecha" hint="Escríbela o elígela en el calendario"><ui-date value="2026-01-15" /></ui-field>
+      <ui-field label="Fecha con límites" [control]="date"><ui-date min="2026-01-10" max="2026-02-20" [formControl]="date" /></ui-field>
       <ui-field label="Contraseña"><ui-input type="password" value="secreto" /></ui-field>
       <ui-field label="Desactivado"><ui-input [formControl]="off" /></ui-field>
       <ui-field class="wide" label="Varias líneas"><ui-input [rows]="2" /></ui-field>

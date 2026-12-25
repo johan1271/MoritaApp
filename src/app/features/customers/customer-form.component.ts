@@ -4,7 +4,7 @@ import { Customer } from '@core/models/customer';
 import { DOC_TYPES } from '@core/models/supplier';
 import { apiErrorMessage } from '@core/services/api-error';
 import { ApiService } from '@core/services/api.service';
-import { toBody } from '@core/services/form-values';
+import { localDate, toBody } from '@core/services/form-values';
 import { UI } from '@ui';
 
 @Component({
@@ -14,6 +14,7 @@ import { UI } from '@ui';
   templateUrl: './customer-form.component.html'
 })
 export class CustomerFormComponent implements OnInit {
+  readonly today = localDate();
   readonly docTypes = DOC_TYPES.map((type) => ({ value: type, label: type }));
   readonly creditStatuses = [
     { value: 'active', label: 'Activo' },

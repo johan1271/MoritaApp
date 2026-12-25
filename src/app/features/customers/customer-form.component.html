@@ -17,7 +17,7 @@
       <ui-field label="Correo" [control]="form.controls.email">
         <ui-input type="email" formControlName="email" />
       </ui-field>
-      <ui-field label="Cumpleaños"><ui-input type="date" formControlName="birthday" /></ui-field>
+      <ui-field label="Cumpleaños"><ui-date [max]="today" formControlName="birthday" /></ui-field>
       <ui-field label="Cupo para fiarle" hint="Lo máximo que puede deber. 0 = no se le fía" [control]="form.controls.creditLimit">
         <ui-number formControlName="creditLimit" />
       </ui-field>

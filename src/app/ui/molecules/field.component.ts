@@ -39,6 +39,9 @@ export class FieldComponent {
     if (e['maxlength']) return `Máximo ${e['maxlength'].requiredLength} caracteres`;
     if (e['min']) return `El valor mínimo es ${e['min'].min}`;
     if (e['max']) return `El valor máximo es ${e['max'].max}`;
+    if (e['date']) return 'Escribe la fecha como dd/mm/aaaa';
+    if (e['minDate']) return `Desde el ${e['minDate'].min}`;
+    if (e['maxDate']) return `Hasta el ${e['maxDate'].max}`;
     if (e['email']) return 'Correo inválido';
     return 'Revisa este dato';
   }
