@@ -10,6 +10,7 @@ import { LinkComponent } from './atoms/link.component';
 import { NumberInputComponent } from './atoms/number-input.component';
 import { SelectComponent } from './atoms/select.component';
 import { ActionsComponent } from './molecules/actions.component';
+import { DateComponent } from './molecules/date.component';
 import { DisclosureComponent } from './molecules/disclosure.component';
 import { EmptyComponent } from './molecules/empty.component';
 import { FieldComponent } from './molecules/field.component';
@@ -35,6 +36,7 @@ export * from './atoms/link.component';
 export * from './atoms/number-input.component';
 export * from './atoms/select.component';
 export * from './molecules/actions.component';
+export * from './molecules/date.component';
 export * from './molecules/disclosure.component';
 export * from './molecules/empty.component';
 export * from './molecules/field.component';
@@ -56,8 +58,8 @@ export const UI = [
   // Átomos
   BadgeComponent, ButtonComponent, CheckboxComponent, InputComponent, LinkComponent, NumberInputComponent, SelectComponent,
   // Moléculas
-  ActionsComponent, DisclosureComponent, EmptyComponent, FieldComponent, ItemComponent, MetricComponent, MetricsComponent, NavTabsComponent,
-  NoticeComponent, PaginationComponent, PanelComponent, SearchBoxComponent, TabsComponent, ThumbnailComponent,
+  ActionsComponent, DateComponent, DisclosureComponent, EmptyComponent, FieldComponent, ItemComponent, MetricComponent, MetricsComponent,
+  NavTabsComponent, NoticeComponent, PaginationComponent, PanelComponent, SearchBoxComponent, TabsComponent, ThumbnailComponent,
   // Organismos
   ConfirmModalComponent, ImageSelectorComponent, ModalComponent, PageComponent, TableComponent,
 ] as const;

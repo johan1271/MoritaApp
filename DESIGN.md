@@ -11,7 +11,7 @@ Atomic Design simplificado. Cada nivel usa solo los de arriba:
 | --- | --- | --- |
 | Tokens | `src/styles/_tokens.scss` | Colores, letra, espacios, radios |
 | Átomos | `ui/atoms` | `ui-button`, `ui-input`, `ui-number`, `ui-select`, `ui-checkbox`, `ui-badge`, `a[uiLink]` |
-| Moléculas | `ui/molecules` | `ui-field`, `ui-notice`, `ui-panel`, `ui-metrics`, `ui-tabs`, `ui-nav-tabs`, `ui-search-box`, `ui-pagination`, `ui-empty`, `ui-actions`, `ui-item`, `ui-thumbnail`, `ui-disclosure` |
+| Moléculas | `ui/molecules` | `ui-field`, `ui-date`, `ui-notice`, `ui-panel`, `ui-metrics`, `ui-tabs`, `ui-nav-tabs`, `ui-search-box`, `ui-pagination`, `ui-empty`, `ui-actions`, `ui-item`, `ui-thumbnail`, `ui-disclosure` |
 | Organismos | `ui/organisms` | `ui-page`, `ui-table`, `ui-modal`, `ui-confirm-modal`, `ui-image-selector` |
 | Negocio | `shared/components` | Lo que sabe de productos, caja o permisos: buscador de productos, menú, gráfica… |
 | Pantallas | `features` | Juntan lo anterior |
@@ -37,6 +37,9 @@ import { UI } from '@ui';
 
 Los campos sirven con formularios reactivos, con `ngModel` o con `[value]`. Avisan con cada tecla en
 `(valueChange)` y al terminar de escribir en `(committed)`.
+
+`ui-date` entrega `AAAA-MM-DD`, o `''` si está vacía, como el campo de fecha del navegador. Se ajusta con
+`min`, `max`, `clearable`, `weekStart` y `placeholder`.
 
 ## Color
 

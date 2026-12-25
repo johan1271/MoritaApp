@@ -3,7 +3,7 @@ import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Eye, EyeOff, LucideAngularModule } from 'lucide-angular';
 import { TextControl } from './text-control';
 
-/** Campo de texto, correo, teléfono, fecha o contraseña. Con `rows` es de varias líneas. */
+/** Campo de texto, correo, teléfono o contraseña. Con `rows` es de varias líneas. */
 @Component({
   selector: 'ui-input',
   standalone: true,
@@ -33,7 +33,7 @@ import { TextControl } from './text-control';
         <input
           #field
           class="control" [type]="type() === 'password' && visible() ? 'text' : type()" [value]="text()" [disabled]="isDisabled()"
-          [placeholder]="placeholder()" [attr.maxlength]="maxlength()" [attr.min]="min()" [attr.autocomplete]="autocomplete()"
+          [placeholder]="placeholder()" [attr.maxlength]="maxlength()" [attr.autocomplete]="autocomplete()"
           [attr.aria-label]="ariaLabel() || null"
           (input)="write($event)" (change)="committed.emit(field.value)" (blur)="leave()"
         />
@@ -50,13 +50,11 @@ export class InputComponent extends TextControl<string | null> {
   readonly Eye = Eye;
   readonly EyeOff = EyeOff;
 
-  type = input<'text' | 'email' | 'tel' | 'url' | 'password' | 'search' | 'date'>('text');
+  type = input<'text' | 'email' | 'tel' | 'url' | 'password' | 'search'>('text');
   value = input<string | undefined>();
   placeholder = input<string>('');
   rows = input<number>(0);
   maxlength = input<number | string | null>(null);
-  /** Fecha más temprana, en los de tipo fecha. */
-  min = input<string | null>(null);
   autocomplete = input<string | null>(null);
   /** Con cada tecla. */
   valueChange = output<string>();

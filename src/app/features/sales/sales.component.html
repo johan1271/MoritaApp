@@ -3,8 +3,8 @@
 
   <div class="filters">
     <ui-search-box placeholder="Número de venta" [value]="q()" (searchChange)="q.set($event); list.search()" />
-    <ui-field label="Desde"><ui-input type="date" [value]="from()" (committed)="set(from, $event)" /></ui-field>
-    <ui-field label="Hasta"><ui-input type="date" [value]="to()" (committed)="set(to, $event)" /></ui-field>
+    <ui-field label="Desde"><ui-date [value]="from()" (committed)="set(from, $event)" /></ui-field>
+    <ui-field label="Hasta"><ui-date [value]="to()" (committed)="set(to, $event)" /></ui-field>
     <ui-field label="Estado">
       <ui-select [options]="statuses" [value]="status()" (valueChange)="set(status, $event)" />
     </ui-field>

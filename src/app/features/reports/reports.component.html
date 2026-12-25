@@ -4,8 +4,8 @@
 
   @if (tab() === 'sales' || tab() === 'products') {
     <div class="filters">
-      <ui-field label="Desde"><ui-input type="date" [value]="from()" (committed)="setDate(from, $event)" /></ui-field>
-      <ui-field label="Hasta"><ui-input type="date" [value]="to()" (committed)="setDate(to, $event)" /></ui-field>
+      <ui-field label="Desde"><ui-date [clearable]="false" [value]="from()" (committed)="setDate(from, $event)" /></ui-field>
+      <ui-field label="Hasta"><ui-date [clearable]="false" [value]="to()" (committed)="setDate(to, $event)" /></ui-field>
       @for (p of presets; track p.label) {<ui-button variant="link" (clicked)="preset(p.range())">{{ p.label }}</ui-button>}
       @if (tab() === 'products') {
         <ui-field label="Ordenar por">

@@ -50,7 +50,7 @@
   } @else {
     <div class="filters">
       <ui-field label="Vencen hasta">
-        <ui-input type="date" [value]="until()" (committed)="until.set($event); due.load(1)" />
+        <ui-date [value]="until()" (committed)="until.set($event); due.load(1)" />
       </ui-field>
       @if (due.response(); as res) {
         <p class="muted">{{ res.total }} cuotas · <strong>{{ res.amount | money }}</strong> por cobrar</p>

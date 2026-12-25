@@ -37,7 +37,7 @@
               <ui-select [options]="frequencies" [value]="frequency()" (valueChange)="setFrequency($event)" />
             </ui-field>
             <ui-field label="Primera cuota">
-              <ui-input type="date" [min]="today" [value]="firstDue()" (committed)="firstDue.set($event || firstDue())" />
+              <ui-date [clearable]="false" [min]="today" [value]="firstDue()" (committed)="firstDue.set($event)" />
             </ui-field>
             <div class="pair">
               <ui-field label="Recargo">

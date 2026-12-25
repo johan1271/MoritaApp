@@ -11,10 +11,12 @@ import { UI } from './index';
       <ui-field label="Precio" [control]="form.controls.price"><ui-number [max]="10" formControlName="price" /></ui-field>
       <ui-input formControlName="name" />
       <ui-select formControlName="size" [options]="sizes()" />
+      <ui-field label="Nació" [control]="form.controls.born"><ui-date class="born" max="2026-12-20" formControlName="born" /></ui-field>
       <ui-checkbox formControlName="active">Activo</ui-checkbox>
     </form>
     <ui-number class="quantity" [value]="quantity()" (valueChange)="live.set($event)" (committed)="quantity.set(clamp($event))" />
     <ui-number class="typed" [value]="typed()" (valueChange)="typed.set($event ?? 0)" />
+    <ui-date class="due" min="2026-01-10" [clearable]="false" [value]="due()" (committed)="due.set($event)" />
     @if (open()) {<ui-modal heading="Hola" (closed)="open.set(false)"><ui-input class="inside" /></ui-modal>}
   `
 })
@@ -23,12 +25,14 @@ class HostComponent {
     price: new FormControl<number | null>(5, Validators.required),
     name: new FormControl('Ana'),
     size: new FormControl('m'),
+    born: new FormControl(''),
     active: new FormControl(true),
   });
   sizes = signal([{ value: 's', label: 'S' }, { value: 'm', label: 'M' }]);
   quantity = signal(2);
   live = signal<number | null>(null);
   typed = signal(8);
+  due = signal('2026-01-31');
   open = signal(false);
   clamp = (n: number | null) => Math.min(3, Math.max(0, n ?? 0));
 }
@@ -121,6 +125,64 @@ describe('Componentes de ui', () => {
     expect(input.checked).toBeTrue();
     input.click();
     expect(host.form.value.active).toBeFalse();
+  });
+
+  it('ui-date pone las barras, entrega AAAA-MM-DD y explica los errores', () => {
+    const input = get('.born input');
+    const born = host.form.controls.born;
+    const message = () => {
+      input.dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+      return get('ui-field:has(.born) small')?.textContent ?? '';
+    };
+    type(input, '29022');
+    expect([input.value, born.value, born.hasError('date')]).toEqual(['29/02/2', '', true]);
+    type(input, '29022024');
+    expect([input.value, born.value, born.valid]).toEqual(['29/02/2024', '2024-02-29', true]);
+    type(input, '29/02/2023');
+    expect([born.value, message()]).toEqual(['', 'Escribe la fecha como dd/mm/aaaa']);
+    type(input, '21/12/2026');
+    expect([born.value, message()]).toEqual(['2026-12-21', 'Hasta el 20/12/2026']);
+    type(input, '5/1/90', true);
+    expect([input.value, born.value]).toEqual(['05/01/1990', '1990-01-05']);
+    type(input, '');
+    expect([born.value, born.valid]).toEqual(['', true]);
+  });
+
+  it('ui-date sin formulario vuelve a la fecha anterior si la escrita no sirve', () => {
+    const input = get('.due input');
+    for (const bad of ['09/01/2026', '31/02/2026', '12', '']) {
+      type(input, bad, true);
+      expect([host.due(), input.value]).toEqual(['2026-01-31', '31/01/2026']);
+    }
+    type(input, '2026-03-02', true);
+    expect(host.due()).toBe('2026-03-02');
+  });
+
+  it('ui-date se maneja con el teclado y respeta el mínimo', async () => {
+    const settle = async () => {
+      fixture.detectChanges();
+      await new Promise((r) => setTimeout(r, 50));
+      fixture.detectChanges();
+    };
+    const key = async (key: string) => {
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      await settle();
+      return document.activeElement!.getAttribute('aria-label');
+    };
+    get('.due .open').focus();
+    get('.due .open').click();
+    await settle();
+    expect(document.activeElement!.getAttribute('aria-label')).toContain('31 de enero de 2026');
+    expect(await key('PageDown')).toContain('28 de febrero');
+    expect(await key('ArrowRight')).toContain('1 de marzo');
+    expect(await key('Home')).toContain('lunes, 23 de febrero');
+    await key('PageUp');
+    expect(await key('PageUp')).toContain('10 de enero');
+    (document.activeElement as HTMLElement).click();
+    await settle();
+    expect(document.activeElement).toBe(get('.due .open'));
+    expect([host.due(), get('.due input').value, get('.due table')]).toEqual(['2026-01-10', '10/01/2026', null as never]);
   });
 
   it('ui-modal abre con el foco en el primer campo y se cierra con Escape', () => {

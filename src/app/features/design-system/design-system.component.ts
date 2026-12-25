@@ -45,10 +45,12 @@ export class DesignSystemComponent {
   confirm = signal(false);
   name = new FormControl('', Validators.required);
   price = new FormControl<number | null>(-5);
+  date = new FormControl('2026-01-05');
   off = new FormControl({ value: 'No se puede cambiar', disabled: true });
 
   constructor() {
     this.name.markAsTouched();
     this.price.markAsTouched();
+    this.date.markAsTouched();
   }
 }
