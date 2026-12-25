@@ -1,0 +1,22 @@
+// Lo que se despliega bajo un campo: listas y calendario. Va en la capa superior del navegador (`popover`),
+// así ninguna tabla ni ventana lo recorta. Sin anclaje en el navegador, sale centrado en la pantalla.
+.popover {
+  max-width: calc(100vw - 2 * var(--space-2));
+  max-height: calc(100dvh - 2 * var(--space-2));
+  margin: auto;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--neutral-300) transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+
+  @supports (position-area: bottom) {
+    inset: auto;
+    margin: var(--space-1) 0;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}

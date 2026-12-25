@@ -33,7 +33,7 @@ export class ModalComponent implements OnDestroy {
     afterNextRender(() => {
       const dialog = this.dialog().nativeElement;
       dialog.showModal();
-      dialog.querySelector<HTMLElement>('.body :is(input:not([type=file]), select, textarea)')?.focus();
+      dialog.querySelector<HTMLElement>('.body :is(input:not([type=file]), [role=combobox], textarea)')?.focus();
     });
   }
 

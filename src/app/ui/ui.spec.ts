@@ -47,6 +47,11 @@ describe('Componentes de ui', () => {
     if (done) input.dispatchEvent(new Event('change'));
     fixture.detectChanges();
   };
+  const settle = async () => {
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 50));
+    fixture.detectChanges();
+  };
 
   beforeEach(() => {
     fixture = TestBed.createComponent(HostComponent);
@@ -104,20 +109,42 @@ describe('Componentes de ui', () => {
     expect(input.value).toBe('Ana');
   });
 
-  it('ui-select conserva la elección cuando cambian las opciones y entrega el valor original', () => {
-    const select = get<HTMLSelectElement>('ui-select select');
-    host.sizes.set([{ value: 'l', label: 'L' }, { value: 's', label: 'S' }, { value: 'm', label: 'M' }]);
-    fixture.detectChanges();
-    expect(select.selectedOptions[0].text).toBe('M');
-    select.selectedIndex = 0;
-    select.dispatchEvent(new Event('change'));
-    expect(host.form.value.size).toBe('l');
+  it('ui-select conserva la elección cuando cambian las opciones y entrega el valor original', async () => {
+    const select = get<HTMLButtonElement>('ui-select button');
+    host.sizes.set([{ value: 'l', label: 'Largo' }, { value: 's', label: 'Único' }, { value: 'm', label: 'Mediano' }]);
+    await settle();
+    expect(select.innerText).toContain('Mediano');
+    select.click();
+    await settle();
+    expect(get('ui-select [aria-selected=true]').textContent).toContain('Mediano');
+    get('ui-select [role=option]').click();
+    await settle();
+    expect([host.form.value.size, select.getAttribute('aria-expanded'), get('ui-select [role=option]')]).toEqual(['l', 'false', null as never]);
+  });
+
+  it('ui-select se maneja con el teclado y busca sin tildes', async () => {
+    const select = get<HTMLButtonElement>('ui-select button');
+    host.sizes.set([{ value: 's', label: 'Sin talla' }, { value: 'm', label: 'Mediana' }, { value: 'u', label: 'Única' }]);
+    await settle();
+    const key = async (key: string) => {
+      select.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      await settle();
+      return document.getElementById(select.getAttribute('aria-activedescendant') ?? '')?.textContent?.trim();
+    };
+    expect(await key('ArrowDown')).toBe('Mediana');
+    expect(await key('End')).toBe('Única');
+    expect(await key('ArrowDown')).toBe('Única');
+    expect(await key('Home')).toBe('Sin talla');
+    expect(await key('u')).toBe('Única');
+    expect(host.form.value.size).toBe('m');
+    await key('Enter');
+    expect([host.form.value.size, select.getAttribute('aria-expanded')]).toEqual(['u', 'false']);
   });
 
   it('el formulario desactiva los campos', () => {
     host.form.disable();
     fixture.detectChanges();
-    expect(['ui-number input', 'ui-input input', 'ui-select select', 'ui-checkbox input'].every((css) => get(css).disabled)).toBeTrue();
+    expect(['ui-number input', 'ui-input input', 'ui-select button', 'ui-checkbox input'].every((css) => get(css).disabled)).toBeTrue();
   });
 
   it('ui-checkbox marca y desmarca', () => {
@@ -160,11 +187,6 @@ describe('Componentes de ui', () => {
   });
 
   it('ui-date se maneja con el teclado y respeta el mínimo', async () => {
-    const settle = async () => {
-      fixture.detectChanges();
-      await new Promise((r) => setTimeout(r, 50));
-      fixture.detectChanges();
-    };
     const key = async (key: string) => {
       document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
       await settle();
