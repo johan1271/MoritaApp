@@ -1,20 +1,21 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RegisterService } from '@core/services/register.service';
+import { UI } from '@ui';
 
 /** Avisa si la caja de este equipo está cerrada: sin caja abierta no se cobra ni se devuelve. */
 @Component({
   selector: 'app-register-notice',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, UI],
   template: `
     @if (registers.current(); as r) {
       @if (registers.isOpen()) {
         <p class="muted">Caja: {{ r.name }}</p>
       } @else {
-        <p class="notice notice--warn">
-          {{ r.name }} está cerrada. <a class="link" routerLink="/cash">Ábrela</a> para poder cobrar.
-        </p>
+        <ui-notice tone="warn">
+          {{ r.name }} está cerrada. <a uiLink routerLink="/cash">Ábrela</a> para poder cobrar.
+        </ui-notice>
       }
     }
   `

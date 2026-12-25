@@ -5,18 +5,20 @@ import { DOC_TYPES } from '@core/models/supplier';
 import { apiErrorMessage } from '@core/services/api-error';
 import { ApiService } from '@core/services/api.service';
 import { toBody } from '@core/services/form-values';
-import { ButtonComponent } from '@shared/components/button/button.component';
-import { FieldComponent } from '@shared/components/field/field.component';
-import { ModalComponent } from '@shared/components/modal/modal.component';
+import { UI } from '@ui';
 
 @Component({
   selector: 'app-customer-form',
   standalone: true,
-  imports: [ReactiveFormsModule, ButtonComponent, FieldComponent, ModalComponent],
+  imports: [ReactiveFormsModule, UI],
   templateUrl: './customer-form.component.html'
 })
 export class CustomerFormComponent implements OnInit {
-  readonly docTypes = DOC_TYPES;
+  readonly docTypes = DOC_TYPES.map((type) => ({ value: type, label: type }));
+  readonly creditStatuses = [
+    { value: 'active', label: 'Activo' },
+    { value: 'blocked', label: 'Bloqueado: no se le fía más' },
+  ];
   private api = inject(ApiService);
   private fb = inject(NonNullableFormBuilder);
 

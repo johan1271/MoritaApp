@@ -1,70 +1,34 @@
-import { Component, input, output, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, input, output, signal } from '@angular/core';
+import { Ban, SquarePen } from 'lucide-angular';
 import { Category } from '@core/models';
-import { TableActionsComponent } from '@shared/components/table-actions/table-actions.component';
-import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
-import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
-import { StatusBadgeComponent } from '@shared/components/status-badge/status-badge.component';
-import { Image, LucideAngularModule } from 'lucide-angular';
+import { UI } from '@ui';
 
-/**
- * Presentational Component - Category List
- */
 @Component({
   selector: 'app-category-list',
   standalone: true,
-  imports: [CommonModule, TableActionsComponent, EmptyStateComponent, PaginationComponent, ImagePreviewComponent, StatusBadgeComponent, LucideAngularModule],
+  imports: [ImagePreviewComponent, UI],
+  host: { class: 'stack' },
   templateUrl: './category-list.component.html',
-  styleUrl: './category-list.component.scss'
+  styles: `
+    .category { display: flex; align-items: center; gap: var(--space-3); min-width: 160px; }
+    b { font-weight: 600; }
+  `
 })
 export class CategoryListComponent {
-  // Icons
-  readonly ImageIcon = Image;
+  readonly Edit = SquarePen;
+  readonly Deactivate = Ban;
+  readonly pageSize = 10;
 
   categories = input.required<Category[]>();
   canManage = input<boolean>(true);
-  
+  emptyText = input<string>('No hay categorías.');
   edit = output<Category>();
   delete = output<string>();
 
-  // Image preview
-  showImagePreview = signal(false);
-  previewImageUrl = signal('');
-  previewImageAlt = signal('');
-
-  // Pagination
-  currentPage = signal(1);
-  itemsPerPage = signal(10);
-
-  // Paginated categories
-  paginatedCategories = computed(() => {
-    const start = (this.currentPage() - 1) * this.itemsPerPage();
-    const end = start + this.itemsPerPage();
-    return this.categories().slice(start, end);
-  });
-
-  onPageChange(page: number) {
-    this.currentPage.set(page);
-  }
-
-  onImageClick(category: Category) {
-    if (category.imageUrl) {
-      this.previewImageUrl.set(category.imageUrl);
-      this.previewImageAlt.set(category.name);
-      this.showImagePreview.set(true);
-    }
-  }
-
-  onClosePreview() {
-    this.showImagePreview.set(false);
-  }
-
-  onEdit(category: Category) {
-    this.edit.emit(category);
-  }
-
-  onDelete(id: string) {
-    this.delete.emit(id);
-  }
+  preview = signal<Category | null>(null);
+  wanted = signal(1);
+  /** Al filtrar puede haber menos páginas que la que se estaba viendo. */
+  page = computed(() => Math.max(1, Math.min(this.wanted(), Math.ceil(this.categories().length / this.pageSize))));
+  pageItems = computed(() => this.categories().slice((this.page() - 1) * this.pageSize, this.page() * this.pageSize));
 }

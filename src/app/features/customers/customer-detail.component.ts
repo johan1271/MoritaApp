@@ -6,16 +6,16 @@ import { apiErrorMessage } from '@core/services/api-error';
 import { ApiService } from '@core/services/api.service';
 import { AuthService } from '@core/services/auth.service';
 import { RegisterService } from '@core/services/register.service';
-import { ButtonComponent } from '@shared/components/button/button.component';
 import { ReasonModalComponent } from '@shared/components/reason-modal/reason-modal.component';
 import { MoneyPipe, formatMoney } from '@shared/pipes/money.pipe';
+import { UI } from '@ui';
 import { CollectFormComponent } from './collect-form.component';
 import { CustomerFormComponent } from './customer-form.component';
 
 @Component({
   selector: 'app-customer-detail',
   standalone: true,
-  imports: [DatePipe, RouterLink, ButtonComponent, ReasonModalComponent, MoneyPipe, CollectFormComponent, CustomerFormComponent],
+  imports: [DatePipe, RouterLink, ReasonModalComponent, MoneyPipe, CollectFormComponent, CustomerFormComponent, UI],
   templateUrl: './customer-detail.component.html'
 })
 export class CustomerDetailComponent implements OnInit {

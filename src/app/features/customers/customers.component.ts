@@ -7,11 +7,8 @@ import { ApiService, Page } from '@core/services/api.service';
 import { AuthService } from '@core/services/auth.service';
 import { localDate } from '@core/services/form-values';
 import { PagedList } from '@core/services/paged-list';
-import { ButtonComponent } from '@shared/components/button/button.component';
-import { FieldComponent } from '@shared/components/field/field.component';
-import { PaginationComponent } from '@shared/components/pagination/pagination.component';
-import { SearchBoxComponent } from '@shared/components/search-box/search-box.component';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
+import { UI } from '@ui';
 import { CustomerFormComponent } from './customer-form.component';
 
 type DuePage = Page<DueInstallment> & { amount: string };
@@ -19,7 +16,7 @@ type DuePage = Page<DueInstallment> & { amount: string };
 @Component({
   selector: 'app-customers',
   standalone: true,
-  imports: [DatePipe, RouterLink, ButtonComponent, FieldComponent, PaginationComponent, SearchBoxComponent, MoneyPipe, CustomerFormComponent],
+  imports: [DatePipe, RouterLink, MoneyPipe, CustomerFormComponent, UI],
   templateUrl: './customers.component.html'
 })
 export class CustomersComponent {
@@ -29,6 +26,10 @@ export class CustomersComponent {
   private router = inject(Router);
 
   canManage = computed(() => this.auth.can('customers.manage'));
+  readonly views = [
+    { value: 'all' as const, label: 'Todos' },
+    { value: 'due' as const, label: 'Cuotas por cobrar' },
+  ];
   tab = signal<'all' | 'due'>('all');
   creating = signal(false);
 

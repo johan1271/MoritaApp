@@ -7,11 +7,8 @@ import { ApiService, Page } from '@core/services/api.service';
 import { AuthService } from '@core/services/auth.service';
 import { PagedList } from '@core/services/paged-list';
 import { RegisterService } from '@core/services/register.service';
-import { ButtonComponent } from '@shared/components/button/button.component';
-import { FieldComponent } from '@shared/components/field/field.component';
-import { ModalComponent } from '@shared/components/modal/modal.component';
-import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
+import { UI } from '@ui';
 import { CashSummaryComponent } from './cash-summary.component';
 
 type Action = 'in' | 'out' | 'close';
@@ -19,7 +16,7 @@ type Action = 'in' | 'out' | 'close';
 @Component({
   selector: 'app-cash',
   standalone: true,
-  imports: [DatePipe, FormsModule, MoneyPipe, ButtonComponent, FieldComponent, ModalComponent, PaginationComponent, CashSummaryComponent],
+  imports: [DatePipe, FormsModule, MoneyPipe, CashSummaryComponent, UI],
   templateUrl: './cash.component.html'
 })
 export class CashComponent {
@@ -42,6 +39,13 @@ export class CashComponent {
   saving = signal(false);
   error = signal('');
   message = signal('');
+  views = computed(() => [
+    { value: 'today' as const, label: this.registers.current()?.name ?? 'Caja' },
+    { value: 'history' as const, label: 'Cierres' },
+  ]);
+  registerOptions = computed(() =>
+    this.registers.registers().map((r) => ({ value: r.id, label: r.name + (r.openSessionId ? ' (abierta)' : '') })),
+  );
   amount: number | null = null;
   reason = '';
 

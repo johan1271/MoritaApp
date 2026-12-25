@@ -1,0 +1,61 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.control {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-sm);
+  transition: border-color var(--fast), box-shadow var(--fast);
+  caret-color: var(--action);
+  accent-color: var(--action);
+
+  &::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: var(--neutral-600);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--brand-600);
+    box-shadow: 0 0 0 3px var(--brand-200);
+  }
+
+  &:disabled {
+    border-color: var(--border);
+    background: var(--surface-sunken);
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+}
+
+:host(.ng-invalid.ng-touched) .control {
+  border-color: var(--bad-text);
+
+  &:focus {
+    box-shadow: 0 0 0 3px var(--bad-bg);
+  }
+}
+
+textarea.control {
+  display: block;
+  padding-block: var(--space-2);
+  resize: vertical;
+}
+
+// En el teléfono, menos de 16px hace que iOS acerque la pantalla al escribir.
+@media (max-width: 767px) {
+  .control {
+    font-size: 1rem;
+  }
+}

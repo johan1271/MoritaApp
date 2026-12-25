@@ -29,7 +29,7 @@
       "@shared/*": ["src/app/shared/*"],
       "@features/*": ["src/app/features/*"],
       "@environments/*": ["src/environments/*"],
-      "@styles/*": ["src/styles/*"]
+      "@ui": ["src/app/ui/index.ts"]
     }
   },
   "angularCompilerOptions": {

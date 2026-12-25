@@ -1,24 +1,18 @@
-<div class="page">
-  <header class="page-header">
-    <h1>Vender</h1>
-    <app-register-notice />
-  </header>
+<ui-page heading="Vender">
+  <app-register-notice pageActions />
 
   <div class="sale-layout">
-    <div>
-      <section class="panel">
-        <h2>Productos</h2>
+    <div class="stack">
+      <ui-panel heading="Productos">
         <app-product-picker (picked)="add($event)" />
-      </section>
-      <section class="panel">
-        <h2>En esta venta</h2>
+      </ui-panel>
+      <ui-panel heading="En esta venta">
         <app-cart [(lines)]="lines" [canDiscount]="canDiscount()" />
-      </section>
+      </ui-panel>
     </div>
 
-    <aside>
-      <section class="panel">
-        <h2>Cliente</h2>
+    <aside class="stack">
+      <ui-panel heading="Cliente">
         <app-customer-picker [customer]="customer()" (customerChange)="setCustomer($event)" />
         @if (account(); as a) {
           <p class="muted">
@@ -29,48 +23,35 @@
             @if (+a.storeCredit) {Saldo a favor: {{ a.storeCredit | money }}.}
           </p>
         }
-      </section>
+      </ui-panel>
 
-      <section class="panel">
-        <h2>Pago</h2>
-        <div class="tabs">
-          <button type="button" [class.active]="!credit()" [attr.aria-pressed]="!credit()" (click)="credit.set(false)">De contado</button>
-          <button type="button" [class.active]="credit()" [attr.aria-pressed]="credit()" (click)="credit.set(true)">Fiado</button>
-        </div>
+      <ui-panel heading="Pago">
+        <ui-tabs look="segment" ariaLabel="Forma de pago" [options]="terms" [value]="credit()" (valueChange)="credit.set($event)" />
 
         @if (credit()) {
           <div class="form-grid">
-            <app-field label="Cuotas">
-              <select class="control" (change)="setCount(+value($event))">
-                @for (n of [1, 2, 3, 4, 5, 6]; track n) {<option [value]="n" [selected]="n === count()">{{ n }}</option>}
-              </select>
-            </app-field>
-            <app-field label="Cada">
-              <select class="control" (change)="setFrequency($any(value($event)))">
-                @for (f of frequencies; track f.value) {<option [value]="f.value" [selected]="f.value === frequency()">{{ f.label }}</option>}
-              </select>
-            </app-field>
-            <app-field label="Primera cuota">
-              <input class="control" type="date" [min]="today" [value]="firstDue()" (change)="firstDue.set(value($event) || firstDue())" />
-            </app-field>
-            <app-field label="Recargo">
-              <div class="pair">
-                <input class="control" type="number" min="0" step="any" [value]="surchargeValue()" (input)="surchargeValue.set(positive($event))" />
-                <select class="control" aria-label="Tipo de recargo" (change)="surchargeType.set($any(value($event)))">
-                  <option value="percent" [selected]="surchargeType() === 'percent'">%</option>
-                  <option value="amount" [selected]="surchargeType() === 'amount'">$</option>
-                </select>
-              </div>
-            </app-field>
+            <ui-field label="Cuotas">
+              <ui-select [options]="counts" [value]="count()" (valueChange)="setCount($event)" />
+            </ui-field>
+            <ui-field label="Cada">
+              <ui-select [options]="frequencies" [value]="frequency()" (valueChange)="setFrequency($event)" />
+            </ui-field>
+            <ui-field label="Primera cuota">
+              <ui-input type="date" [min]="today" [value]="firstDue()" (committed)="firstDue.set($event || firstDue())" />
+            </ui-field>
+            <div class="pair">
+              <ui-field label="Recargo">
+                <ui-number [value]="surchargeValue()" (valueChange)="surchargeValue.set(positive($event))" />
+              </ui-field>
+              <ui-select ariaLabel="Tipo de recargo" [options]="surchargeTypes" [value]="surchargeType()" (valueChange)="surchargeType.set($event)" />
+            </div>
           </div>
-          <br />
-          <p class="field__label">Abono inicial (opcional)</p>
+          <h3>Abono inicial (opcional)</h3>
         }
 
         <app-payment-lines [methods]="methods()" [(lines)]="payments" [placeholder]="credit() ? 'Sin abono' : 'Valor exacto'" />
         @if (credit() && total() > 0) {
-          <br />
-          <table class="data-table">
+          <ui-table>
             <thead><tr><th>Cuota</th><th>Vence</th><th class="num">Valor</th></tr></thead>
             <tbody>
               @for (i of schedule(); track i.number) {
@@ -79,23 +60,15 @@
                   <td>{{ i.dueDate | date: 'dd/MM/yyyy' }}</td>
                   <td class="num">
                     @if (amounts()) {
-                      <input
-                        class="control" type="number" min="0" step="any"
-                        [attr.aria-label]="'Valor de la cuota ' + i.number"
-                        [value]="i.amount"
-                        (change)="setAmount(i.number - 1, positive($event))"
-                      />
+                      <ui-number [ariaLabel]="'Valor de la cuota ' + i.number" [value]="i.amount" (committed)="setAmount(i.number - 1, positive($event))" />
                     } @else {{{ i.amount | money }}}
                   </td>
                 </tr>
               }
             </tbody>
-          </table>
+          </ui-table>
           @if (count() > 1) {
-            <label class="check">
-              <input type="checkbox" [checked]="!!amounts()" (change)="toggleAmounts()" />
-              Cuotas de distinto valor
-            </label>
+            <ui-checkbox [checked]="!!amounts()" (checkedChange)="toggleAmounts()">Cuotas de distinto valor</ui-checkbox>
           }
           @if (amountsDiff()) {
             <p class="text-bad" role="alert">
@@ -103,9 +76,9 @@
             </p>
           }
         }
-      </section>
+      </ui-panel>
 
-      <section class="panel">
+      <ui-panel>
         <dl class="totals">
           <dt>Productos</dt><dd>{{ itemsTotal() | money }}</dd>
           @if (surcharge()) {<dt>Recargo</dt><dd>{{ surcharge() | money }}</dd>}
@@ -117,30 +90,28 @@
             <dt>Cambio</dt><dd>{{ change() | money }}</dd>
           }
         </dl>
-        <app-field label="Notas"><input class="control" maxlength="500" [value]="notes()" (input)="notes.set(value($event))" /></app-field>
-        <br />
-        @if (error()) {<p class="notice" role="alert">{{ error() }}</p>}
-        <app-button [fullWidth]="true" size="lg" [label]="credit() ? 'Fiar venta' : 'Cobrar'" [disabled]="!!blocker()" [loading]="saving()" (clicked)="save()" />
+        <ui-field label="Notas"><ui-input maxlength="500" [value]="notes()" (valueChange)="notes.set($event)" /></ui-field>
+        @if (error()) {<ui-notice>{{ error() }}</ui-notice>}
+        <ui-button [fullWidth]="true" size="lg" [label]="credit() ? 'Fiar venta' : 'Cobrar'" [disabled]="!!blocker()" [loading]="saving()" (clicked)="save()" />
         @if (blocker() && lines().length) {<p class="muted">{{ blocker() }}</p>}
-      </section>
+      </ui-panel>
     </aside>
   </div>
-</div>
+</ui-page>
 
 @if (!printing() && done(); as sale) {
-  <app-modal [title]="'Venta ' + sale.number" [narrow]="true" (closed)="reset()">
-    <div class="modal-body">
-      <div class="metrics">
-        <div><span>Total</span><strong>{{ sale.total | money }}</strong></div>
-        @if (+sale.change) {<div><span>Entrega de cambio</span><strong>{{ sale.change | money }}</strong></div>}
-        @if (+sale.balance) {<div><span>Queda debiendo</span><strong>{{ sale.balance | money }}</strong></div>}
-      </div>
-      <div class="modal-footer">
-        <app-button variant="outline" label="Recibo" (clicked)="printing.set(true)" />
-        <app-button variant="outline" label="Ver venta" (clicked)="open(sale.id)" />
-        <app-button label="Nueva venta" (clicked)="reset()" />
-      </div>
-    </div>
-  </app-modal>
+  <ui-modal [heading]="'Venta ' + sale.number" size="sm" (closed)="reset()">
+    
+      <ui-metrics>
+        <ui-metric label="Total" [value]="sale.total | money" />
+        @if (+sale.change) {<ui-metric label="Entrega de cambio" [value]="sale.change | money" />}
+        @if (+sale.balance) {<ui-metric label="Queda debiendo" [value]="sale.balance | money" />}
+      </ui-metrics>
+      <ui-actions>
+        <ui-button variant="secondary" label="Recibo" (clicked)="printing.set(true)" />
+        <ui-button variant="secondary" label="Ver venta" (clicked)="open(sale.id)" />
+        <ui-button label="Nueva venta" (clicked)="reset()" />
+      </ui-actions>
+  </ui-modal>
 }
 @if (done() && printing()) {<app-receipt [sale]="done()!" (closed)="printing.set(false)" />}

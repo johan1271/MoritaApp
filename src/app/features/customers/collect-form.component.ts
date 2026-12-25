@@ -4,44 +4,39 @@ import { Customer, OpenSale, PaymentMethod } from '@core/models/customer';
 import { apiErrorMessage } from '@core/services/api-error';
 import { ApiService } from '@core/services/api.service';
 import { RegisterService } from '@core/services/register.service';
-import { ButtonComponent } from '@shared/components/button/button.component';
-import { FieldComponent } from '@shared/components/field/field.component';
-import { ModalComponent } from '@shared/components/modal/modal.component';
 import { MoneyPipe, formatMoney } from '@shared/pipes/money.pipe';
+import { UI } from '@ui';
 
 /** Abono a una venta o a toda la deuda (empieza por la cuota más vieja). */
 @Component({
   selector: 'app-collect-form',
   standalone: true,
-  imports: [ReactiveFormsModule, ButtonComponent, FieldComponent, ModalComponent, MoneyPipe],
+  imports: [ReactiveFormsModule, MoneyPipe, UI],
   template: `
-    <app-modal title="Registrar abono" [narrow]="true" (closed)="closed.emit()">
-      <form class="modal-body" [formGroup]="form" (ngSubmit)="save()">
-        @if (error()) {<p class="notice" role="alert">{{ error() }}</p>}
+    <ui-modal heading="Registrar abono" size="sm" (closed)="closed.emit()">
+      <form class="stack" [formGroup]="form" (ngSubmit)="save()">
+        @if (error()) {<ui-notice>{{ error() }}</ui-notice>}
         <p class="muted">
           @if (sale(); as s) {Debe {{ s.balance | money }} de la venta {{ s.number }}.}
           @else {Debe {{ debt() | money }}. El abono empieza por la cuota más vieja.}
         </p>
-        <br />
         <div class="form-grid">
-          <app-field label="Valor" [required]="true" [control]="form.controls.amount">
-            <input class="control" type="number" min="0" step="any" formControlName="amount" />
-          </app-field>
-          <app-field label="Medio de pago" [required]="true" [control]="form.controls.methodId">
-            <select class="control" formControlName="methodId">
-              @for (m of methods(); track m.id) {<option [value]="m.id">{{ m.name }}</option>}
-            </select>
-          </app-field>
-          <app-field class="wide" label="Comprobante" hint="Opcional: número de Nequi, voucher…">
-            <input class="control" maxlength="80" formControlName="reference" />
-          </app-field>
+          <ui-field label="Valor" [required]="true" [control]="form.controls.amount">
+            <ui-number formControlName="amount" />
+          </ui-field>
+          <ui-field label="Medio de pago" [required]="true" [control]="form.controls.methodId">
+            <ui-select formControlName="methodId" [options]="methodOptions()" />
+          </ui-field>
+          <ui-field class="wide" label="Comprobante" hint="Opcional: número de Nequi, voucher…">
+            <ui-input maxlength="80" formControlName="reference" />
+          </ui-field>
         </div>
-        <div class="modal-footer">
-          <app-button variant="outline" label="Cancelar" (clicked)="closed.emit()" />
-          <app-button type="submit" label="Guardar abono" [loading]="saving()" />
-        </div>
+        <ui-actions>
+          <ui-button variant="secondary" label="Cancelar" (clicked)="closed.emit()" />
+          <ui-button type="submit" label="Guardar abono" [loading]="saving()" />
+        </ui-actions>
       </form>
-    </app-modal>
+    </ui-modal>
   `
 })
 export class CollectFormComponent implements OnInit {
@@ -56,6 +51,7 @@ export class CollectFormComponent implements OnInit {
 
   debt = computed(() => Number(this.sale()?.balance ?? this.customer().balance));
   methods = signal<PaymentMethod[]>([]);
+  methodOptions = computed(() => this.methods().map((m) => ({ value: m.id, label: m.name })));
   saving = signal(false);
   error = signal('');
   form = this.fb.group({

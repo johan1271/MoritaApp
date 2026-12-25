@@ -1,9 +1,9 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Sellable } from '@core/models/sale';
 import { apiErrorMessage } from '@core/services/api-error';
 import { SellablesService } from '@core/services/sellables.service';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
+import { UI } from '@ui';
 
 const MAX_RESULTS = 24;
 
@@ -11,43 +11,35 @@ const MAX_RESULTS = 24;
 @Component({
   selector: 'app-product-picker',
   standalone: true,
-  imports: [FormsModule, MoneyPipe],
+  imports: [MoneyPipe, UI],
+  host: { class: 'stack' },
   styles: `
-    .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 12px; max-height: 340px; overflow-y: auto; }
-    .result { display: flex; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--border-light); border-radius: 8px; background: #fff; text-align: left; cursor: pointer; }
-    .result:hover:not(:disabled), .result:focus-visible { border-color: var(--color-primary-dark); }
-    .result:disabled { opacity: 0.55; cursor: not-allowed; }
-    img, .no-photo { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: var(--color-gray-100); }
-    .result span { min-width: 0; font-size: 0.85rem; color: var(--color-gray-900); overflow-wrap: anywhere; }
-    .result small { display: block; color: var(--color-gray-600); }
+    .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: var(--space-2); max-height: 340px; padding: 2px; overflow-y: auto; }
+    .name { min-width: 0; overflow-wrap: anywhere; }
+    small { display: block; color: var(--text-soft); font-size: var(--text-xs); }
   `,
   template: `
-    <input
-      class="control"
-      type="search"
-      name="product"
-      autocomplete="off"
-      placeholder="Escanea el código o escribe el nombre"
-      aria-label="Buscar producto"
-      [ngModel]="query()"
-      (ngModelChange)="query.set($event); error.set('')"
-      (keydown.enter)="enter($event)"
+    <ui-search-box
+      placeholder="Escanea el código o escribe el nombre" ariaLabel="Buscar producto" [value]="query()"
+      (searchChange)="query.set($event); error.set('')" (keydown.enter)="enter($event)"
     />
-    @if (error()) {<p class="field__error" role="alert">{{ error() }}</p>}
-    <div class="results">
-      @for (p of results(); track p.variantId) {
-        <button type="button" class="result" [disabled]="!forKit() && p.stock !== null && p.stock <= 0" (click)="pick({ item: p, quantity: 1 })">
-          @if (p.imageUrl) {<img [src]="p.imageUrl" alt="" loading="lazy" />} @else {<div class="no-photo"></div>}
-          <span>
-            {{ p.name }}
-            <small>{{ p.sku }}</small>
-            <small><b>{{ p.price | money }}</b> · {{ p.stock === null ? 'Servicio' : p.stock > 0 ? 'Hay ' + p.stock : 'Agotado' }}</small>
-          </span>
-        </button>
-      } @empty {
-        <p class="muted">{{ query() ? 'Ningún producto coincide.' : 'No hay productos activos.' }}</p>
-      }
-    </div>
+    @if (error()) {<ui-notice>{{ error() }}</ui-notice>}
+    @if (results().length) {
+      <div class="results">
+        @for (p of results(); track p.variantId) {
+          <ui-item [disabled]="!forKit() && p.stock !== null && p.stock <= 0" (chosen)="pick({ item: p, quantity: 1 })">
+            <ui-thumbnail [src]="p.imageUrl" />
+            <span class="name">
+              {{ p.name }}
+              <small>{{ p.sku }}</small>
+              <small><b>{{ p.price | money }}</b> · {{ p.stock === null ? 'Servicio' : p.stock > 0 ? 'Hay ' + p.stock : 'Agotado' }}</small>
+            </span>
+          </ui-item>
+        }
+      </div>
+    } @else {
+      <ui-empty [text]="query() ? 'Ningún producto coincide.' : 'No hay productos activos.'" />
+    }
   `
 })
 export class ProductPickerComponent {

@@ -1,26 +1,27 @@
 .sale-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) 344px;
+  gap: var(--space-4);
   align-items: start;
 
-  @media (max-width: 1023px) {
+  @media (max-width: 1199px) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .pair {
   display: grid;
-  grid-template-columns: 1fr 64px;
-  gap: 6px;
+  grid-template-columns: 1fr 72px;
+  gap: var(--space-2);
+  align-items: end;
 }
 
 .totals {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 6px;
-  margin-bottom: 16px;
-  color: var(--color-gray-700);
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--text-soft);
 
   dd {
     text-align: right;
@@ -28,8 +29,8 @@
   }
 
   .big {
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: var(--color-gray-900);
+    color: var(--text);
+    font-size: var(--text-xl);
+    font-weight: 650;
   }
 }

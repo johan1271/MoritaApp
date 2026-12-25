@@ -4,16 +4,13 @@ import { Supplier } from '@core/models/supplier';
 import { apiErrorMessage } from '@core/services/api-error';
 import { ApiService, Page } from '@core/services/api.service';
 import { PagedList } from '@core/services/paged-list';
-import { ButtonComponent } from '@shared/components/button/button.component';
-import { ConfirmationModalComponent } from '@shared/components/confirmation-modal/confirmation-modal.component';
-import { PaginationComponent } from '@shared/components/pagination/pagination.component';
-import { SearchBoxComponent } from '@shared/components/search-box/search-box.component';
+import { UI } from '@ui';
 import { SupplierFormComponent } from './supplier-form.component';
 
 @Component({
   selector: 'app-suppliers',
   standalone: true,
-  imports: [ButtonComponent, ConfirmationModalComponent, PaginationComponent, SearchBoxComponent, SupplierFormComponent],
+  imports: [SupplierFormComponent, UI],
   templateUrl: './suppliers.component.html'
 })
 export class SuppliersComponent {

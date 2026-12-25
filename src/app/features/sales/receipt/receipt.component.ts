@@ -2,8 +2,7 @@ import { Component, ElementRef, computed, effect, inject, input, output, signal,
 import { ReceiptFormat } from '@core/models/settings';
 import { apiErrorMessage } from '@core/services/api-error';
 import { SettingsService } from '@core/services/settings.service';
-import { ButtonComponent } from '@shared/components/button/button.component';
-import { ModalComponent } from '@shared/components/modal/modal.component';
+import { UI } from '@ui';
 import { ReceiptSale, receiptHtml } from './receipt-html';
 
 const MM_PER_PX = 25.4 / 96;
@@ -12,27 +11,21 @@ const MM_PER_PX = 25.4 / 96;
 @Component({
   selector: 'app-receipt',
   standalone: true,
-  imports: [ButtonComponent, ModalComponent],
+  imports: [UI],
   styles: `
-    iframe { display: block; width: 100%; height: 52vh; border: 1px solid var(--border-light); border-radius: 6px; background: #fff; }
+    iframe { display: block; width: 100%; height: 52vh; border: 1px solid var(--border); border-radius: var(--radius-md); background: #fff; }
     iframe.ticket { width: calc(80mm + 22px); /* deja sitio a la barra de desplazamiento */ max-width: 100%; margin: 0 auto; }
   `,
   template: `
-    <app-modal [title]="'Recibo ' + sale().number" (closed)="closed.emit()">
-      <div class="modal-body">
-        @if (error()) {<p class="notice" role="alert">{{ error() }}</p>}
-        <div class="tabs" role="group" aria-label="Formato">
-          @for (f of formats; track f.value) {
-            <button type="button" [class.active]="format() === f.value" [attr.aria-pressed]="format() === f.value" (click)="chosen.set(f.value)">{{ f.label }}</button>
-          }
-        </div>
+    <ui-modal [heading]="'Recibo ' + sale().number" (closed)="closed.emit()">
+        @if (error()) {<ui-notice>{{ error() }}</ui-notice>}
+        <ui-tabs look="segment" ariaLabel="Formato" [options]="formats" [value]="format()" (valueChange)="chosen.set($event)" />
         <iframe #frame title="Vista previa del recibo" [class.ticket]="format() === 'ticket'"></iframe>
-        <div class="modal-footer">
-          <app-button variant="outline" label="Cerrar" (clicked)="closed.emit()" />
-          <app-button label="Imprimir" [disabled]="!html()" (clicked)="print()" />
-        </div>
-      </div>
-    </app-modal>
+        <ui-actions>
+          <ui-button variant="secondary" label="Cerrar" (clicked)="closed.emit()" />
+          <ui-button label="Imprimir" [disabled]="!html()" (clicked)="print()" />
+        </ui-actions>
+    </ui-modal>
   `
 })
 export class ReceiptComponent {

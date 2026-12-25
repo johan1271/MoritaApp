@@ -1,0 +1,136 @@
+:host {
+  display: inline-flex;
+  max-width: 100%;
+
+}
+
+:host(.full),
+:host(.full) .button {
+  width: 100%;
+}
+
+i-lucide {
+  display: inline-flex;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--fast), border-color var(--fast), color var(--fast);
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.sm {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+}
+
+.lg {
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  font-size: var(--text-md);
+}
+
+.icon-only {
+  aspect-ratio: 1;
+  padding: 0;
+}
+
+.primary {
+  background: var(--action);
+  color: var(--neutral-0);
+
+  &:hover:not(:disabled) {
+    background: var(--action-hover);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--brand-900);
+  }
+}
+
+.danger {
+  background: var(--bad-text);
+  color: var(--neutral-0);
+
+  &:hover:not(:disabled) {
+    background: #861a14;
+  }
+}
+
+.primary,
+.danger {
+  &:disabled:not([aria-busy]) {
+    background: var(--neutral-200);
+    color: var(--neutral-600);
+  }
+}
+
+.secondary {
+  border-color: var(--neutral-300);
+  background: var(--surface);
+  color: var(--neutral-700);
+
+  &:hover:not(:disabled) {
+    border-color: var(--brand-600);
+    background: var(--brand-50);
+    color: var(--brand-800);
+  }
+}
+
+.ghost {
+  color: var(--neutral-600);
+
+  &:hover:not(:disabled) {
+    background: var(--brand-100);
+    color: var(--brand-800);
+  }
+}
+
+.secondary:disabled,
+.ghost:disabled,
+.link:disabled,
+.link-danger:disabled {
+  opacity: 0.5;
+}
+
+.link,
+.link-danger {
+  min-height: 32px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  color: var(--text-link);
+  text-align: left;
+
+  &:hover:not(:disabled) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.link-danger {
+  color: var(--bad-text);
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

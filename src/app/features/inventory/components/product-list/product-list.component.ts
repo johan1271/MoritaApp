@@ -1,62 +1,37 @@
-import { Component, input, output, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, input, output, signal } from '@angular/core';
+import { Ban, SquarePen } from 'lucide-angular';
 import { Product } from '@core/models';
-import { MoneyPipe } from '@shared/pipes/money.pipe';
-import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
-import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
-import { TableActionsComponent } from '@shared/components/table-actions/table-actions.component';
-import { StatusBadgeComponent } from '@shared/components/status-badge/status-badge.component';
-import { LucideAngularModule, Package } from 'lucide-angular';
+import { MoneyPipe } from '@shared/pipes/money.pipe';
+import { UI } from '@ui';
 
 @Component({
   selector: 'app-product-list',
   standalone: true,
-  imports: [CommonModule, MoneyPipe, PaginationComponent, ImagePreviewComponent, EmptyStateComponent, TableActionsComponent, StatusBadgeComponent, LucideAngularModule],
+  imports: [MoneyPipe, ImagePreviewComponent, UI],
+  host: { class: 'stack' },
   templateUrl: './product-list.component.html',
-  styleUrls: ['./product-list.component.scss']
+  styles: `
+    .product { display: flex; align-items: center; gap: var(--space-3); min-width: 200px; }
+    b { font-weight: 600; overflow-wrap: anywhere; }
+  `
 })
 export class ProductListComponent {
-  // Icons
-  readonly Package = Package;
+  readonly Edit = SquarePen;
+  readonly Deactivate = Ban;
+  readonly pageSize = 10;
 
   products = input.required<Product[]>();
   canManage = input<boolean>(true);
+  emptyText = input<string>('No hay productos.');
   edit = output<Product>();
   delete = output<string>();
 
-  // Image preview
-  showImagePreview = signal(false);
-  previewImageUrl = signal('');
-  previewImageAlt = signal('');
-
-  // Pagination
-  currentPage = signal(1);
-  itemsPerPage = signal(10);
-
-  // Computed
-  totalPages = computed(() => Math.ceil(this.products().length / this.itemsPerPage()));
-  paginatedProducts = computed(() => {
-    const start = (this.currentPage() - 1) * this.itemsPerPage();
-    const end = start + this.itemsPerPage();
-    return this.products().slice(start, end);
-  });
-
-  startItem = computed(() => (this.currentPage() - 1) * this.itemsPerPage() + 1);
-  endItem = computed(() => Math.min(this.currentPage() * this.itemsPerPage(), this.products().length));
-
-  // Pagination handler
-  onPageChange(page: number) {
-    this.currentPage.set(page);
-  }
-
-  onEdit(product: Product) {
-    this.edit.emit(product);
-  }
-
-  onDelete(productId: string) {
-    this.delete.emit(productId);
-  }
+  preview = signal<Product | null>(null);
+  wanted = signal(1);
+  /** Al filtrar puede haber menos páginas que la que se estaba viendo. */
+  page = computed(() => Math.max(1, Math.min(this.wanted(), Math.ceil(this.products().length / this.pageSize))));
+  pageItems = computed(() => this.products().slice((this.page() - 1) * this.pageSize, this.page() * this.pageSize));
 
   getProfit(product: Product): number {
     if (!product.cost) return 0;
@@ -78,25 +53,5 @@ export class ProductListComponent {
 
   isLowStock(product: Product): boolean {
     return product.variants.some((v) => v.minStock > 0 && v.stock <= v.minStock);
-  }
-
-  getStockClass(product: Product): string {
-    if (this.isLowStock(product)) return 'low-stock';
-    if (product.stock === 0) return 'out-of-stock';
-    return '';
-  }
-
-  onImageClick(product: Product) {
-    if (product.imageUrl) {
-      this.previewImageUrl.set(product.imageUrl);
-      this.previewImageAlt.set(product.name);
-      this.showImagePreview.set(true);
-    }
-  }
-
-  onClosePreview() {
-    this.showImagePreview.set(false);
-    this.previewImageUrl.set('');
-    this.previewImageAlt.set('');
   }
 }

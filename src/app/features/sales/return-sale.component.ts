@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Customer, PaymentMethod } from '@core/models/customer';
 import { CartLine, PaymentLine, Sale, SaleItem, Sellable } from '@core/models/sale';
 import { apiErrorMessage } from '@core/services/api-error';
@@ -7,14 +7,13 @@ import { ApiService } from '@core/services/api.service';
 import { AuthService } from '@core/services/auth.service';
 import { RegisterService } from '@core/services/register.service';
 import { SellablesService } from '@core/services/sellables.service';
-import { ButtonComponent } from '@shared/components/button/button.component';
-import { FieldComponent } from '@shared/components/field/field.component';
 import { RegisterNoticeComponent } from '@shared/components/register-notice/register-notice.component';
 import { MoneyPipe, formatMoney } from '@shared/pipes/money.pipe';
 import { CartComponent, addToCart } from './components/cart.component';
 import { CustomerPickerComponent } from './components/customer-picker.component';
 import { PaymentLinesComponent } from './components/payment-lines.component';
 import { ProductPickerComponent } from '@shared/components/product-picker/product-picker.component';
+import { UI } from '@ui';
 import { cartTotal, resolvePayments, sum } from './sale-math';
 
 interface ReturnLine extends SaleItem {
@@ -27,7 +26,7 @@ interface ReturnLine extends SaleItem {
 @Component({
   selector: 'app-return-sale',
   standalone: true,
-  imports: [RouterLink, MoneyPipe, ButtonComponent, FieldComponent, RegisterNoticeComponent, CartComponent, CustomerPickerComponent, PaymentLinesComponent, ProductPickerComponent],
+  imports: [MoneyPipe, RegisterNoticeComponent, CartComponent, CustomerPickerComponent, PaymentLinesComponent, ProductPickerComponent, UI],
   templateUrl: './return-sale.component.html'
 })
 export class ReturnSaleComponent implements OnInit {
@@ -42,6 +41,11 @@ export class ReturnSaleComponent implements OnInit {
     { value: 'cash', label: 'Efectivo' },
     { value: 'store_credit', label: 'Saldo a favor' },
   ] as const;
+
+  readonly remainders = [
+    { value: 'cash' as const, label: 'En efectivo' },
+    { value: 'store_credit' as const, label: 'Como saldo a favor' },
+  ];
 
   /** De la ruta. */
   id = input.required<string>();
@@ -107,19 +111,12 @@ export class ReturnSaleComponent implements OnInit {
     }
   }
 
-  text(event: Event): string {
-    return (event.target as HTMLInputElement | HTMLSelectElement).value;
-  }
-
   lineValue(l: ReturnLine): number {
     return Math.round((Number(l.lineTotal) * 100 * l.returning) / Number(l.quantity)) / 100;
   }
 
-  setReturning(line: ReturnLine, event: Event) {
-    const target = event.target as HTMLInputElement;
-    const returning = Math.min(line.max, Math.max(0, Number(target.value) || 0));
-    target.value = String(returning);
-    this.patch(line, { returning });
+  setReturning(line: ReturnLine, quantity: number | null) {
+    this.patch(line, { returning: Math.min(line.max, Math.max(0, quantity ?? 0)) });
   }
 
   patch(line: ReturnLine, patch: Partial<ReturnLine>) {

@@ -1,29 +1,29 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Plus } from 'lucide-angular';
 import { Category, KitPiece, Product, ProductVariant } from '@core/models';
 import { Attribute } from '@core/models/attribute';
 import { Sellable } from '@core/models/sale';
 import { Supplier } from '@core/models/supplier';
 import { ProductInput } from '@core/services/inventory.service';
-import { ButtonComponent } from '@shared/components/button/button.component';
-import { FieldComponent } from '@shared/components/field/field.component';
-import { ImageSelectorComponent } from '@shared/components/image-selector/image-selector.component';
-import { ModalComponent } from '@shared/components/modal/modal.component';
 import { ProductPickerComponent } from '@shared/components/product-picker/product-picker.component';
+import { UI } from '@ui';
 
 type VariantRow = ReturnType<ProductFormComponent['newRow']>;
 
 @Component({
   selector: 'app-product-form',
   standalone: true,
-  imports: [ReactiveFormsModule, ButtonComponent, FieldComponent, ImageSelectorComponent, ModalComponent, ProductPickerComponent],
+  imports: [ReactiveFormsModule, ProductPickerComponent, UI],
   templateUrl: './product-form.component.html',
   styles: `
     .code { min-width: 130px; }
-    .piece { display: grid; grid-template-columns: 1fr 100px auto; gap: 12px; align-items: center; padding: 6px 0; font-size: 0.875rem; }
+    td ui-select { min-width: 110px; }
+    .piece { display: grid; grid-template-columns: 1fr 100px auto; gap: var(--space-3); align-items: center; font-size: var(--text-sm); }
   `
 })
 export class ProductFormComponent implements OnInit {
+  readonly Plus = Plus;
   private fb = inject(NonNullableFormBuilder);
 
   product = input<Product | null>(null);
@@ -74,6 +74,16 @@ export class ProductFormComponent implements OnInit {
   selectableSuppliers = computed(() =>
     this.suppliers().filter((s) => s.isActive || s.id === this.product()?.supplierId),
   );
+  categoryOptions = computed(() => [
+    { value: '', label: 'Selecciona una categoría' },
+    ...this.selectableCategories().map((c) => ({ value: c.id!, label: c.name })),
+  ]);
+  supplierOptions = computed(() => [
+    { value: '', label: 'Sin proveedor' },
+    ...this.selectableSuppliers().map((s) => ({ value: s.id, label: s.name })),
+  ]);
+  valueOptions = (a: Attribute) => [{ value: '', label: '—' }, ...a.values.map((v) => ({ value: v.id, label: v.value }))];
+  valueOf = (row: VariantRow, a: Attribute) => a.values.find((v) => row.controls.valueIds.value.includes(v.id))?.id ?? '';
 
   ngOnInit() {
     const p = this.product();

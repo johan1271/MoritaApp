@@ -1,50 +1,41 @@
-<div class="page">
-  <app-catalog-tabs />
-  <header class="page-header">
-    <div>
-      <h1>Atributos</h1>
-      <p>Lo que distingue las variantes de un producto: color, talla, material…</p>
-    </div>
-  </header>
+<ui-page heading="Color, talla y otros">
+  <p pageInfo class="muted">Lo que distingue las variantes de un producto: color, talla, material…</p>
 
-  @if (error()) {<p class="notice" role="alert">{{ error() }}</p>}
+  <app-catalog-tabs />
+
+  @if (error()) {<ui-notice>{{ error() }}</ui-notice>}
 
   @if (canManage()) {
     <form class="filters" (ngSubmit)="create()">
-      <app-field label="Atributo nuevo">
-        <input class="control" name="name" maxlength="60" placeholder="Talla" [(ngModel)]="name" />
-      </app-field>
-      <app-field label="Valores, separados por coma">
-        <input class="control" name="values" placeholder="6, 7, 8" [(ngModel)]="values" />
-      </app-field>
-      <app-button type="submit" label="Agregar" [loading]="saving()" [disabled]="name.trim().length < 2" />
+      <ui-field label="Atributo nuevo"><ui-input name="name" maxlength="60" placeholder="Talla" [(ngModel)]="name" /></ui-field>
+      <ui-field label="Valores, separados por coma"><ui-input name="values" placeholder="6, 7, 8" [(ngModel)]="values" /></ui-field>
+      <ui-button type="submit" label="Agregar" [loading]="saving()" [disabled]="name.trim().length < 2" />
     </form>
   }
 
   @for (a of attributes(); track a.id) {
-    <section class="panel">
-      <header class="page-header">
-        <h2>{{ a.name }}</h2>
-        @if (canManage()) {<button type="button" class="link link--danger" (click)="run('delete', '/attributes/' + a.id)">Borrar atributo</button>}
-      </header>
-      <div class="values">
+    <ui-panel [heading]="a.name">
+      @if (canManage()) {
+        <ui-button panelActions variant="link-danger" label="Borrar atributo" [ariaLabel]="'Borrar ' + a.name" (clicked)="run('delete', '/attributes/' + a.id)" />
+      }
+      <div class="row">
         @for (v of a.values; track v.id) {
-          <span class="badge">
+          <ui-badge>
             {{ v.value }}
             @if (canManage()) {
-              <button type="button" class="link link--danger" [attr.aria-label]="'Borrar ' + v.value" (click)="run('delete', '/attributes/' + a.id + '/values/' + v.id)">×</button>
+              <ui-button variant="ghost" size="sm" [icon]="X" [ariaLabel]="'Borrar ' + v.value" (clicked)="run('delete', '/attributes/' + a.id + '/values/' + v.id)" />
             }
-          </span>
+          </ui-badge>
         } @empty {<span class="muted">Sin valores.</span>}
       </div>
       @if (canManage()) {
-        <form class="filters" (ngSubmit)="addValue(a, field)">
-          <input #field class="control value" maxlength="60" placeholder="Otro valor" [attr.aria-label]="'Otro valor para ' + a.name" />
-          <app-button type="submit" size="sm" variant="outline" label="Agregar valor" />
+        <form class="row" (ngSubmit)="addValue(a)">
+          <ui-input name="value" maxlength="60" placeholder="Otro valor" [ariaLabel]="'Otro valor para ' + a.name" [(ngModel)]="drafts[a.id]" />
+          <ui-button type="submit" variant="secondary" label="Agregar valor" [disabled]="!drafts[a.id]?.trim()" />
         </form>
       }
-    </section>
+    </ui-panel>
   } @empty {
-    @if (loaded()) {<p class="empty">Todavía no hay atributos.</p>}
+    @if (loaded()) {<ui-empty text="Todavía no hay atributos." />}
   }
-</div>
+</ui-page>

@@ -1,121 +1,61 @@
-<div class="inventory-container">
+<ui-page heading="Productos">
+  @if (canManage()) {
+    <ui-button pageActions label="Agregar producto" [icon]="Plus" (clicked)="onNewProduct()" />
+  }
+
   <app-catalog-tabs />
-  <div class="header">
-    <h1>Gestión de Inventario</h1>
-    @if (canManage()) {
-      <app-button
-        variant="primary"
-        size="md"
-        label="Agregar Producto"
-        [icon]="Plus"
-        (clicked)="onNewProduct()"
-      />
+
+  <ui-metrics>
+    <ui-metric label="Productos" [value]="filteredProducts().length" hint="De {{ products().length }} en total" />
+    <ui-metric label="Costo total" [value]="totalValue() | money" hint="Lo que vale el inventario" />
+    @if (lowStockCount()) {
+      <ui-metric label="Por agotarse" [value]="lowStockCount()" hint="Llegaron a su mínimo" tone="warn" />
     }
+  </ui-metrics>
+
+  <div class="filters">
+    <ui-search-box placeholder="Nombre, código o descripción" ariaLabel="Buscar productos" [value]="searchTerm()" (searchChange)="searchTerm.set($event)" />
+    <ui-field label="Categoría">
+      <ui-select [options]="categoryOptions()" [value]="selectedCategoryFilter()" (valueChange)="selectedCategoryFilter.set($event)" />
+    </ui-field>
+    <ui-field label="Existencias">
+      <ui-select [options]="stockOptions" [value]="stockFilter()" (valueChange)="stockFilter.set($event)" />
+    </ui-field>
+    @if (filtering()) {<ui-button variant="ghost" label="Limpiar filtros" (clicked)="onClearFilters()" />}
   </div>
 
-  <!-- Estadísticas -->
-  <div class="stats-grid">
-    <app-stats-card
-      label="Total de Productos"
-      [value]="filteredProducts().length"
-      [info]="'de ' + products().length + ' total'"
-      [icon]="Package"
-    />
-    
-    <app-stats-card
-      label="Costo Total"
-      [value]="totalValue() | money"
-      info="Valor del inventario"
-      [icon]="DollarSign"
-      variant="success"
-    />
-    
-    @if (lowStockCount() > 0) {
-      <app-stats-card
-        label="Alerta de Stock Bajo"
-        [value]="lowStockCount()"
-        info="Productos necesitan reabastecimiento"
-        [icon]="null"
-        variant="warning"
-      />
-    }
-  </div>
+  @if (errorMessage() && !showForm()) {<ui-notice>{{ errorMessage() }}</ui-notice>}
 
-  <!-- Filtros -->
-  <div class="filters-section">
-
-    <div class="filters-section__left">
-      <app-search-box
-        placeholder="Buscar por nombre, código o descripción..."
-        [value]="searchTerm()"
-        (searchChange)="onSearchChange($event)"
-      />
-    </div>
-
-    <div class="filters-section__right">
-      <app-select
-        label="Categoría:"
-        [options]="categoryOptions()"
-        [value]="selectedCategoryFilter()"
-        (change)="onCategoryFilterChange($any($event.target).value)"
-      />
-
-      <app-select
-        label="Estado:"
-        [options]="stockOptions()"
-        [value]="stockFilter()"
-        (change)="onStockFilterChange($any($event.target).value)"
-      />
-
-      <app-button
-        variant="outline"
-        size="sm"
-        label="Limpiar Filtros"
-        (clicked)="onClearFilters()"
-      />
-    </div>
-
-   
-  </div>
-
-  <!-- Modal de Formulario de Producto -->
-  @if (showForm()) {
-    <app-product-form
-      [saving]="saving()"
-      [error]="errorMessage()"
-      [product]="selectedProduct()"
-      [categories]="categories()"
-      [suppliers]="suppliers()"
-      [attributes]="attributes()"
-      (save)="onSaveProduct($event)"
-      (cancel)="onCancelForm()"
-    />
-  }
-
-  @if (errorMessage() && !showForm()) {
-    <div class="error-alert">{{ errorMessage() }}</div>
-  }
-
-  <div class="list-section">
+  <ui-panel>
     <app-product-list
       [products]="filteredProducts()"
       [canManage]="canManage()"
+      [emptyText]="filtering() ? 'Ningún producto coincide.' : 'Todavía no hay productos. Agrega el primero para empezar a vender.'"
       (edit)="onEditProduct($event)"
       (delete)="onDeleteProduct($event)"
     />
-  </div>
+  </ui-panel>
+</ui-page>
 
-  <!-- Confirmation Modal -->
-  <app-confirmation-modal
-    [isOpen]="showDeleteModal()"
-    [title]="'Desactivar Producto'"
-    [message]="'¿Estás seguro de que deseas desactivar este producto?\n\nEl producto quedará oculto pero se mantendrá en el historial de ventas y podrás reactivarlo más tarde.'"
-    [confirmText]="'Desactivar'"
-    [cancelText]="'Cancelar'"
-    [variant]="'warning'"
-    [icon]="Trash2"
-    (confirm)="onConfirmDelete()"
-    (cancel)="onCancelDelete()"
+@if (showForm()) {
+  <app-product-form
+    [saving]="saving()"
+    [error]="errorMessage()"
+    [product]="selectedProduct()"
+    [categories]="categories()"
+    [suppliers]="suppliers()"
+    [attributes]="attributes()"
+    (save)="onSaveProduct($event)"
+    (cancel)="onCancelForm()"
   />
+}
 
-</div>
+@if (productToDelete()) {
+  <ui-confirm-modal
+    heading="Desactivar producto"
+    message="Deja de aparecer para vender, pero sigue en el historial de ventas. Puedes volver a activarlo cuando quieras."
+    confirmLabel="Desactivar"
+    (confirmed)="onConfirmDelete()"
+    (closed)="productToDelete.set(null)"
+  />
+}

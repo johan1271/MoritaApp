@@ -1,30 +1,27 @@
 import { Component, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { apiErrorMessage } from '@core/services/api-error';
-import { ButtonComponent } from '../button/button.component';
-import { FieldComponent } from '../field/field.component';
-import { ModalComponent } from '../modal/modal.component';
+import { UI } from '@ui';
 
 /** Confirma algo que exige motivo, como anular. Si falla, muestra el error sin cerrarse. */
 @Component({
   selector: 'app-reason-modal',
   standalone: true,
-  imports: [FormsModule, ButtonComponent, FieldComponent, ModalComponent],
+  imports: [FormsModule, UI],
   template: `
-    <app-modal [title]="title()" [narrow]="true" (closed)="closed.emit()">
-      <form class="modal-body" (ngSubmit)="confirm()">
-        @if (error()) {<p class="notice" role="alert">{{ error() }}</p>}
+    <ui-modal [heading]="title()" size="sm" (closed)="closed.emit()">
+      <form class="stack" (ngSubmit)="confirm()">
+        @if (error()) {<ui-notice>{{ error() }}</ui-notice>}
         <p class="muted">{{ text() }}</p>
-        <br />
-        <app-field label="Motivo" [required]="true">
-          <input class="control" name="reason" maxlength="300" [(ngModel)]="reason" />
-        </app-field>
-        <div class="modal-footer">
-          <app-button variant="outline" label="Volver" (clicked)="closed.emit()" />
-          <app-button type="submit" variant="danger" [label]="confirmLabel()" [loading]="saving()" [disabled]="reason.trim().length < 3" />
-        </div>
+        <ui-field label="Motivo" [required]="true">
+          <ui-input name="reason" maxlength="300" [(ngModel)]="reason" />
+        </ui-field>
+        <ui-actions>
+          <ui-button variant="secondary" label="Volver" (clicked)="closed.emit()" />
+          <ui-button type="submit" variant="danger" [label]="confirmLabel()" [loading]="saving()" [disabled]="reason.trim().length < 3" />
+        </ui-actions>
       </form>
-    </app-modal>
+    </ui-modal>
   `
 })
 export class ReasonModalComponent {

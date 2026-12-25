@@ -1,103 +1,88 @@
-<div class="page">
-  <header class="page-header">
-    <h1>Caja</h1>
+<ui-page heading="Caja">
     @if (registers.registers().length > 1) {
-      <app-field label="Caja de este equipo">
-        <select class="control" (change)="choose($any($event.target).value)">
-          @for (r of registers.registers(); track r.id) {
-            <option [value]="r.id" [selected]="r.id === registers.current()?.id">{{ r.name }}{{ r.openSessionId ? ' (abierta)' : '' }}</option>
-          }
-        </select>
-      </app-field>
+      <ui-field pageActions label="Caja de este equipo">
+        <ui-select [options]="registerOptions()" [value]="registers.current()?.id" (valueChange)="choose($event)" />
+      </ui-field>
     }
-  </header>
 
   @if (canOperate()) {
-    <nav class="tabs" aria-label="Vista de caja">
-      <button type="button" [class.active]="tab() === 'today'" (click)="show('today')">{{ registers.current()?.name ?? 'Caja' }}</button>
-      <button type="button" [class.active]="tab() === 'history'" (click)="show('history')">Cierres</button>
-    </nav>
+    <ui-tabs ariaLabel="Vista de caja" [options]="views()" [value]="tab()" (valueChange)="show($event)" />
   }
 
-  @if (error()) {<p class="notice" role="alert">{{ error() }}</p>}
-  @if (message()) {<p class="notice notice--ok" role="status">{{ message() }}</p>}
+  @if (error()) {<ui-notice>{{ error() }}</ui-notice>}
+  @if (message()) {<ui-notice tone="ok">{{ message() }}</ui-notice>}
 
   @if (tab() === 'today') {
     @if (session(); as s) {
-      <div class="page-header__actions">
-        <app-button variant="outline" label="Entrada de efectivo" (clicked)="start('in')" />
-        <app-button variant="outline" label="Salida de efectivo" (clicked)="start('out')" />
-        <app-button label="Cerrar caja" (clicked)="start('close')" />
+      <div class="row">
+        <ui-button variant="secondary" label="Entrada de efectivo" (clicked)="start('in')" />
+        <ui-button variant="secondary" label="Salida de efectivo" (clicked)="start('out')" />
+        <ui-button label="Cerrar caja" (clicked)="start('close')" />
       </div>
-      <br />
       <app-cash-summary [session]="s" />
     } @else if (loaded()) {
-      <section class="panel">
-        <h2>La caja está cerrada</h2>
+      <ui-panel heading="La caja está cerrada">
         <form class="form-grid" (ngSubmit)="openCash()">
-          <app-field label="Base" hint="El efectivo con que empieza la caja" [required]="true">
-            <input class="control" type="number" min="0" step="any" name="opening" [(ngModel)]="amount" />
-          </app-field>
-          <div class="wide"><app-button type="submit" label="Abrir caja" [loading]="saving()" [disabled]="amount === null || amount < 0" /></div>
+          <ui-field label="Base" hint="El efectivo con que empieza la caja" [required]="true">
+            <ui-number name="opening" [(ngModel)]="amount" />
+          </ui-field>
+          <div class="wide"><ui-button type="submit" label="Abrir caja" [loading]="saving()" [disabled]="amount === null || amount < 0" /></div>
         </form>
-      </section>
+      </ui-panel>
     }
   } @else {
-    <section class="panel">
-      @if (list.error()) {<p class="notice" role="alert">{{ list.error() }}</p>}
+    <ui-panel>
+      @if (list.error()) {<ui-notice>{{ list.error() }}</ui-notice>}
       @if (list.items().length) {
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead><tr><th>Apertura</th><th>Caja</th><th>Abrió</th><th class="num">Debía haber</th><th class="num">Se contó</th><th>Resultado</th></tr></thead>
-            <tbody>
-              @for (s of list.items(); track s.id) {
-                <tr>
-                  <td><button type="button" class="link" (click)="openDetail(s.id)">{{ s.openedAt | date: 'dd/MM/yyyy h:mm a' }}</button></td>
-                  <td>{{ s.registerName }}</td>
-                  <td>{{ s.openedBy }}</td>
-                  <td class="num">{{ s.expectedAmount ? (s.expectedAmount | money) : '—' }}</td>
-                  <td class="num">{{ s.countedAmount ? (s.countedAmount | money) : '—' }}</td>
-                  <td>
-                    @if (s.status === 'open') {<span class="badge badge--warn">Abierta</span>}
-                    @else if (+(s.difference ?? 0) === 0) {<span class="badge badge--ok">Cuadró</span>}
-                    @else {<span class="badge badge--bad">{{ +(s.difference ?? 0) < 0 ? 'Faltaron' : 'Sobraron' }} {{ abs(+(s.difference ?? 0)) | money }}</span>}
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-        <app-pagination [totalItems]="list.total()" [currentPage]="list.page()" [itemsPerPage]="list.pageSize" itemLabel="cierres" (pageChange)="list.load($event)" />
-      } @else if (!list.loading()) {<p class="empty">Todavía no hay cierres.</p>}
-    </section>
+        <ui-table>
+          <thead><tr><th>Apertura</th><th>Caja</th><th>Abrió</th><th class="num">Debía haber</th><th class="num">Se contó</th><th>Resultado</th></tr></thead>
+          <tbody>
+            @for (s of list.items(); track s.id) {
+              <tr>
+                <td><ui-button variant="link" (clicked)="openDetail(s.id)">{{ s.openedAt | date: 'dd/MM/yyyy h:mm a' }}</ui-button></td>
+                <td>{{ s.registerName }}</td>
+                <td>{{ s.openedBy }}</td>
+                <td class="num">{{ s.expectedAmount ? (s.expectedAmount | money) : '—' }}</td>
+                <td class="num">{{ s.countedAmount ? (s.countedAmount | money) : '—' }}</td>
+                <td>
+                  @if (s.status === 'open') {<ui-badge tone="warn">Abierta</ui-badge>}
+                  @else if (+(s.difference ?? 0) === 0) {<ui-badge tone="ok">Cuadró</ui-badge>}
+                  @else {<ui-badge tone="bad">{{ +(s.difference ?? 0) < 0 ? 'Faltaron' : 'Sobraron' }} {{ abs(+(s.difference ?? 0)) | money }}</ui-badge>}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </ui-table>
+        <ui-pagination [totalItems]="list.total()" [currentPage]="list.page()" [itemsPerPage]="list.pageSize" itemLabel="cierres" (pageChange)="list.load($event)" />
+      } @else if (!list.loading()) {<ui-empty text="Todavía no hay cierres." />}
+    </ui-panel>
   }
-</div>
+</ui-page>
 
 @if (detail(); as s) {
-  <app-modal [title]="s.registerName" (closed)="detail.set(null)">
-    <div class="modal-body"><app-cash-summary [session]="s" /></div>
-  </app-modal>
+  <ui-modal [heading]="s.registerName" (closed)="detail.set(null)">
+    <app-cash-summary [session]="s" />
+  </ui-modal>
 }
 
 @if (action(); as kind) {
-  <app-modal [title]="titles[kind]" [narrow]="true" (closed)="action.set(null)">
-    <form class="modal-body" (ngSubmit)="confirm()">
-      @if (error()) {<p class="notice" role="alert">{{ error() }}</p>}
-      @if (kind === 'close') {<p class="muted">Cuenta el efectivo antes de mirar cuánto debería haber.</p><br />}
-      <app-field [label]="kind === 'close' ? 'Efectivo contado' : 'Valor'" [required]="true">
-        <input class="control" type="number" min="0" step="any" name="amount" [(ngModel)]="amount" />
-      </app-field>
-      <br />
+  <ui-modal [heading]="titles[kind]" size="sm" (closed)="action.set(null)">
+    <form class="stack" (ngSubmit)="confirm()">
+      @if (error()) {<ui-notice>{{ error() }}</ui-notice>}
+      @if (kind === 'close') {<p class="muted">Cuenta el efectivo antes de mirar cuánto debería haber.</p>}
+      <ui-field [label]="kind === 'close' ? 'Efectivo contado' : 'Valor'" [required]="true">
+        <ui-number name="amount" [(ngModel)]="amount" />
+      </ui-field>
       @if (kind === 'close' && amount !== null && difference()) {
-        <p class="notice notice--warn">{{ difference() < 0 ? 'Faltan' : 'Sobran' }} {{ abs(difference()) | money }}. Explica por qué para poder cerrar.</p>
+        <ui-notice tone="warn">{{ difference() < 0 ? 'Faltan' : 'Sobran' }} {{ abs(difference()) | money }}. Explica por qué para poder cerrar.</ui-notice>
       }
-      <app-field [label]="kind === 'close' ? 'Notas' : 'Motivo'" [required]="kind !== 'close' || (amount !== null && !!difference())">
-        <input class="control" maxlength="300" name="reason" [(ngModel)]="reason" />
-      </app-field>
-      <div class="modal-footer">
-        <app-button variant="outline" label="Cancelar" (clicked)="action.set(null)" />
-        <app-button type="submit" [label]="kind === 'close' ? 'Cerrar caja' : 'Guardar'" [loading]="saving()" [disabled]="!ready()" />
-      </div>
+      <ui-field [label]="kind === 'close' ? 'Notas' : 'Motivo'" [required]="kind !== 'close' || (amount !== null && !!difference())">
+        <ui-input maxlength="300" name="reason" [(ngModel)]="reason" />
+      </ui-field>
+      <ui-actions>
+        <ui-button variant="secondary" label="Cancelar" (clicked)="action.set(null)" />
+        <ui-button type="submit" [label]="kind === 'close' ? 'Cerrar caja' : 'Guardar'" [loading]="saving()" [disabled]="!ready()" />
+      </ui-actions>
     </form>
-  </app-modal>
+  </ui-modal>
 }

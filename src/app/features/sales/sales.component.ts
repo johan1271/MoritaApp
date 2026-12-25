@@ -7,18 +7,15 @@ import { ApiService, Page } from '@core/services/api.service';
 import { AuthService } from '@core/services/auth.service';
 import { localDate } from '@core/services/form-values';
 import { PagedList } from '@core/services/paged-list';
-import { ButtonComponent } from '@shared/components/button/button.component';
-import { FieldComponent } from '@shared/components/field/field.component';
-import { PaginationComponent } from '@shared/components/pagination/pagination.component';
-import { SearchBoxComponent } from '@shared/components/search-box/search-box.component';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
+import { UI } from '@ui';
 
 type SalesPage = Page<SaleSummary> & { amount: string };
 
 @Component({
   selector: 'app-sales',
   standalone: true,
-  imports: [DatePipe, RouterLink, ButtonComponent, FieldComponent, PaginationComponent, SearchBoxComponent, MoneyPipe],
+  imports: [DatePipe, RouterLink, MoneyPipe, UI],
   templateUrl: './sales.component.html'
 })
 export class SalesComponent {
@@ -32,6 +29,11 @@ export class SalesComponent {
   from = signal(localDate(-30));
   to = signal(localDate());
   status = signal('');
+  readonly statuses = [
+    { value: '', label: 'Todas' },
+    { value: 'completed', label: 'Vigentes' },
+    { value: 'cancelled', label: 'Anuladas' },
+  ];
 
   list = new PagedList<SaleSummary, SalesPage>((page, pageSize) => {
     const q = this.q().trim();
@@ -44,8 +46,8 @@ export class SalesComponent {
     void this.list.load();
   }
 
-  set(target: WritableSignal<string>, event: Event) {
-    target.set((event.target as HTMLInputElement | HTMLSelectElement).value);
+  set(target: WritableSignal<string>, value: string) {
+    target.set(value);
     void this.list.load(1);
   }
 

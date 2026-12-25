@@ -27,17 +27,17 @@ export function niceTicks(values: number[]): number[] {
   styles: `
     :host { display: block; }
     .plot { position: relative; height: 240px; margin: 28px 0 24px 64px; }
-    .grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--color-gray-200); }
-    .grid.zero { border-color: var(--color-gray-400); }
-    .grid span { position: absolute; right: 100%; padding-right: 8px; transform: translateY(-50%); color: var(--color-gray-500); font-size: 0.7rem; white-space: nowrap; }
+    .grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--neutral-200); }
+    .grid.zero { border-color: var(--neutral-400); }
+    .grid span { position: absolute; right: 100%; padding-right: 8px; transform: translateY(-50%); color: var(--text-muted); font-size: var(--text-xs); white-space: nowrap; }
     .bars { position: absolute; inset: 0; display: flex; }
     .slot { position: relative; flex: 1; min-width: 0; }
-    .slot:hover { background: var(--color-gray-100); }
-    .bar { position: absolute; left: 1px; right: 1px; max-width: 24px; margin: 0 auto; background: #d4489d; border-radius: 4px 4px 0 0; }
+    .slot:hover { background: var(--neutral-100); }
+    .bar { position: absolute; left: 1px; right: 1px; max-width: 24px; margin: 0 auto; background: var(--brand-600); border-radius: 4px 4px 0 0; }
     .bar.negative { border-radius: 0 0 4px 4px; }
-    .slot:hover .bar { background: #a72f78; }
-    .label { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); color: var(--color-gray-500); font-size: 0.7rem; white-space: nowrap; }
-    .tooltip { position: absolute; bottom: calc(100% + 4px); padding: 4px 10px; border-radius: 6px; background: var(--color-gray-900); color: #fff; font-size: 0.75rem; white-space: nowrap; pointer-events: none; }
+    .slot:hover .bar { background: var(--brand-700); }
+    .label { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); color: var(--text-muted); font-size: var(--text-xs); white-space: nowrap; }
+    .tooltip { position: absolute; bottom: calc(100% + 4px); padding: 4px 10px; border-radius: var(--radius-sm); background: var(--neutral-900); color: #fff; font-size: var(--text-xs); white-space: nowrap; pointer-events: none; }
   `,
   template: `
     <div class="plot" role="img" [attr.aria-label]="label()" (mouseleave)="hovered.set(null)">
