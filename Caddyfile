@@ -1,0 +1,39 @@
+{
+	admin off
+	servers {
+		# El túnel entra por la red de Docker y trae la IP del cliente.
+		trusted_proxies static private_ranges
+		client_ip_headers CF-Connecting-IP X-Forwarded-For
+	}
+}
+
+:8080 {
+	encode zstd gzip
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy same-origin
+		X-Robots-Tag "noindex, nofollow"
+	}
+
+	handle_path /api/* {
+		request_body {
+			max_size 12MB
+		}
+		reverse_proxy api:3000 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	handle {
+		root * /srv
+		# Los archivos con huella en el nombre no cambian; lo demás siempre se revisa.
+		@hashed path_regexp \.[0-9a-f]{16}\.(js|css)$
+		@other not path_regexp \.[0-9a-f]{16}\.(js|css)$
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		header @other Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}
