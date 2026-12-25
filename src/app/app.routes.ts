@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { permissionGuard } from './core/guards/permission.guard';
+import { environment } from '@environments/environment';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/auth/login', pathMatch: 'full' },
@@ -75,5 +76,9 @@ export const routes: Routes = [
     loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent),
     canActivate: [permissionGuard('settings.manage')]
   },
+  // Catálogo de componentes, solo mientras se desarrolla.
+  ...(environment.production
+    ? []
+    : [{ path: 'design-system', loadComponent: () => import('./features/design-system/design-system.component').then(m => m.DesignSystemComponent) }]),
   { path: '**', redirectTo: '/auth/login' }
 ];

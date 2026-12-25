@@ -1,52 +1,47 @@
-import { Component, input, model } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
+import { Plus } from 'lucide-angular';
 import { PaymentMethod } from '@core/models/customer';
 import { PaymentLine } from '@core/models/sale';
+import { UI } from '@ui';
 
 /** Uno o varios medios de pago. */
 @Component({
   selector: 'app-payment-lines',
   standalone: true,
+  imports: [UI],
   styles: `
-    .line { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border-light); }
-    .line .reference { grid-column: 1 / -1; display: flex; gap: 8px; }
+    :host { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+    .line { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); width: 100%; }
+    .line + .line { padding-top: var(--space-3); border-top: 1px solid var(--border); }
+    .reference { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-3); }
+    .reference ui-input { flex: 1; }
   `,
   template: `
     @for (line of lines(); track $index; let i = $index) {
       <div class="line">
-        <select class="control" [attr.aria-label]="'Medio de pago ' + (i + 1)" (change)="change(i, { methodId: value($event) })">
-          @for (m of methods(); track m.id) {<option [value]="m.id" [selected]="m.id === line.methodId">{{ m.name }}</option>}
-        </select>
-        <input
-          class="control" type="number" min="0" step="any"
-          [attr.aria-label]="'Valor del pago ' + (i + 1)"
-          [placeholder]="placeholder()"
-          [value]="line.amount ?? ''"
-          (input)="change(i, { amount: value($event) === '' ? null : +value($event) })"
-        />
+        <ui-select [ariaLabel]="'Medio de pago ' + (i + 1)" [options]="options()" [value]="line.methodId" (valueChange)="change(i, { methodId: $event })" />
+        <ui-number [ariaLabel]="'Valor del pago ' + (i + 1)" [placeholder]="placeholder()" [value]="line.amount" (valueChange)="change(i, { amount: $event })" />
         @if (!affectsCash(line.methodId) || lines().length > 1) {
           <div class="reference">
-            <input
-              class="control" maxlength="80" placeholder="Comprobante (opcional)"
-              [attr.aria-label]="'Comprobante del pago ' + (i + 1)"
-              [value]="line.reference"
-              (input)="change(i, { reference: value($event) })"
+            <ui-input
+              maxlength="80" placeholder="Comprobante (opcional)" [ariaLabel]="'Comprobante del pago ' + (i + 1)"
+              [value]="line.reference" (valueChange)="change(i, { reference: $event })"
             />
-            @if (lines().length > 1) {<button type="button" class="link link--danger" (click)="remove(i)">Quitar</button>}
+            @if (lines().length > 1) {<ui-button variant="link-danger" label="Quitar" (clicked)="remove(i)" />}
           </div>
         }
       </div>
     }
-    <button type="button" class="link" (click)="add()">+ Otro medio de pago</button>
+    <ui-button variant="link" label="Otro medio de pago" [icon]="Plus" (clicked)="add()" />
   `
 })
 export class PaymentLinesComponent {
+  readonly Plus = Plus;
   methods = input.required<PaymentMethod[]>();
   lines = model.required<PaymentLine[]>();
   placeholder = input<string>('Valor exacto');
 
-  value(event: Event): string {
-    return (event.target as HTMLInputElement | HTMLSelectElement).value;
-  }
+  options = computed(() => this.methods().map((m) => ({ value: m.id, label: m.name })));
 
   affectsCash(id: string): boolean {
     return this.methods().find((m) => m.id === id)?.affectsCash ?? true;

@@ -1,0 +1,100 @@
+<ui-page heading="Sistema de diseño">
+  <p pageInfo class="muted">Las piezas con que se arma cada pantalla.</p>
+  <ui-button pageActions label="Acción principal" [icon]="Plus" />
+
+  <ui-panel heading="Color">
+    @for (r of ramps; track r.prefix) {
+      <h3>{{ r.name }}</h3>
+      <div class="swatches">
+        @for (s of r.steps; track s) {
+          <small><div [style.background]="'var(--' + r.prefix + '-' + s + ')'"></div>{{ r.prefix }}-{{ s }}</small>
+        }
+      </div>
+    }
+  </ui-panel>
+
+  <ui-panel heading="Letra" hint="Figtree, con cifras del mismo ancho para que las columnas cuadren">
+    @for (s of sizes; track s.token) {
+      <p [style.font-size]="'var(' + s.token + ')'">{{ s.use }}: $ 1.234.567</p>
+    }
+  </ui-panel>
+
+  <ui-panel heading="Botones">
+    <div class="row">@for (v of variants; track v) {<ui-button [variant]="v" [label]="v" />}</div>
+    <div class="row">@for (v of variants; track v) {<ui-button [variant]="v" [label]="v" [disabled]="true" />}</div>
+    <div class="row">
+      <ui-button size="sm" label="Pequeño" /><ui-button label="Normal" /><ui-button size="lg" label="Grande" />
+      <ui-button label="Guardando" [loading]="true" />
+      <ui-button variant="ghost" ariaLabel="Editar" [icon]="Edit" /><ui-button variant="secondary" ariaLabel="Borrar" [icon]="Trash" />
+    </div>
+  </ui-panel>
+
+  <ui-panel heading="Campos">
+    <div class="form-grid">
+      <ui-field label="Texto" hint="Una ayuda corta"><ui-input placeholder="Cadena Ref 001" /></ui-field>
+      <ui-field label="Obligatorio" [required]="true" [control]="name"><ui-input [formControl]="name" /></ui-field>
+      <ui-field label="Número" [control]="price"><ui-number [formControl]="price" /></ui-field>
+      <ui-field label="Lista"><ui-select [options]="options" [value]="option()" (valueChange)="option.set($event)" /></ui-field>
+      <ui-field label="Fecha"><ui-input type="date" value="2026-01-15" /></ui-field>
+      <ui-field label="Contraseña"><ui-input type="password" value="secreto" /></ui-field>
+      <ui-field label="Desactivado"><ui-input [formControl]="off" /></ui-field>
+      <ui-field class="wide" label="Varias líneas"><ui-input [rows]="2" /></ui-field>
+    </div>
+    <div class="row"><ui-checkbox [checked]="true">Marcada</ui-checkbox><ui-checkbox>Sin marcar</ui-checkbox><ui-checkbox [disabled]="true">Desactivada</ui-checkbox></div>
+    <ui-search-box [value]="query()" (searchChange)="query.set($event)" />
+    <ui-image-selector />
+  </ui-panel>
+
+  <ui-panel heading="Estados y avisos">
+    <div class="row">@for (t of tones; track t) {<ui-badge [tone]="t">{{ t }}</ui-badge>}</div>
+    <ui-notice>No se pudo guardar. Revisa la conexión e intenta de nuevo.</ui-notice>
+    <ui-notice tone="warn">La caja está cerrada.</ui-notice>
+    <ui-notice tone="ok">Cambios guardados.</ui-notice>
+    <ui-notice tone="info">Los recibos salen en tirilla.</ui-notice>
+  </ui-panel>
+
+  <ui-panel heading="Pestañas y filas">
+    <ui-tabs ariaLabel="Vistas" [options]="options" [value]="option()" (valueChange)="option.set($event)" />
+    <ui-tabs look="segment" ariaLabel="Opciones" [options]="options" [value]="option()" (valueChange)="option.set($event)" />
+    <ui-item><ui-thumbnail /><span>Una fila que se puede elegir</span></ui-item>
+    <ui-item [disabled]="true"><ui-thumbnail /><span>Una que no</span></ui-item>
+    <ui-disclosure label="Ver más"><p>El detalle.</p></ui-disclosure>
+  </ui-panel>
+
+  <ui-metrics>
+    <ui-metric label="Vendido" value="$ 1.234.000" hint="Ya sin devoluciones" />
+    <ui-metric label="Por agotarse" [value]="3" tone="warn" />
+    <ui-metric label="Vencido" value="$ 45.000" tone="bad" />
+  </ui-metrics>
+
+  <ui-panel heading="Tabla">
+    <a panelActions uiLink href="#">Un enlace</a>
+    <ui-table>
+      <thead><tr><th>Producto</th><th class="num">Precio</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Anillo solitario<small>ANI-01</small></td><td class="num">$ 45.000</td><td class="actions"><ui-button variant="link-danger" label="Quitar" /></td></tr>
+        <tr><td>Cadena de plata<small>CAD-02</small></td><td class="num">$ 128.500</td><td class="actions"><ui-button variant="link-danger" label="Quitar" /></td></tr>
+      </tbody>
+      <tfoot><tr><td>Total</td><td class="num">$ 173.500</td><td></td></tr></tfoot>
+    </ui-table>
+    <ui-pagination [totalItems]="42" [currentPage]="page()" itemLabel="productos" (pageChange)="page.set($event)" />
+    <ui-empty text="Así se ve cuando no hay datos."><ui-button label="Agregar el primero" /></ui-empty>
+  </ui-panel>
+
+  <ui-panel heading="Ventanas">
+    <div class="row">
+      <ui-button variant="secondary" label="Abrir ventana" (clicked)="modal.set(true)" />
+      <ui-button variant="secondary" label="Pedir confirmación" (clicked)="confirm.set(true)" />
+    </div>
+  </ui-panel>
+</ui-page>
+
+@if (modal()) {
+  <ui-modal heading="Una ventana" size="sm" (closed)="modal.set(false)">
+    <ui-field label="Nombre"><ui-input /></ui-field>
+    <ui-actions><ui-button variant="secondary" label="Cancelar" (clicked)="modal.set(false)" /><ui-button label="Guardar" (clicked)="modal.set(false)" /></ui-actions>
+  </ui-modal>
+}
+@if (confirm()) {
+  <ui-confirm-modal heading="Borrar proveedor" message="No se puede deshacer." confirmLabel="Borrar" (confirmed)="confirm.set(false)" (closed)="confirm.set(false)" />
+}

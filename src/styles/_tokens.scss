@@ -1,0 +1,79 @@
+// Todo lo que decide cómo se ve la app. Los componentes solo usan estas variables.
+:root {
+  // Marca: los rosas de siempre (200 a 600) más tonos oscuros que sí se leen con texto blanco.
+  --brand-50: #fff6fb;
+  --brand-100: #feeaf6;
+  --brand-200: #fdd5ed;
+  --brand-300: #fbaee0;
+  --brand-400: #f995d3;
+  --brand-500: #e76bb8;
+  --brand-600: #d4489d;
+  --brand-700: #b02a7d;
+  --brand-800: #8b1e62;
+  --brand-900: #5c1341;
+
+  // Neutros, con un toque de la marca.
+  --neutral-0: #ffffff;
+  --neutral-50: #fbf8fa;
+  --neutral-100: #f4eff3;
+  --neutral-200: #e8e0e6;
+  --neutral-300: #d3c7cf;
+  --neutral-400: #9a8b96;
+  --neutral-500: #74666f;
+  --neutral-600: #5b4f58;
+  --neutral-700: #443a42;
+  --neutral-900: #241b23;
+
+  // Estados: fondo suave, borde y texto.
+  --ok-bg: #def5ea;
+  --ok-border: #9ddcc0;
+  --ok-text: #0a6448;
+  --warn-bg: #fef0d2;
+  --warn-border: #f2cd86;
+  --warn-text: #80470a;
+  --bad-bg: #fde8e6;
+  --bad-border: #f3b5af;
+  --bad-text: #ab241c;
+  --info-bg: #f1e8f8;
+  --info-border: #d5bbe6;
+  --info-text: #6b3385;
+
+  // Usos.
+  --surface: var(--neutral-0);
+  --surface-page: var(--neutral-50);
+  --surface-sunken: var(--neutral-100);
+  --surface-nav: var(--brand-100);
+  --text: var(--neutral-900);
+  --text-soft: var(--neutral-600);
+  --text-muted: var(--neutral-500);
+  --text-link: var(--brand-700);
+  --border: var(--neutral-200);
+  --border-control: var(--neutral-400);
+  --action: var(--brand-700);
+  --action-hover: var(--brand-800);
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand-600);
+
+  // Letra. Para cambiarla en toda la app: esta línea y el archivo de @fontsource en angular.json.
+  --font: 'Figtree Variable', 'Segoe UI', system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+  --shadow-pop: 0 12px 32px -8px rgb(92 19 65 / 0.28);
+  --control-height: 40px;
+  --fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -1,25 +1,21 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { X } from 'lucide-angular';
 import { Attribute } from '@core/models/attribute';
 import { apiErrorMessage } from '@core/services/api-error';
 import { ApiService } from '@core/services/api.service';
 import { AuthService } from '@core/services/auth.service';
-import { ButtonComponent } from '@shared/components/button/button.component';
 import { CatalogTabsComponent } from '@shared/components/catalog-tabs/catalog-tabs.component';
-import { FieldComponent } from '@shared/components/field/field.component';
+import { UI } from '@ui';
 
 @Component({
   selector: 'app-attributes',
   standalone: true,
-  imports: [FormsModule, ButtonComponent, CatalogTabsComponent, FieldComponent],
-  templateUrl: './attributes.component.html',
-  styles: `
-    .values { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .value { max-width: 220px; }
-    .panel .filters, .panel .page-header { margin-bottom: 12px; }
-  `
+  imports: [FormsModule, CatalogTabsComponent, UI],
+  templateUrl: './attributes.component.html'
 })
 export class AttributesComponent {
+  readonly X = X;
   private api = inject(ApiService);
   private auth = inject(AuthService);
 
@@ -30,6 +26,8 @@ export class AttributesComponent {
   error = signal('');
   name = '';
   values = '';
+  /** Lo escrito en «Otro valor» de cada atributo. */
+  drafts: Record<string, string | undefined> = {};
 
   constructor() {
     void this.load();
@@ -52,9 +50,9 @@ export class AttributesComponent {
     }
   }
 
-  async addValue(attribute: Attribute, field: HTMLInputElement) {
-    const value = field.value.trim();
-    if (value && (await this.run('post', `/attributes/${attribute.id}/values`, { value }))) field.value = '';
+  async addValue(attribute: Attribute) {
+    const value = this.drafts[attribute.id]?.trim();
+    if (value && (await this.run('post', `/attributes/${attribute.id}/values`, { value }))) this.drafts[attribute.id] = '';
   }
 
   /** Hace el cambio y recarga. Borrar algo que un producto usa lo rechaza la API, y dice cuál. */

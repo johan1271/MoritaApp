@@ -1,80 +1,37 @@
-<div class="category-list">
-  @if (categories().length === 0) {
-    <app-empty-state
-      [icon]="ImageIcon"
-      [iconSize]="64"
-      title="No se encontraron categorías"
-      description="Agrega tu primera categoría para organizar tus productos"
-    />
-  } @else {
-    <div class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>Imagen</th>
-            <th>Nombre</th>
-            <th>Descripción</th>
-            <th>Estado</th>
-            @if (canManage()) {
-              <th>Acciones</th>
-            }
-          </tr>
-        </thead>
-        <tbody>
-          @for (category of paginatedCategories(); track category.id) {
-            <tr>
-              <td>
-                @if (category.imageUrl) {
-                  <img 
-                    [src]="category.imageUrl" 
-                    [alt]="category.name" 
-                    class="category-image clickable"
-                    (click)="onImageClick(category)"
-                    title="Click para ampliar"
-                  >
-                } @else {
-                  <div class="no-image">
-                    <i-lucide [img]="ImageIcon" [size]="24"></i-lucide>
-                  </div>
-                }
-              </td>
-              <td class="category-name">{{ category.name }}</td>
-              <td class="category-description">{{ category.description || '-' }}</td>
-              <td>
-                <app-status-badge [active]="category.active" />
-              </td>
-              @if (canManage()) {
-              <td class="actions">
-                <app-table-actions
-                  size="sm"
-                  (edit)="onEdit(category)"
-                  (delete)="onDelete(category.id!)"
-                />
-              </td>
-              }
-            </tr>
+@if (categories().length) {
+  <ui-table>
+    <thead>
+      <tr>
+        <th>Categoría</th><th>Descripción</th><th>Estado</th>
+        @if (canManage()) {<th></th>}
+      </tr>
+    </thead>
+    <tbody>
+      @for (category of pageItems(); track category.id) {
+        <tr>
+          <td>
+            <div class="category">
+              <ui-thumbnail [src]="category.imageUrl" [alt]="category.name" [zoom]="true" (opened)="preview.set(category)" />
+              <b>{{ category.name }}</b>
+            </div>
+          </td>
+          <td>{{ category.description || '—' }}</td>
+          <td><ui-badge [tone]="category.active ? 'ok' : 'neutral'">{{ category.active ? 'Activa' : 'Inactiva' }}</ui-badge></td>
+          @if (canManage()) {
+            <td class="actions">
+              <ui-button variant="ghost" [icon]="Edit" [ariaLabel]="'Editar ' + category.name" (clicked)="edit.emit(category)" />
+              <ui-button variant="ghost" [icon]="Deactivate" [ariaLabel]="'Desactivar ' + category.name" (clicked)="delete.emit(category.id!)" />
+            </td>
           }
-        </tbody>
-      </table>
-    </div>
+        </tr>
+      }
+    </tbody>
+  </ui-table>
+  <ui-pagination [totalItems]="categories().length" [currentPage]="page()" [itemsPerPage]="pageSize" itemLabel="categorías" (pageChange)="wanted.set($event)" />
+} @else {
+  <ui-empty [text]="emptyText()" />
+}
 
-    <!-- Pagination -->
-    <app-pagination
-      [totalItems]="categories().length"
-      [currentPage]="currentPage()"
-      [itemsPerPage]="itemsPerPage()"
-      itemLabel="categorías"
-      (pageChange)="onPageChange($event)"
-    />
-  }
-
-  <!-- Image Preview Modal -->
-  <app-image-preview
-    [imageUrl]="previewImageUrl()"
-    [altText]="previewImageAlt()"
-    [isOpen]="showImagePreview()"
-    [showControls]="true"
-    [showDownload]="true"
-    (close)="onClosePreview()"
-  />
-</div>
+@if (preview(); as category) {
+  <app-image-preview [imageUrl]="category.imageUrl ?? ''" [altText]="category.name" (closed)="preview.set(null)" />
+}

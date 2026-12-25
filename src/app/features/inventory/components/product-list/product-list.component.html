@@ -1,103 +1,55 @@
-<div class="product-list">
-  @if (products().length === 0) {
-    <app-empty-state
-      [icon]="Package"
-      [iconSize]="64"
-      title="No se encontraron productos"
-      description="Agrega tu primer producto para comenzar a gestionar tu inventario"
-    />
-  } @else {
-    <div class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>Imagen</th>
-            <th>Código</th>
-            <th>Nombre</th>
-            <th>Categoría</th>
-            <th>Precio</th>
-            <th>Costo</th>
-            <th>Ganancia</th>
-            <th>Stock</th>
-            <th>Estado</th>
-            @if (canManage()) {
-              <th>Acciones</th>
-            }
-          </tr>
-        </thead>
-        <tbody>
-          @for (product of paginatedProducts(); track product.id) {
-            <tr>
-              <td>
-                @if (product.imageUrl) {
-                  <img 
-                    [src]="product.imageUrl" 
-                    [alt]="product.name" 
-                    class="product-image clickable" 
-                    (click)="onImageClick(product)"
-                    title="Click para ampliar"
-                  >
-                } @else {
-                  <div class="no-image">
-                    <i-lucide [img]="Package" [size]="24"></i-lucide>
-                  </div>
-                }
-              </td>
-              <td class="product-code">{{ product.code }}</td>
-              <td class="product-name">
-                {{ product.name }}
-                @if (product.variants.length > 1) {<small class="muted"> · {{ product.variants.length }} variantes</small>}
-                @if (product.type === 'bundle') {<small class="muted"> · Kit</small>}
-              </td>
-              <td>
-                <span class="category-badge">{{ product.categoryName }}</span>
-              </td>
-              <td class="amount">{{ hasRange(product) ? 'Desde ' : '' }}{{ minPrice(product) | money }}</td>
-              <td class="amount">{{ product.cost || 0 | money }}</td>
-              <td [class]="'amount profit-' + (getProfit(product) > 0 ? 'positive' : 'negative')">
-                {{ getProfit(product) | money }}
-                @if (product.cost) {
-                  <small class="profit-margin">({{ getProfitMargin(product).toFixed(1) }}%)</small>
-                }
-              </td>
-              <td [class]="'stock ' + getStockClass(product)">
-                {{ product.stock }}
-              </td>
-              <td>
-                <app-status-badge [active]="product.active" />
-              </td>
-              @if (canManage()) {
-              <td class="actions">
-                <app-table-actions
-                  size="md"
-                  (edit)="onEdit(product)"
-                  (delete)="onDelete(product.id!)"
-                />
-              </td>
-              }
-            </tr>
+@if (products().length) {
+  <ui-table>
+    <thead>
+      <tr>
+        <th>Producto</th><th>Categoría</th><th class="num">Precio</th><th class="num">Costo</th><th class="num">Ganancia</th><th class="num">Hay</th><th>Estado</th>
+        @if (canManage()) {<th></th>}
+      </tr>
+    </thead>
+    <tbody>
+      @for (product of pageItems(); track product.id) {
+        <tr>
+          <td>
+            <div class="product">
+              <ui-thumbnail [src]="product.imageUrl" [alt]="product.name" [zoom]="true" (opened)="preview.set(product)" />
+              <span>
+                <b>{{ product.name }}</b>
+                <small>
+                  {{ product.code }}
+                  @if (product.variants.length > 1) {· {{ product.variants.length }} variantes}
+                  @if (product.type === 'bundle') {· Kit}
+                </small>
+              </span>
+            </div>
+          </td>
+          <td>{{ product.categoryName }}</td>
+          <td class="num">{{ hasRange(product) ? 'Desde ' : '' }}{{ minPrice(product) | money }}</td>
+          <td class="num">{{ product.cost || 0 | money }}</td>
+          <td class="num" [class.text-bad]="getProfit(product) < 0">
+            {{ getProfit(product) | money }}
+            @if (product.cost) {<small>{{ getProfitMargin(product).toFixed(1) }} %</small>}
+          </td>
+          <td class="num">
+            @if (product.stock <= 0) {<ui-badge tone="bad">Agotado</ui-badge>}
+            @else if (isLowStock(product)) {<ui-badge tone="warn">Quedan {{ product.stock }}</ui-badge>}
+            @else {{{ product.stock }}}
+          </td>
+          <td><ui-badge [tone]="product.active ? 'ok' : 'neutral'">{{ product.active ? 'Activo' : 'Inactivo' }}</ui-badge></td>
+          @if (canManage()) {
+            <td class="actions">
+              <ui-button variant="ghost" [icon]="Edit" [ariaLabel]="'Editar ' + product.name" (clicked)="edit.emit(product)" />
+              <ui-button variant="ghost" [icon]="Deactivate" [ariaLabel]="'Desactivar ' + product.name" (clicked)="delete.emit(product.id!)" />
+            </td>
           }
-        </tbody>
-      </table>
-    </div>
+        </tr>
+      }
+    </tbody>
+  </ui-table>
+  <ui-pagination [totalItems]="products().length" [currentPage]="page()" [itemsPerPage]="pageSize" itemLabel="productos" (pageChange)="wanted.set($event)" />
+} @else {
+  <ui-empty [text]="emptyText()" />
+}
 
-    <!-- Pagination -->
-    <app-pagination
-      [totalItems]="products().length"
-      [currentPage]="currentPage()"
-      [itemsPerPage]="itemsPerPage()"
-      itemLabel="productos"
-      (pageChange)="onPageChange($event)"
-    />
-  }
-
-  <!-- Image Preview Modal -->
-  <app-image-preview
-    [imageUrl]="previewImageUrl()"
-    [altText]="previewImageAlt()"
-    [isOpen]="showImagePreview()"
-    [showControls]="true"
-    [showDownload]="true"
-    (close)="onClosePreview()"
-  />
-</div>
+@if (preview(); as product) {
+  <app-image-preview [imageUrl]="product.imageUrl ?? ''" [altText]="product.name" (closed)="preview.set(null)" />
+}

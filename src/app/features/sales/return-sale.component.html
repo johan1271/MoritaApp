@@ -1,90 +1,60 @@
-<div class="page">
+<ui-page heading="Devolver o cambiar" [back]="{ to: ['/sales', id()], label: sale()?.number ?? 'Venta' }">
+  <app-register-notice pageActions />
   @if (sale(); as s) {
-    <header class="page-header">
-      <div>
-        <a class="link" [routerLink]="['/sales', s.id]">← {{ s.number }}</a>
-        <h1>Devolver o cambiar</h1>
-      </div>
-      <app-register-notice />
-    </header>
+    <ui-panel heading="¿Qué devuelve?">
+      <ui-table>
+        <thead><tr><th>Producto</th><th class="num">Puede devolver</th><th>Devuelve</th><th>¿Llegó dañado?</th><th class="num">Valor</th></tr></thead>
+        <tbody>
+          @for (l of lines(); track l.id) {
+            <tr>
+              <td>{{ l.name }}<small>{{ l.sku }}</small></td>
+              <td class="num">{{ l.max }}</td>
+              <td>
+                <ui-number [ariaLabel]="'Cantidad que devuelve de ' + l.name" [max]="l.max" [value]="l.returning" (committed)="setReturning(l, $event)" />
+              </td>
+              <td>
+                <ui-checkbox [checked]="l.damaged" (checkedChange)="patch(l, { damaged: $event })">No vuelve al inventario</ui-checkbox>
+              </td>
+              <td class="num">{{ lineValue(l) | money }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot><tr><td colspan="4">Vale lo devuelto{{ +s.surcharge ? ' (con su parte del recargo)' : '' }}</td><td class="num">{{ value() | money }}</td></tr></tfoot>
+      </ui-table>
+      <ui-field label="Motivo" [required]="true">
+        <ui-input maxlength="300" placeholder="No le quedó, llegó defectuoso…" [value]="reason()" (valueChange)="reason.set($event)" />
+      </ui-field>
+    </ui-panel>
 
-    <section class="panel">
-      <h2>¿Qué devuelve?</h2>
-      <div class="table-scroll">
-        <table class="data-table">
-          <thead><tr><th>Producto</th><th class="num">Puede devolver</th><th>Devuelve</th><th>¿Llegó dañado?</th><th class="num">Valor</th></tr></thead>
-          <tbody>
-            @for (l of lines(); track l.id) {
-              <tr>
-                <td>{{ l.name }}<small>{{ l.sku }}</small></td>
-                <td class="num">{{ l.max }}</td>
-                <td>
-                  <input
-                    class="control" type="number" min="0" step="any" [max]="l.max"
-                    [attr.aria-label]="'Cantidad que devuelve de ' + l.name"
-                    [value]="l.returning"
-                    (change)="setReturning(l, $event)"
-                  />
-                </td>
-                <td>
-                  <label class="check">
-                    <input type="checkbox" [checked]="l.damaged" (change)="patch(l, { damaged: !l.damaged })" />
-                    No vuelve al inventario
-                  </label>
-                </td>
-                <td class="num">{{ lineValue(l) | money }}</td>
-              </tr>
-            }
-          </tbody>
-          <tfoot><tr><td colspan="4">Vale lo devuelto{{ +s.surcharge ? ' (con su parte del recargo)' : '' }}</td><td class="num">{{ value() | money }}</td></tr></tfoot>
-        </table>
-      </div>
-      <br />
-      <app-field label="Motivo" [required]="true">
-        <input class="control" maxlength="300" placeholder="No le quedó, llegó defectuoso…" [value]="reason()" (input)="reason.set(text($event))" />
-      </app-field>
-    </section>
-
-    <section class="panel">
-      <h2>¿Qué se le entrega?</h2>
-      <div class="tabs">
-        @for (o of options; track o.value) {
-          <button type="button" [class.active]="type() === o.value" [attr.aria-pressed]="type() === o.value" (click)="type.set(o.value)">{{ o.label }}</button>
-        }
-      </div>
+    <ui-panel heading="¿Qué se le entrega?">
+      <ui-tabs look="segment" ariaLabel="Qué se le entrega" [options]="options" [value]="type()" (valueChange)="type.set($event)" />
       @if (+s.balance) {
-        <p class="notice notice--warn">Todavía debe {{ s.balance | money }}: {{ type() === 'exchange' ? 'lo devuelto paga primero lo que se lleva; si sobra, baja la deuda.' : 'lo devuelto baja primero la deuda y se entrega solo lo que sobre.' }}</p>
+        <ui-notice tone="warn">Todavía debe {{ s.balance | money }}: {{ type() === 'exchange' ? 'lo devuelto paga primero lo que se lleva; si sobra, baja la deuda.' : 'lo devuelto baja primero la deuda y se entrega solo lo que sobre.' }}</ui-notice>
       }
       @if (type() === 'exchange') {
         <app-product-picker (picked)="add($event)" />
-        <br />
         <app-cart [(lines)]="cart" [canDiscount]="canDiscount()" />
-        <br />
         @if (toPay() > 0) {
-          <p class="field__label">Paga la diferencia: {{ toPay() | money }}</p>
+          <p>Paga la diferencia: <b>{{ toPay() | money }}</b></p>
           <app-payment-lines [methods]="methods()" [(lines)]="payments" />
         } @else if (left() > 0) {
-          <app-field [label]="'Le sobran ' + format(left()) + '. ¿Cómo se le entregan?'">
-            <select class="control" (change)="remainder.set($any(text($event)))">
-              <option value="cash">En efectivo</option>
-              <option value="store_credit">Como saldo a favor</option>
-            </select>
-          </app-field>
+          <ui-field [label]="'Le sobran ' + format(left()) + '. ¿Cómo se le entregan?'">
+            <ui-select [options]="remainders" [value]="remainder()" (valueChange)="remainder.set($event)" />
+          </ui-field>
         }
       }
       @if (needsCustomer()) {
-        <br />
-        <p class="field__label">Cliente al que se le deja el saldo</p>
+        <h3>Cliente al que se le deja el saldo</h3>
         <app-customer-picker [(customer)]="customer" />
       }
-    </section>
+    </ui-panel>
 
-    @if (error()) {<p class="notice" role="alert">{{ error() }}</p>}
-    <div class="modal-footer">
+    @if (error()) {<ui-notice>{{ error() }}</ui-notice>}
+    <ui-actions>
       @if (blocker()) {<p class="muted">{{ blocker() }}</p>}
-      <app-button size="lg" [label]="type() === 'exchange' ? 'Registrar cambio' : 'Registrar devolución'" [disabled]="!!blocker()" [loading]="saving()" (clicked)="save()" />
-    </div>
+      <ui-button size="lg" [label]="type() === 'exchange' ? 'Registrar cambio' : 'Registrar devolución'" [disabled]="!!blocker()" [loading]="saving()" (clicked)="save()" />
+    </ui-actions>
   } @else if (error()) {
-    <p class="notice" role="alert">{{ error() }}</p>
+    <ui-notice>{{ error() }}</ui-notice>
   }
-</div>
+</ui-page>

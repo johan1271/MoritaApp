@@ -1,5 +1,4 @@
 import { Component, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { InventoryService, ProductInput } from '@core/services/inventory.service';
 import { CategoryService } from '@core/services/category.service';
 import { AuthService } from '@core/services/auth.service';
@@ -13,27 +12,18 @@ import { ApiService } from '@core/services/api.service';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { ProductListComponent } from './components/product-list/product-list.component';
 import { ProductFormComponent } from './components/product-form/product-form.component';
-import { ButtonComponent } from '@shared/components/button/button.component';
-import { StatsCardComponent } from '@shared/components/stats-card/stats-card.component';
-import { SearchBoxComponent } from '@shared/components/search-box/search-box.component';
-import { SelectComponent, SelectOption } from '@shared/components/select/select.component';
-import { ConfirmationModalComponent } from '@shared/components/confirmation-modal/confirmation-modal.component';
-import { Plus, Package, DollarSign, FunnelX, Trash2 } from 'lucide-angular';
+import { Option, UI } from '@ui';
+import { Plus } from 'lucide-angular';
 
 @Component({
   selector: 'app-inventory',
   standalone: true,
-  imports: [CommonModule, MoneyPipe, CatalogTabsComponent, ProductListComponent, ProductFormComponent, ButtonComponent, StatsCardComponent, SearchBoxComponent, SelectComponent, ConfirmationModalComponent],
-  templateUrl: './inventory.component.html',
-  styleUrls: ['./inventory.component.scss']
+  imports: [MoneyPipe, CatalogTabsComponent, ProductListComponent, ProductFormComponent, UI],
+  templateUrl: './inventory.component.html'
 })
 export class InventoryComponent {
   // Icons
   readonly Plus = Plus;
-  readonly Package = Package;
-  readonly DollarSign = DollarSign;
-  readonly FilterX = FunnelX;
-  readonly Trash2 = Trash2;
 
   private inventoryService = inject(InventoryService);
   private categoryService = inject(CategoryService);
@@ -56,7 +46,6 @@ export class InventoryComponent {
   searchTerm = signal('');
   selectedCategoryFilter = signal<string>('all');
   stockFilter = signal<string>('all');
-  showDeleteModal = signal(false);
   productToDelete = signal<string | null>(null);
 
   // Computed
@@ -93,7 +82,7 @@ export class InventoryComponent {
   });
 
   // Computed options for select
-  categoryOptions = computed<SelectOption[]>(() => {
+  categoryOptions = computed<Option[]>(() => {
     const categories = this.categories();
     return [
       { label: 'Todas las categorías', value: 'all' },
@@ -101,12 +90,14 @@ export class InventoryComponent {
     ];
   });
 
-  stockOptions = computed<SelectOption[]>(() => [
+  readonly stockOptions: Option[] = [
     { label: 'Todos', value: 'all' },
-    { label: 'Disponible', value: 'available' },
-    { label: 'Stock Bajo', value: 'low' },
+    { label: 'Con existencias', value: 'available' },
+    { label: 'Por agotarse', value: 'low' },
     { label: 'Agotado', value: 'out' }
-  ]);
+  ];
+
+  filtering = computed(() => !!this.searchTerm() || this.selectedCategoryFilter() !== 'all' || this.stockFilter() !== 'all');
 
   totalValue = computed(() => {
     return this.filteredProducts()
@@ -194,7 +185,6 @@ export class InventoryComponent {
 
   onDeleteProduct(productId: string) {
     this.productToDelete.set(productId);
-    this.showDeleteModal.set(true);
   }
 
   async onConfirmDelete() {
@@ -206,26 +196,8 @@ export class InventoryComponent {
     } catch (error) {
       this.errorMessage.set(apiErrorMessage(error, 'Error al desactivar el producto'));
     } finally {
-      this.showDeleteModal.set(false);
       this.productToDelete.set(null);
     }
-  }
-
-  onCancelDelete() {
-    this.showDeleteModal.set(false);
-    this.productToDelete.set(null);
-  }
-
-  onSearchChange(search: string) {
-    this.searchTerm.set(search);
-  }
-
-  onCategoryFilterChange(categoryId: string) {
-    this.selectedCategoryFilter.set(categoryId);
-  }
-
-  onStockFilterChange(status: string) {
-    this.stockFilter.set(status);
   }
 
   onClearFilters() {

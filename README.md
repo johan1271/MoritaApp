@@ -60,5 +60,8 @@ en `src/environments/`; esos archivos van en el repo porque no llevan secretos.
 src/app/
 ├── core/      # sesión, guards, interceptor, servicios de la API
 ├── features/  # una carpeta por pantalla
-└── shared/    # componentes reutilizables
+├── shared/    # componentes que saben del negocio: buscador de productos, menú…
+└── ui/        # sistema de diseño: botones, campos, tablas, ventanas…
 ```
+
+Cómo se usa y se amplía el sistema de diseño: [DESIGN.md](DESIGN.md).

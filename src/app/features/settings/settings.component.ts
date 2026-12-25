@@ -4,60 +4,55 @@ import { ReceiptFormat } from '@core/models/settings';
 import { apiErrorMessage } from '@core/services/api-error';
 import { toBody } from '@core/services/form-values';
 import { SettingsService } from '@core/services/settings.service';
-import { ButtonComponent } from '@shared/components/button/button.component';
-import { FieldComponent } from '@shared/components/field/field.component';
+import { UI } from '@ui';
 
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [ReactiveFormsModule, ButtonComponent, FieldComponent],
+  imports: [ReactiveFormsModule, UI],
   template: `
-    <div class="page">
-      <header class="page-header"><h1>Ajustes</h1></header>
-      @if (error()) {<p class="notice" role="alert">{{ error() }}</p>}
-      @if (saved()) {<p class="notice notice--ok" role="status">Cambios guardados.</p>}
-      <form [formGroup]="form" (ngSubmit)="save()" (input)="saved.set(false)">
-        <section class="panel">
-          <h2>La tienda</h2>
-          <p class="muted">Sale en los recibos.</p>
-          <br />
+    <ui-page heading="Ajustes">
+      @if (error()) {<ui-notice>{{ error() }}</ui-notice>}
+      @if (saved()) {<ui-notice tone="ok">Cambios guardados.</ui-notice>}
+      <form class="stack" [formGroup]="form" (ngSubmit)="save()" (input)="saved.set(false)">
+        <ui-panel heading="La tienda" hint="Sale en los recibos.">
           <div class="form-grid">
-            <app-field label="Nombre" [required]="true" [control]="form.controls.businessName"><input class="control" formControlName="businessName" /></app-field>
-            <app-field label="NIT o cédula" [control]="form.controls.taxId"><input class="control" formControlName="taxId" /></app-field>
-            <app-field label="Teléfono" [control]="form.controls.phone"><input class="control" formControlName="phone" /></app-field>
-            <app-field class="wide" label="Dirección" [control]="form.controls.address"><input class="control" formControlName="address" /></app-field>
+            <ui-field label="Nombre" [required]="true" [control]="form.controls.businessName"><ui-input formControlName="businessName" /></ui-field>
+            <ui-field label="NIT o cédula" [control]="form.controls.taxId"><ui-input formControlName="taxId" /></ui-field>
+            <ui-field label="Teléfono" [control]="form.controls.phone"><ui-input formControlName="phone" /></ui-field>
+            <ui-field class="wide" label="Dirección" [control]="form.controls.address"><ui-input formControlName="address" /></ui-field>
           </div>
-        </section>
-        <section class="panel">
-          <h2>Recibo</h2>
+        </ui-panel>
+        <ui-panel heading="Recibo">
           <div class="form-grid">
-            <app-field label="Formato de siempre" hint="Se puede cambiar al imprimir cada recibo">
-              <select class="control" formControlName="receiptFormat">
-                <option value="ticket">Tirilla (80 mm)</option>
-                <option value="letter">Hoja carta</option>
-              </select>
-            </app-field>
-            <app-field class="wide" label="Mensaje al final" [control]="form.controls.receiptFooter">
-              <textarea class="control" rows="2" placeholder="¡Gracias por su compra!" formControlName="receiptFooter"></textarea>
-            </app-field>
+            <ui-field label="Formato de siempre" hint="Se puede cambiar al imprimir cada recibo">
+              <ui-select formControlName="receiptFormat" [options]="formats" />
+            </ui-field>
+            <ui-field class="wide" label="Mensaje al final" [control]="form.controls.receiptFooter">
+              <ui-input [rows]="2" placeholder="¡Gracias por su compra!" formControlName="receiptFooter" />
+            </ui-field>
           </div>
-        </section>
-        <section class="panel">
-          <h2>Devoluciones y cambios</h2>
+        </ui-panel>
+        <ui-panel heading="Devoluciones y cambios">
           <div class="form-grid">
-            <app-field label="Plazo en días" hint="Desde la venta. Vacío: sin límite" [control]="form.controls.returnWindowDays">
-              <input class="control" type="number" min="1" max="3650" step="1" placeholder="Sin límite" formControlName="returnWindowDays" />
-            </app-field>
+            <ui-field label="Plazo en días" hint="Desde la venta. Vacío: sin límite" [control]="form.controls.returnWindowDays">
+              <ui-number [min]="1" [max]="3650" [step]="1" placeholder="Sin límite" formControlName="returnWindowDays" />
+            </ui-field>
           </div>
-        </section>
-        <app-button type="submit" label="Guardar cambios" [loading]="saving()" [disabled]="!loaded()" />
+        </ui-panel>
+        <div><ui-button type="submit" label="Guardar cambios" [loading]="saving()" [disabled]="!loaded()" /></div>
       </form>
-    </div>
+    </ui-page>
   `
 })
 export class SettingsComponent {
   private service = inject(SettingsService);
   private fb = inject(NonNullableFormBuilder);
+
+  readonly formats = [
+    { value: 'ticket', label: 'Tirilla (80 mm)' },
+    { value: 'letter', label: 'Hoja carta' },
+  ];
 
   loaded = signal(false);
   saving = signal(false);

@@ -1,0 +1,77 @@
+// Acomodo de las pantallas. Lo visual va en los componentes de src/app/ui.
+app-root {
+  display: flex;
+  height: 100dvh;
+
+  // La pantalla de la ruta activa ocupa lo que deja el menú y se desplaza sola.
+  > router-outlet + * {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  @media (max-width: 1023px) {
+    flex-direction: column;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+
+  ui-search-box {
+    flex: 1 1 260px;
+    max-width: 480px;
+  }
+
+  ui-checkbox {
+    min-height: var(--control-height);
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-4);
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.text-ok {
+  color: var(--ok-text);
+}
+
+.text-bad {
+  color: var(--bad-text);
+}

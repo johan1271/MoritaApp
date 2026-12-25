@@ -9,22 +9,20 @@ import { AuthService } from '@core/services/auth.service';
 import { localDate } from '@core/services/form-values';
 import { RegisterService } from '@core/services/register.service';
 import { SellablesService } from '@core/services/sellables.service';
-import { ButtonComponent } from '@shared/components/button/button.component';
-import { FieldComponent } from '@shared/components/field/field.component';
-import { ModalComponent } from '@shared/components/modal/modal.component';
 import { RegisterNoticeComponent } from '@shared/components/register-notice/register-notice.component';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { CartComponent, addToCart } from './components/cart.component';
 import { CustomerPickerComponent } from './components/customer-picker.component';
 import { PaymentLinesComponent } from './components/payment-lines.component';
 import { ProductPickerComponent } from '@shared/components/product-picker/product-picker.component';
+import { UI } from '@ui';
 import { ReceiptComponent } from './receipt/receipt.component';
 import { Frequency, addPeriod, cartTotal, resolvePayments, splitEvenly, sum, surchargeAmount } from './sale-math';
 
 @Component({
   selector: 'app-new-sale',
   standalone: true,
-  imports: [DatePipe, MoneyPipe, ButtonComponent, FieldComponent, ModalComponent, RegisterNoticeComponent, CartComponent, CustomerPickerComponent, PaymentLinesComponent, ProductPickerComponent, ReceiptComponent],
+  imports: [DatePipe, MoneyPipe, RegisterNoticeComponent, CartComponent, CustomerPickerComponent, PaymentLinesComponent, ProductPickerComponent, ReceiptComponent, UI],
   templateUrl: './new-sale.component.html',
   styleUrl: './new-sale.component.scss'
 })
@@ -41,6 +39,16 @@ export class NewSaleComponent {
     { value: 'weekly', label: 'Semana' },
     { value: 'biweekly', label: '15 días' },
     { value: 'monthly', label: 'Mes' },
+  ];
+
+  readonly terms = [
+    { value: false, label: 'De contado' },
+    { value: true, label: 'Fiado' },
+  ];
+  readonly counts = [1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: String(n) }));
+  readonly surchargeTypes = [
+    { value: 'percent' as const, label: '%' },
+    { value: 'amount' as const, label: '$' },
   ];
 
   canDiscount = computed(() => this.auth.can('sales.discount'));
@@ -118,12 +126,8 @@ export class NewSaleComponent {
     }
   }
 
-  value(event: Event): string {
-    return (event.target as HTMLInputElement | HTMLSelectElement).value;
-  }
-
-  positive(event: Event): number {
-    return Math.max(0, Number(this.value(event)) || 0);
+  positive(value: number | null): number {
+    return Math.max(0, value ?? 0);
   }
 
   add({ item, quantity }: { item: Sellable; quantity: number }) {

@@ -1,37 +1,62 @@
-// Use Theme Variables
-@use 'styles/variables' as *;
-@use 'styles/page';
-
-*{
-  // font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  font-family: 'Poppins', sans-serif;
-}
+@use 'styles/tokens';
+@use 'styles/layout';
 
 *,
 *::before,
 *::after {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
 }
 
-html, body {
-  height: 100%;
-  background-color: #fff;
-  overflow: hidden; 
+html {
+  color-scheme: light;
 }
 
-table {
-  overflow: auto;
+body {
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--surface-page);
+  color: var(--text);
+  font: 400 var(--text-md) / 1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
 }
 
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
 
-.error-alert {
-  background-color: #fee;
-  color: #c33;
-  padding: 1rem;
-  border-radius: 4px;
-  margin: 1rem 2rem;
-  border-left: 4px solid #c33;
-  font-size: 0.95rem;
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+h3 {
+  font-size: var(--text-md);
+}
+
+::selection {
+  background: var(--brand-200);
+  color: var(--brand-900);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

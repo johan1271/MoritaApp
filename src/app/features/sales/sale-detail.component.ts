@@ -7,15 +7,15 @@ import { ApiService, Page } from '@core/services/api.service';
 import { AuthService } from '@core/services/auth.service';
 import { RegisterService } from '@core/services/register.service';
 import { SettingsService, returnDeadline } from '@core/services/settings.service';
-import { ButtonComponent } from '@shared/components/button/button.component';
 import { ReasonModalComponent } from '@shared/components/reason-modal/reason-modal.component';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
+import { UI } from '@ui';
 import { ReceiptComponent } from './receipt/receipt.component';
 
 @Component({
   selector: 'app-sale-detail',
   standalone: true,
-  imports: [DatePipe, RouterLink, ButtonComponent, ReasonModalComponent, MoneyPipe, ReceiptComponent],
+  imports: [DatePipe, RouterLink, ReasonModalComponent, MoneyPipe, ReceiptComponent, UI],
   templateUrl: './sale-detail.component.html'
 })
 export class SaleDetailComponent {

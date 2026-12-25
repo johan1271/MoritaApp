@@ -1,16 +1,16 @@
 import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { UI } from '@ui';
 
 @Component({
   selector: 'app-catalog-tabs',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
-  template: `
-    <nav class="tabs" aria-label="Catálogo">
-      <a routerLink="/inventory" routerLinkActive="active">Productos</a>
-      <a routerLink="/categories" routerLinkActive="active">Categorías</a>
-      <a routerLink="/attributes" routerLinkActive="active">Color, talla y otros</a>
-    </nav>
-  `
+  imports: [UI],
+  template: '<ui-nav-tabs ariaLabel="Catálogo" [options]="options" />'
 })
-export class CatalogTabsComponent {}
+export class CatalogTabsComponent {
+  readonly options = [
+    { value: '/inventory', label: 'Productos' },
+    { value: '/categories', label: 'Categorías' },
+    { value: '/attributes', label: 'Color, talla y otros' },
+  ];
+}

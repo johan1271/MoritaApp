@@ -1,0 +1,16 @@
+<div class="brand"><i-lucide [img]="Gem" [size]="22"></i-lucide> MoritaApp</div>
+<nav aria-label="Menú principal">
+  @for (link of links(); track link.path) {
+    <a
+      #active="routerLinkActive" #item (isActiveChange)="$event && item.scrollIntoView({ inline: 'center', block: 'nearest' })"
+      [routerLink]="link.path" routerLinkActive ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: !!link.exact }"
+      [class.active]="active.isActive || inside(link.also)"
+    >
+      <i-lucide [img]="link.icon" [size]="20"></i-lucide>{{ link.label }}
+    </a>
+  }
+</nav>
+<div class="user">
+  <span>{{ user()?.fullName }}</span>
+  <ui-button variant="ghost" ariaLabel="Cerrar sesión" [icon]="LogOut" (clicked)="logout()" />
+</div>

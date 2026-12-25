@@ -7,9 +7,8 @@ import { ApiService, Page } from '@core/services/api.service';
 import { localDate } from '@core/services/form-values';
 import { PagedList } from '@core/services/paged-list';
 import { BarChartComponent, BarPoint } from '@shared/components/bar-chart/bar-chart.component';
-import { FieldComponent } from '@shared/components/field/field.component';
-import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { MoneyPipe, formatMoney } from '@shared/pipes/money.pipe';
+import { UI } from '@ui';
 
 type Tab = 'sales' | 'products' | 'receivables' | 'inventory';
 /** A partir de aquí las barras por día ya no se leen: se agrupa por mes. */
@@ -18,7 +17,7 @@ const MAX_DAYS = 92;
 @Component({
   selector: 'app-reports',
   standalone: true,
-  imports: [DatePipe, RouterLink, BarChartComponent, FieldComponent, PaginationComponent, MoneyPipe],
+  imports: [DatePipe, RouterLink, BarChartComponent, MoneyPipe, UI],
   templateUrl: './reports.component.html'
 })
 export class ReportsComponent {
@@ -37,6 +36,12 @@ export class ReportsComponent {
     { label: 'Este año', range: () => [localDate().slice(0, 5) + '01-01', localDate()] },
   ];
 
+  readonly sorts = [
+    { value: 'amount', label: 'Valor vendido' },
+    { value: 'quantity', label: 'Unidades' },
+    { value: 'profit', label: 'Utilidad' },
+  ];
+
   tab = signal<Tab>('sales');
   from = signal(localDate().slice(0, 8) + '01');
   to = signal(localDate());
@@ -44,6 +49,13 @@ export class ReportsComponent {
   metric = signal<'amount' | 'profit'>('amount');
   /** Cómo vino agrupado lo que se ve, no lo que dicen los filtros. */
   byMonth = signal(false);
+  metrics = computed(() => {
+    const unit = this.byMonth() ? 'mes' : 'día';
+    return [
+      { value: 'amount' as const, label: `Vendido por ${unit}` },
+      { value: 'profit' as const, label: `Utilidad por ${unit}` },
+    ];
+  });
 
   sales = signal<SalesReport | null>(null);
   receivables = signal<ReceivablesReport | null>(null);
@@ -79,8 +91,7 @@ export class ReportsComponent {
     void this.load();
   }
 
-  setDate(target: WritableSignal<string>, event: Event) {
-    const value = (event.target as HTMLInputElement).value;
+  setDate(target: WritableSignal<string>, value: string) {
     if (!value) return;
     target.set(value);
     void this.load();

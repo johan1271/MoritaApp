@@ -1,92 +1,14 @@
-<div class="auth-container">
-  <div class="auth-background">
-    <div class="gradient-orb orb-1"></div>
-    <div class="gradient-orb orb-2"></div>
-    <div class="gradient-orb orb-3"></div>
-  </div>
-  
-  <div class="auth-card">
-    <div class="card-header">
-      <div class="logo">
-        <i-lucide [img]="Sparkles" [size]="40" class="logo-icon"></i-lucide>
-      </div>
-      <h2>Bienvenido a MoritaApp</h2>
-      <p class="subtitle">Inicia sesión para continuar</p>
-    </div>
-
-    @if (errorMessage()) {
-      <div class="error-message">
-        {{ errorMessage() }}
-      </div>
-    }
-
-    <form (ngSubmit)="onSubmit()" [formGroup]="loginForm">
-      <div class="form-group">
-        <label for="email">Correo Electrónico</label>
-        <div class="input-wrapper">
-          <i-lucide 
-            [img]="Mail" 
-            [size]="20" 
-            class="input-icon"
-          ></i-lucide>
-          <input
-            type="email"
-            id="email"
-            formControlName="email"
-            class="form-control"
-            [class.invalid]="email.invalid && email.touched"
-            placeholder="correo@ejemplo.com"
-          />
-        </div>
-        @if (email.invalid && email.touched) {
-          <span class="error-text">{{ getErrorMessage('email') }}</span>
-        }
-      </div>
-
-      <div class="form-group">
-        <label for="password">Contraseña</label>
-        <div class="input-wrapper">
-          <i-lucide 
-            [img]="Lock" 
-            [size]="20" 
-            class="input-icon"
-          ></i-lucide>
-          <input
-            [type]="showPassword ? 'text' : 'password'"
-            id="password"
-            formControlName="password"
-            class="form-control"
-            [class.invalid]="password.invalid && password.touched"
-            placeholder="Mínimo 6 caracteres"
-          />
-          <button 
-            type="button"
-            class="password-toggle"
-            (click)="togglePasswordVisibility()"
-            [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-          >
-            <i-lucide 
-              [img]="showPassword ? EyeOff : Eye" 
-              [size]="20"
-            ></i-lucide>
-          </button>
-        </div>
-        @if (password.invalid && password.touched) {
-          <span class="error-text">{{ getErrorMessage('password') }}</span>
-        }
-      </div>
-
-      <app-button
-        type="submit"
-        variant="primary"
-        size="lg"
-        label="INICIAR SESIÓN"
-        [icon]="LogIn"
-        [loading]="loading()"
-        [disabled]="loginForm.invalid"
-        [fullWidth]="true"
-      />
-    </form>
-    
-  </div>
-</div>
+<main>
+  <div class="brand"><i-lucide [img]="Gem" [size]="26"></i-lucide> MoritaApp</div>
+  <form class="stack" [formGroup]="form" (ngSubmit)="submit()">
+    <h1>Inicia sesión</h1>
+    @if (error()) {<ui-notice>{{ error() }}</ui-notice>}
+    <ui-field label="Correo" [control]="form.controls.email">
+      <ui-input type="email" autocomplete="username" placeholder="correo@ejemplo.com" formControlName="email" />
+    </ui-field>
+    <ui-field label="Contraseña" [control]="form.controls.password">
+      <ui-input type="password" autocomplete="current-password" formControlName="password" />
+    </ui-field>
+    <ui-button type="submit" size="lg" label="Entrar" [loading]="loading()" [fullWidth]="true" />
+  </form>
+</main>

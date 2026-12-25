@@ -1,48 +1,45 @@
 import { Component, computed, inject, model, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Plus } from 'lucide-angular';
 import { Customer } from '@core/models/customer';
 import { ApiService, Page } from '@core/services/api.service';
 import { AuthService } from '@core/services/auth.service';
 import { PagedList } from '@core/services/paged-list';
+import { UI } from '@ui';
 import { CustomerFormComponent } from '../../customers/customer-form.component';
 
 /** Elige un cliente o lo crea sin salir de la venta. */
 @Component({
   selector: 'app-customer-picker',
   standalone: true,
-  imports: [FormsModule, CustomerFormComponent],
+  imports: [CustomerFormComponent, UI],
   styles: `
-    .chosen { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    ul { list-style: none; margin-top: 6px; border: 1px solid var(--border-light); border-radius: 6px; max-height: 220px; overflow-y: auto; }
-    li button { width: 100%; padding: 8px 12px; border: 0; background: none; text-align: left; font-size: 0.875rem; cursor: pointer; }
-    li button:hover, li button:focus-visible { background: var(--color-gray-100); }
-    small { display: block; color: var(--color-gray-600); }
+    :host { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); }
+    .chosen { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+    ul { display: grid; gap: var(--space-1); max-height: 240px; list-style: none; overflow-y: auto; }
+    small { display: block; color: var(--text-muted); font-size: var(--text-xs); }
   `,
   template: `
     @if (customer(); as c) {
       <div class="chosen">
         <span><b>{{ c.name }}</b><small>{{ c.docType }} {{ c.docNumber }}</small></span>
-        <button type="button" class="link" (click)="customer.set(null)">Cambiar</button>
+        <ui-button variant="link" label="Cambiar" (clicked)="customer.set(null)" />
       </div>
     } @else {
-      <input
-        class="control" type="search" name="customer" autocomplete="off"
-        placeholder="Nombre, documento o teléfono" aria-label="Buscar cliente"
-        [ngModel]="q()"
-        (ngModelChange)="q.set($event); $event.trim() && list.search()"
-        (keydown.enter)="$event.preventDefault()"
+      <ui-search-box
+        placeholder="Nombre, documento o teléfono" ariaLabel="Buscar cliente" [value]="q()"
+        (searchChange)="q.set($event); $event.trim() && list.search()" (keydown.enter)="$event.preventDefault()"
       />
-      @if (list.error()) {<p class="field__error" role="alert">{{ list.error() }}</p>}
+      @if (list.error()) {<ui-notice>{{ list.error() }}</ui-notice>}
       @if (q().trim()) {
         <ul>
           @for (c of list.items(); track c.id) {
-            <li><button type="button" (click)="choose(c)">{{ c.name }}<small>{{ c.docType }} {{ c.docNumber }}</small></button></li>
+            <li><ui-item (chosen)="choose(c)"><span>{{ c.name }}<small>{{ c.docType }} {{ c.docNumber }}</small></span></ui-item></li>
           } @empty {
-            <li><button type="button" disabled>{{ list.loading() ? 'Buscando…' : 'Ningún cliente coincide' }}</button></li>
+            <li class="muted">{{ list.loading() ? 'Buscando…' : 'Ningún cliente coincide' }}</li>
           }
         </ul>
       }
-      @if (canCreate()) {<button type="button" class="link" (click)="creating.set(true)">+ Cliente nuevo</button>}
+      @if (canCreate()) {<div><ui-button variant="link" label="Cliente nuevo" [icon]="Plus" (clicked)="creating.set(true)" /></div>}
     }
     @if (creating()) {
       <app-customer-form (saved)="choose($event)" (closed)="creating.set(false)" />
@@ -50,6 +47,7 @@ import { CustomerFormComponent } from '../../customers/customer-form.component';
   `
 })
 export class CustomerPickerComponent {
+  readonly Plus = Plus;
   private api = inject(ApiService);
   private auth = inject(AuthService);
 

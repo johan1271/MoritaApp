@@ -1,88 +1,16 @@
-<div class="category-form">
-  <h2>{{ category() ? 'Editar Categoría' : 'Nueva Categoría' }}</h2>
-  
-  @if (errorMessage()) {
-    <div class="error-alert">{{ errorMessage() }}</div>
-  }
-  
-  <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()">
-    <!-- Información Básica -->
-    <div class="form-section">
-      <h3>Información Básica</h3>
-      
-      <div class="form-group">
-        <label for="name">Nombre de la Categoría *</label>
-        <input
-          type="text"
-          id="name"
-          formControlName="name"
-          class="form-control"
-          [class.invalid]="name.invalid && name.touched"
-          placeholder="Ej: Cadenas"
-        >
-        @if (name.invalid && name.touched) {
-          <span class="error-text">{{ getErrorMessage('name') }}</span>
-        }
-      </div>
-
-      <div class="form-group">
-        <label for="description">Descripción</label>
-        <textarea
-          id="description"
-          formControlName="description"
-          class="form-control"
-          [class.invalid]="description.invalid && description.touched"
-          rows="3"
-          placeholder="Describe la categoría..."
-        ></textarea>
-        @if (description.invalid && description.touched) {
-          <span class="error-text">{{ getErrorMessage('description') }}</span>
-        }
-      </div>
-    </div>
-
-    <div class="form-section">
-      <h3>Foto</h3>
-      <app-image-selector
-        [previewUrl]="category()?.imageUrl ?? ''"
-        [disabled]="loading()"
-        (fileSelected)="photo = $event"
-        (imageCleared)="photo = null"
-      />
-    </div>
-
-    <div class="form-section">
-      <h3>Estado de la Categoría</h3>
-      <div class="form-group">
-        <app-toggle-button
-          label="Categoría Activa"
-          formControlName="active"
-          color="success"
-          size="md"
-        />
-        <small class="form-text">Solo las categorías activas son visibles</small>
-      </div>
-    </div>
-
-    <div class="form-actions">
-      <app-button
-        type="submit"
-        variant="primary"
-        size="md"
-        [label]="loading() ? 'Guardando...' : 'Guardar Categoría'"
-        [icon]="Save"
-        [loading]="loading()"
-        [disabled]="categoryForm.invalid"
-      />
-      <app-button
-        type="button"
-        variant="outline"
-        size="md"
-        label="Cancelar"
-        [icon]="X"
-        [disabled]="loading()"
-        (clicked)="onCancel()"
-      />
-    </div>
+<ui-modal [heading]="category() ? 'Editar categoría' : 'Nueva categoría'" size="sm" (closed)="cancel.emit()">
+  <form class="stack" [formGroup]="form" (ngSubmit)="submit()">
+    @if (error()) {<ui-notice>{{ error() }}</ui-notice>}
+    <ui-field label="Nombre" [required]="true" [control]="form.controls.name">
+      <ui-input placeholder="Cadenas" formControlName="name" />
+    </ui-field>
+    <ui-field label="Descripción"><ui-input [rows]="3" formControlName="description" /></ui-field>
+    <h3>Foto</h3>
+    <ui-image-selector [previewUrl]="category()?.imageUrl ?? ''" [disabled]="loading()" (fileSelected)="photo = $event" (imageCleared)="photo = null" />
+    <ui-checkbox formControlName="active">Activa: se puede usar en productos</ui-checkbox>
+    <ui-actions>
+      <ui-button variant="secondary" label="Cancelar" [disabled]="loading()" (clicked)="cancel.emit()" />
+      <ui-button type="submit" label="Guardar" [loading]="loading()" />
+    </ui-actions>
   </form>
-</div>
+</ui-modal>
