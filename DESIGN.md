@@ -21,6 +21,7 @@ Atomic Design simplificado. Cada nivel usa solo los de arriba:
 - En una pantalla no se escribe `<button>`, `<input>`, `<select>`, `<textarea>` ni `<table>`: se usa el componente.
 - Ningún color ni tamaño suelto: siempre un token. Si falta uno, se agrega en `_tokens.scss`.
 - `src/app/ui` no conoce el negocio: no llama la API ni importa de `core` o `features`.
+- Un componente por archivo: si dos llevan `styles` en el mismo, al compilar a veces se cruzan.
 - Un componente nuevo se exporta en `ui/index.ts` y se agrega al catálogo.
 - El espacio entre elementos lo ponen el contenedor o `.stack`, `.row`, `.filters`, `.form-grid` y `.columns`, no márgenes ni `<br>`.
 
@@ -40,6 +41,9 @@ Los campos sirven con formularios reactivos, con `ngModel` o con `[value]`. Avis
 
 `ui-date` entrega `AAAA-MM-DD`, o `''` si está vacía, como el campo de fecha del navegador. Se ajusta con
 `min`, `max`, `clearable`, `weekStart` y `placeholder`.
+
+`ui-select` abre un menú propio: se puede teclear para buscar, sin importar las tildes. Las listas y el calendario usan
+`atoms/popover.scss` y el `popover` del navegador; no hace falta el overlay de Angular CDK.
 
 ## Color
 

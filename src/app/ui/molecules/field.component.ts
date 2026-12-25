@@ -1,10 +1,12 @@
 import { Component, input } from '@angular/core';
 import { AbstractControl } from '@angular/forms';
+import { FIELD } from '../atoms/control';
 
 /** Etiqueta, ayuda y error alrededor de un campo. Con `control` muestra el error solo. */
 @Component({
   selector: 'ui-field',
   standalone: true,
+  providers: [{ provide: FIELD, useExisting: FieldComponent }],
   styles: `
     :host { display: block; min-width: 0; }
     label > span { display: block; margin-bottom: var(--space-1); color: var(--neutral-700); font-size: var(--text-sm); font-weight: 550; }

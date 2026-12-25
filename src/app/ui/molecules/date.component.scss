@@ -35,26 +35,9 @@ i-lucide {
   }
 }
 
-// Sin anclaje en el navegador, el calendario sale centrado en la pantalla.
 .calendar {
   width: 316px;
-  max-width: calc(100vw - 2 * var(--space-2));
-  max-height: calc(100dvh - 2 * var(--space-2));
-  margin: auto;
   padding: var(--space-3);
-  overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--shadow-pop);
-
-  @supports (position-area: bottom) {
-    inset: auto;
-    margin: var(--space-1) 0;
-    position-area: bottom span-right;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-  }
 }
 
 .month {

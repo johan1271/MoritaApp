@@ -7,7 +7,6 @@ import { ButtonComponent } from '../atoms/button.component';
 import { SelectComponent } from '../atoms/select.component';
 import { TextControl } from '../atoms/text-control';
 import { addDays, addMonths, formatDate, longDate, maskDate, parseDate, todayIso, weekday } from './date-value';
-import { FieldComponent } from './field.component';
 
 const DAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -25,24 +24,23 @@ let nextId = 0;
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => DateComponent), multi: true },
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => DateComponent), multi: true },
   ],
-  styleUrls: ['../atoms/control.scss', './date.component.scss'],
+  styleUrls: ['../atoms/control.scss', '../atoms/popover.scss', './date.component.scss'],
   template: `
     <div class="date" [style.anchor-name]="anchor">
       <input
         #field
         class="control" type="text" inputmode="numeric" autocomplete="off" size="10" maxlength="10" [value]="text()" [disabled]="isDisabled()"
-        [placeholder]="placeholder()" [attr.aria-label]="label()"
+        [placeholder]="placeholder()" [attr.aria-label]="name()"
         (input)="write()" (change)="commit()" (blur)="onTouched()" (keydown.arrowdown)="openCalendar($event)"
       />
       <button
         type="button" class="open" aria-haspopup="dialog" [attr.popovertarget]="id" [disabled]="isDisabled()"
-        [attr.aria-label]="'Abrir calendario' + (label() ? ': ' + label() : '')"
+        [attr.aria-label]="'Abrir calendario' + (name() ? ': ' + name() : '')"
       ><i-lucide [img]="Calendar" [size]="18"></i-lucide></button>
     </div>
-    <!-- preventDefault: dentro de la etiqueta de ui-field, un clic en el calendario pasaría el foco al campo. -->
     <div
-      #popup popover class="calendar" role="dialog" aria-label="Calendario" [id]="id" [style.position-anchor]="anchor"
-      (click)="$event.preventDefault()" (beforetoggle)="onOpening($event)" (toggle)="onToggled($event)"
+      #popup popover class="popover calendar" role="dialog" aria-label="Calendario" [id]="id" [style.position-anchor]="anchor"
+      (click)="stayHere($event)" (beforetoggle)="onOpening($event)" (toggle)="onToggled($event)"
     >
       @if (open()) {
         <div class="month">
@@ -124,8 +122,6 @@ export class DateComponent extends TextControl<string | null> implements Validat
     return Array.from({ length: 6 }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d)));
   });
 
-  private parent = inject(FieldComponent, { optional: true });
-  label = computed(() => this.ariaLabel() || this.parent?.label() || null);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private popup = viewChild.required<ElementRef<HTMLElement>>('popup');
   private viewInjector = inject(Injector);
@@ -197,6 +193,11 @@ export class DateComponent extends TextControl<string | null> implements Validat
   openCalendar(event: Event) {
     event.preventDefault();
     this.popup().nativeElement.showPopover();
+  }
+
+  /** Dentro de la etiqueta de ui-field, un clic en el calendario pasaría el foco al campo. */
+  stayHere(event: Event) {
+    if (!(event.target as Element).closest('button')) event.preventDefault();
   }
 
   onOpening(event: Event) {
