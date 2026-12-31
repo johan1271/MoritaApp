@@ -1,0 +1,80 @@
+<ui-page heading="Agregar varios productos" [back]="{ to: '/inventory', label: 'Productos' }">
+  @if (error()) {<ui-notice>{{ error() }}</ui-notice>}
+  @if (pending().length) {
+    <ui-notice tone="warn">
+      Los productos se crearon, pero quedó algo pendiente:
+      @for (text of pending(); track text) {<p>{{ text }}</p>}
+    </ui-notice>
+  }
+
+  <ui-panel>
+    <div class="form-grid">
+      <ui-field label="Categoría" hint="Se pone en todas las filas; puedes cambiarla en cada una">
+        <ui-select [options]="categoryOptions()" [value]="categoryId()" (valueChange)="setCategory($event)" />
+      </ui-field>
+      <ui-field label="Proveedor">
+        <ui-select [options]="supplierOptions()" [value]="supplierId()" (valueChange)="supplierId.set($event)" />
+      </ui-field>
+      <ui-field label="Existencias mínimas" hint="Avisa cuando queden estas o menos">
+        <ui-number [value]="minStock()" (valueChange)="minStock.set($event)" />
+      </ui-field>
+    </div>
+    <div class="row">
+      <ui-photo-button label="Agregar fotos" [icon]="Photos" [multiple]="true" [disabled]="saving()" (picked)="addPhotos($event)" (rejected)="photoError.set($event)" />
+      <p class="muted">Cada foto crea una fila. También puedes copiar las celdas en Excel y pegarlas sobre un nombre: nombre, costo, cantidad, precio, código y categoría.</p>
+    </div>
+    @if (photoError()) {<ui-notice tone="warn">{{ photoError() }}</ui-notice>}
+  </ui-panel>
+
+  <ui-panel>
+    <ui-table>
+      <thead>
+        <tr><th>Foto</th><th>Nombre *</th><th>Costo</th><th>Hay</th><th>Precio *</th><th>Código *</th><th>Categoría *</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (row of view(); track row.id; let i = $index) {
+          <tr>
+            <td>
+              <div class="photo">
+                @if (row.preview) {<ui-thumbnail [src]="row.preview" />}
+                <ui-photo-button variant="ghost" [icon]="Photo" [ariaLabel]="(row.preview ? 'Cambiar' : 'Elegir') + ' la foto de la fila ' + (i + 1)" (picked)="setPhoto(row.id, $event[0])" (rejected)="photoError.set($event)" />
+              </div>
+            </td>
+            <td class="name" (paste)="paste($event, i, 'name')">
+              <ui-input [maxlength]="120" [ariaLabel]="'Nombre de la fila ' + (i + 1)" [value]="row.name" (valueChange)="patch(row.id, { name: $event })" />
+              @if (tried() && problems().get(row.id); as problem) {<small class="text-bad">{{ problem }}</small>}
+            </td>
+            <td (paste)="paste($event, i, 'cost')"><ui-number [ariaLabel]="'Costo de la fila ' + (i + 1)" [value]="row.cost" (valueChange)="patch(row.id, { cost: $event })" /></td>
+            <td (paste)="paste($event, i, 'stock')"><ui-number [ariaLabel]="'Existencias de la fila ' + (i + 1)" [value]="row.stock" (valueChange)="patch(row.id, { stock: $event })" /></td>
+            <td (paste)="paste($event, i, 'price')"><ui-number [ariaLabel]="'Precio de la fila ' + (i + 1)" [value]="row.finalPrice" (committed)="setPrice(row, $event)" /></td>
+            <td class="code" (paste)="paste($event, i, 'code')"><ui-input [maxlength]="40" [ariaLabel]="'Código de la fila ' + (i + 1)" [value]="row.finalCode" (committed)="setCode(row, $event)" /></td>
+            <td class="category"><ui-select [ariaLabel]="'Categoría de la fila ' + (i + 1)" [options]="categoryOptions()" [value]="row.categoryId" (valueChange)="patch(row.id, { categoryId: $event })" /></td>
+            <td class="actions">@if (!row.blank) {<ui-button variant="ghost" [icon]="Remove" [ariaLabel]="'Quitar la fila ' + (i + 1)" (clicked)="remove(row.id)" />}</td>
+          </tr>
+        }
+      </tbody>
+    </ui-table>
+    <p class="muted">
+      El código y el precio se sugieren solos y puedes cambiarlos; si los borras, vuelve la sugerencia.
+      @if (!hasMarkup()) {Para sugerir precios, pon tu ganancia en Ajustes o en la categoría.}
+    </p>
+    @if (costWithoutStock()) {
+      <ui-notice tone="info">Hay filas con costo y sin cantidad. El costo sirve para sugerir el precio, pero solo se guarda con las existencias: escríbelo de nuevo cuando llegue la mercancía.</ui-notice>
+    }
+    <ui-actions>
+      @if (tried() && problems().size) {<p class="text-bad" role="alert">Revisa las filas marcadas.</p>}
+      @else if (filled().length) {<p class="muted">{{ units() }} unidades · {{ totalCost() | money }} en costo</p>}
+      <ui-button [label]="saveLabel()" [disabled]="!filled().length" [loading]="saving()" (clicked)="save()" />
+    </ui-actions>
+  </ui-panel>
+</ui-page>
+
+@if (leaving()) {
+  <ui-confirm-modal
+    heading="¿Salir sin crear?"
+    message="Se pierden las filas que escribiste."
+    confirmLabel="Salir"
+    (confirmed)="answer(true)"
+    (closed)="answer(false)"
+  />
+}

@@ -6,7 +6,9 @@ import { Attribute } from '@core/models/attribute';
 import { Sellable } from '@core/models/sale';
 import { Supplier } from '@core/models/supplier';
 import { ProductInput } from '@core/services/inventory.service';
+import { ProductSuggestionsService, codePrefix, formatCode } from '@core/services/product-suggestions.service';
 import { ProductPickerComponent } from '@shared/components/product-picker/product-picker.component';
+import { formatMoney } from '@shared/pipes/money.pipe';
 import { UI } from '@ui';
 
 type VariantRow = ReturnType<ProductFormComponent['newRow']>;
@@ -25,8 +27,11 @@ type VariantRow = ReturnType<ProductFormComponent['newRow']>;
 export class ProductFormComponent implements OnInit {
   readonly Plus = Plus;
   private fb = inject(NonNullableFormBuilder);
+  private suggestions = inject(ProductSuggestionsService);
 
   product = input<Product | null>(null);
+  /** Para crear uno nuevo a partir de otro. */
+  copyOf = input<Product | null>(null);
   categories = input.required<Category[]>();
   suppliers = input<Supplier[]>([]);
   attributes = input<Attribute[]>([]);
@@ -40,6 +45,10 @@ export class ProductFormComponent implements OnInit {
   axes = signal<string[]>([]);
   components = signal<KitPiece[]>([]);
   problem = signal('');
+  /** Código sugerido, sin el número de variante. */
+  private baseCode = '';
+  /** Lo que se propuso en cada fila: si sigue igual, nadie lo ha cambiado y se puede actualizar. */
+  private proposed = new WeakMap<VariantRow, { code: string; price: number | null }>();
   /** Foto nueva; null la quita; sin definir, queda la que tenga. */
   photo: File | null | undefined;
 
@@ -66,13 +75,14 @@ export class ProductFormComponent implements OnInit {
     if (!product) return all;
     return product.type === 'simple' ? all.slice(0, 2) : [];
   });
+  private source = computed(() => this.product() ?? this.copyOf());
   usedAttributes = computed(() => this.attributes().filter((a) => this.axes().includes(a.id)));
   /** Las activas, más la que ya tenga el producto aunque esté inactiva. */
   selectableCategories = computed(() =>
-    this.categories().filter((c) => c.active || c.id === this.product()?.categoryId),
+    this.categories().filter((c) => c.active || c.id === this.source()?.categoryId),
   );
   selectableSuppliers = computed(() =>
-    this.suppliers().filter((s) => s.isActive || s.id === this.product()?.supplierId),
+    this.suppliers().filter((s) => s.isActive || s.id === this.source()?.supplierId),
   );
   categoryOptions = computed(() => [
     { value: '', label: 'Selecciona una categoría' },
@@ -86,8 +96,11 @@ export class ProductFormComponent implements OnInit {
   valueOf = (row: VariantRow, a: Attribute) => a.values.find((v) => row.controls.valueIds.value.includes(v.id))?.id ?? '';
 
   ngOnInit() {
-    const p = this.product();
+    void this.suggestions.load().then(() => this.suggestPrices());
+    this.form.controls.categoryId.valueChanges.subscribe(() => this.onCategory());
+    const p = this.source();
     if (!p) return;
+    const copying = !this.product();
     this.type.set(p.type);
     this.form.patchValue({
       name: p.name,
@@ -97,7 +110,7 @@ export class ProductFormComponent implements OnInit {
       active: p.active,
     });
     this.variants.clear();
-    for (const v of p.variants) this.variants.push(this.newRow(v));
+    for (const v of p.variants) this.variants.push(this.newRow(copying ? { ...v, id: '', code: '', stock: 0 } : v));
     this.components.set(p.variants[0]?.components ?? []);
     const used = new Set(p.variants.flatMap((v) => v.valueIds));
     this.axes.set(this.attributes().filter((a) => a.values.some((v) => used.has(v.id))).map((a) => a.id));
@@ -118,10 +131,63 @@ export class ProductFormComponent implements OnInit {
     return row;
   }
 
+  private category = () => this.categories().find((c) => c.id === this.form.controls.categoryId.value);
+
+  private async onCategory() {
+    this.suggestPrices();
+    if (this.product()) return;
+    const category = this.category();
+    const prefix = codePrefix(category);
+    const next = prefix ? await this.suggestions.nextNumber(prefix) : null;
+    // Mientras respondía pudo elegir otra.
+    if (category !== this.category()) return;
+    this.baseCode = next ? formatCode(prefix, next) : '';
+    this.suggestCodes();
+  }
+
+  /** ANI-014, o ANI-014-1, ANI-014-2… si tiene variantes. Respeta los que escribieron a mano. */
+  private suggestCodes() {
+    if (this.product()) return;
+    this.variants.controls.forEach((row, i) => {
+      const { code } = row.controls;
+      const before = this.proposed.get(row);
+      if (code.value && code.value !== before?.code) return;
+      const next = this.baseCode && (this.type() === 'variant' ? `${this.baseCode}-${i + 1}` : this.baseCode);
+      code.setValue(next);
+      this.proposed.set(row, { price: before?.price ?? null, code: next });
+    });
+  }
+
+  /** Al crear, el precio sigue al costo mientras nadie lo cambie. Al editar solo se muestra la sugerencia. */
+  suggestPrices() {
+    if (this.product()) return;
+    for (const row of this.variants.controls) {
+      const { price, cost } = row.controls;
+      const before = this.proposed.get(row);
+      const next = this.suggestions.price(cost.value, this.category());
+      if (price.value && price.value !== before?.price && price.value !== next) continue;
+      if (next !== null) price.setValue(next);
+      this.proposed.set(row, { code: before?.code ?? '', price: next });
+    }
+  }
+
+  /** «Costo + 100 %: $ 24.000» */
+  priceHint(row: VariantRow): string {
+    if (this.type() === 'bundle') return '';
+    const price = this.suggestions.price(row.controls.cost.value, this.category());
+    return price === null ? '' : `Costo + ${this.suggestions.markup(this.category())!.toLocaleString('es-CO')} %: ${formatMoney(price)}`;
+  }
+
+  removeVariant(index: number) {
+    this.variants.removeAt(index);
+    this.suggestCodes();
+  }
+
   setType(type: Product['type']) {
     this.type.set(type);
     this.problem.set('');
     if (type !== 'variant') while (this.variants.length > 1) this.variants.removeAt(this.variants.length - 1);
+    this.suggestCodes();
   }
 
   addVariant() {
@@ -130,6 +196,8 @@ export class ProductFormComponent implements OnInit {
     // Casi siempre valen lo mismo.
     row.patchValue({ price: last.price, cost: last.cost, minStock: last.minStock });
     this.variants.push(row);
+    this.suggestCodes();
+    this.suggestPrices();
   }
 
   toggleAxis(id: string) {

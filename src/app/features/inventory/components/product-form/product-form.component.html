@@ -1,6 +1,8 @@
-<ui-modal [heading]="product() ? 'Editar producto' : 'Agregar producto'" (closed)="cancel.emit()">
+<ui-modal [heading]="product() ? 'Editar producto' : copyOf() ? 'Duplicar producto' : 'Agregar producto'" (closed)="cancel.emit()">
   <form class="stack" [formGroup]="form" (ngSubmit)="submit()">
     @if (error()) {<ui-notice>{{ error() }}</ui-notice>}
+
+    @if (copyOf()) {<ui-notice tone="info">Cambia lo que sea distinto. La foto y las existencias no se copian.</ui-notice>}
 
     @if (types().length > 1) {
       <ui-tabs look="segment" ariaLabel="Tipo de producto" [options]="types()" [value]="type()" (valueChange)="setType($event)" />
@@ -35,7 +37,7 @@
           <thead>
             <tr>
               @for (a of usedAttributes(); track a.id) {<th>{{ a.name }}</th>}
-              <th>Código *</th><th>Precio *</th><th>Costo</th><th>Hay</th><th>Mínimo</th><th></th>
+              <th>Código *</th><th>Costo</th><th>Precio *</th><th>Hay</th><th>Mínimo</th><th></th>
             </tr>
           </thead>
           <tbody>
@@ -47,11 +49,11 @@
                   </td>
                 }
                 <td><ui-input class="code" formControlName="code" [ariaLabel]="'Código de la variante ' + (i + 1)" /></td>
+                <td><ui-number formControlName="cost" (valueChange)="suggestPrices()" [ariaLabel]="'Costo de la variante ' + (i + 1)" /></td>
                 <td><ui-number formControlName="price" [ariaLabel]="'Precio de la variante ' + (i + 1)" /></td>
-                <td><ui-number formControlName="cost" [ariaLabel]="'Costo de la variante ' + (i + 1)" /></td>
                 <td><ui-number formControlName="stock" [ariaLabel]="'Existencias de la variante ' + (i + 1)" /></td>
                 <td><ui-number formControlName="minStock" [ariaLabel]="'Mínimo de la variante ' + (i + 1)" /></td>
-                <td>@if (variants.length > 1) {<ui-button variant="link-danger" (clicked)="variants.removeAt(i)">Quitar</ui-button>}</td>
+                <td>@if (variants.length > 1) {<ui-button variant="link-danger" (clicked)="removeVariant(i)">Quitar</ui-button>}</td>
               </tr>
             }
           </tbody>
@@ -61,19 +63,21 @@
     } @else {
       <div class="form-grid" [formGroup]="variants.at(0)">
         <ui-field label="Código" [required]="true" hint="Letras, números, punto y guion" [control]="variants.at(0).controls.code">
-          <ui-input placeholder="Ej: PROD-001" formControlName="code" />
-        </ui-field>
-        <ui-field label="Precio de venta" [required]="true" [control]="variants.at(0).controls.price">
-          <ui-number formControlName="price" />
+          <ui-input placeholder="Se sugiere al elegir la categoría" formControlName="code" />
         </ui-field>
         @if (type() === 'simple') {
           <ui-field
             label="Costo"
-            [hint]="variants.at(0).controls.cost.disabled ? 'Promedio de las entradas de mercancía' : 'Para calcular la ganancia'"
+            [hint]="variants.at(0).controls.cost.disabled ? 'Promedio de las entradas de mercancía' : 'Se guarda cuando hay existencias'"
             [control]="variants.at(0).controls.cost"
           >
-            <ui-number formControlName="cost" />
+            <ui-number formControlName="cost" (valueChange)="suggestPrices()" />
           </ui-field>
+        }
+        <ui-field label="Precio de venta" [required]="true" [hint]="priceHint(variants.at(0))" [control]="variants.at(0).controls.price">
+          <ui-number formControlName="price" />
+        </ui-field>
+        @if (type() === 'simple') {
           <ui-field label="Existencias" [control]="variants.at(0).controls.stock">
             <ui-number formControlName="stock" />
           </ui-field>

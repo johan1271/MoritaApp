@@ -1,8 +1,7 @@
 import { Component, ElementRef, effect, input, output, signal, viewChild } from '@angular/core';
 import { ImageUp, LucideAngularModule } from 'lucide-angular';
 import { ButtonComponent } from '../atoms/button.component';
-
-const MAX_MB = 5;
+import { PHOTO_RULES, photoProblem } from '../photo';
 
 /** Elige una foto, con clic o arrastrándola. */
 @Component({
@@ -37,7 +36,7 @@ const MAX_MB = 5;
       >
         <i-lucide [img]="ImageUp" [size]="24"></i-lucide>
         <span><b>Elige una foto</b> o arrástrala aquí</span>
-        <small>JPG, PNG, GIF o WebP de hasta ${MAX_MB} MB</small>
+        <small>${PHOTO_RULES}</small>
       </button>
     }
     <input #file type="file" accept="image/*" [disabled]="disabled()" (change)="read(file.files?.[0])" />
@@ -74,9 +73,8 @@ export class ImageSelectorComponent {
 
   read(file: File | undefined) {
     if (!file) return;
-    this.error.set('');
-    if (!file.type.startsWith('image/')) return this.error.set('Elige un archivo de imagen');
-    if (file.size > MAX_MB * 1024 * 1024) return this.error.set(`La foto debe pesar menos de ${MAX_MB} MB`);
+    this.error.set(photoProblem(file));
+    if (this.error()) return;
     const reader = new FileReader();
     reader.onload = () => {
       this.preview.set(reader.result as string);

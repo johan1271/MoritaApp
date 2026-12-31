@@ -17,6 +17,12 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'inventory/bulk',
+    loadComponent: () => import('./features/inventory/bulk/bulk-products.component').then(m => m.BulkProductsComponent),
+    canActivate: [permissionGuard('catalog.manage')],
+    canDeactivate: [(page: { canLeave(): boolean | Promise<boolean> }) => page.canLeave()]
+  },
+  {
     path: 'categories',
     loadComponent: () => import('./features/categories/categories.component').then(m => m.CategoriesComponent),
     canActivate: [authGuard]

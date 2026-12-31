@@ -20,6 +20,7 @@ import { MetricsComponent } from './molecules/metrics.component';
 import { NoticeComponent } from './molecules/notice.component';
 import { PaginationComponent } from './molecules/pagination.component';
 import { PanelComponent } from './molecules/panel.component';
+import { PhotoButtonComponent } from './molecules/photo-button.component';
 import { SearchBoxComponent } from './molecules/search-box.component';
 import { NavTabsComponent, TabsComponent } from './molecules/tabs.component';
 import { ThumbnailComponent } from './molecules/thumbnail.component';
@@ -47,6 +48,7 @@ export * from './molecules/metrics.component';
 export * from './molecules/notice.component';
 export * from './molecules/pagination.component';
 export * from './molecules/panel.component';
+export * from './molecules/photo-button.component';
 export * from './molecules/search-box.component';
 export * from './molecules/tabs.component';
 export * from './molecules/thumbnail.component';
@@ -61,7 +63,7 @@ export const UI = [
   BadgeComponent, ButtonComponent, CheckboxComponent, InputComponent, LinkComponent, NumberInputComponent, SelectComponent,
   // Moléculas
   ActionsComponent, DateComponent, DisclosureComponent, EmptyComponent, FieldComponent, ItemComponent, MetricComponent, MetricsComponent,
-  NavTabsComponent, NoticeComponent, PaginationComponent, PanelComponent, SearchBoxComponent, TabsComponent, ThumbnailComponent,
+  NavTabsComponent, NoticeComponent, PaginationComponent, PanelComponent, PhotoButtonComponent, SearchBoxComponent, TabsComponent, ThumbnailComponent,
   // Organismos
   ConfirmModalComponent, ImageSelectorComponent, ModalComponent, PageComponent, TableComponent,
 ] as const;

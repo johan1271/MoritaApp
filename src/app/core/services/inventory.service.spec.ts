@@ -129,4 +129,30 @@ describe('InventoryService', () => {
     await flushLoad('4.000');
     await done;
   });
+
+  it('crea varios en un envío, con una sola entrada de mercancía', async () => {
+    const photo = new File(['x'], 'b.png', { type: 'image/png' });
+    const other = { ...input, name: 'Topo', supplierId: 's1', photo, variants: [{ ...variant, code: 'top-1', stock: 0 }] };
+    const done = service.addProducts([{ ...input, supplierId: 's1' }, other]);
+    const batch = await reply('POST', '/products/batch', {
+      items: [
+        { id: 'p1', variants: [{ id: 'v1', sku: 'ANI-1' }] },
+        { id: 'p2', variants: [{ id: 'v2', sku: 'TOP-1' }] },
+      ],
+    });
+    expect(batch.body.products.length).toBe(2);
+    expect(batch.body.products[0].variants).toEqual([{ sku: 'ANI-1', price: 23800, minStock: 2, attributeValueIds: [] }]);
+    const receipt = await reply('POST', '/inventory/receipts');
+    expect(receipt.body).toEqual(jasmine.objectContaining({ supplierId: 's1', items: [{ variantId: 'v1', quantity: 5, unitCost: 9000 }] }));
+    await tick();
+    api.expectOne(`${API}/products/p2/photos`).flush({ message: 'Muy grande' }, { status: 413, statusText: 'x' });
+    expect(await done).toEqual(['No se subió la foto de «Topo» (Muy grande).']);
+  });
+
+  it('si el lote falla, avisa sin intentar nada más', async () => {
+    const done = service.addProducts([input]);
+    await tick();
+    api.expectOne(`${API}/products/batch`).flush({ message: 'SKU ya usado: ANI-1' }, { status: 409, statusText: 'x' });
+    await expectAsync(done).toBeRejected();
+  });
 });

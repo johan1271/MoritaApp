@@ -10,4 +10,8 @@ export interface Settings {
   receiptFormat: ReceiptFormat;
   /** Días para devolver o cambiar; null, sin límite. */
   returnWindowDays: number | null;
+  /** Ganancia sobre el costo para sugerir precios; null, no se sugieren. Llega como texto. */
+  markupPercent: string | number | null;
+  /** El precio sugerido sube al siguiente múltiplo. */
+  priceRounding: number;
 }

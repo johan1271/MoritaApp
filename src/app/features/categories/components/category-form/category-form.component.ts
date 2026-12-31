@@ -1,6 +1,7 @@
-import { Component, OnInit, inject, input, output } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Category } from '@core/models';
+import { codePrefix } from '@core/services/product-suggestions.service';
 import { UI } from '@ui';
 import { CategoryFormData } from '../../models/category-form';
 
@@ -25,16 +26,21 @@ export class CategoryFormComponent implements OnInit {
     name: ['', [Validators.required, Validators.minLength(3)]],
     description: [''],
     active: [true],
+    skuPrefix: ['', [Validators.pattern(/^\s*[A-Za-z0-9]{2,10}\s*$/)]],
+    markupPercent: this.fb.control<number | null>(null, [Validators.max(1000)]),
   });
+  /** El que se usa si no escribe uno. */
+  defaultPrefix = computed(() => codePrefix({ name: this.category()?.name ?? '' }) || 'ANI');
 
   ngOnInit() {
     const c = this.category();
-    if (c) this.form.patchValue({ name: c.name, description: c.description || '', active: c.active });
+    if (c) this.form.patchValue({ name: c.name, description: c.description || '', active: c.active, skuPrefix: c.skuPrefix ?? '', markupPercent: c.markupPercent ?? null });
   }
 
   submit() {
     this.form.markAllAsTouched();
     if (this.form.invalid || this.loading()) return;
-    this.save.emit({ ...this.form.getRawValue(), photo: this.photo });
+    const values = this.form.getRawValue();
+    this.save.emit({ ...values, skuPrefix: values.skuPrefix.trim().toUpperCase(), photo: this.photo });
   }
 }

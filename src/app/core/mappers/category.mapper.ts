@@ -7,6 +7,8 @@ export interface ApiCategory {
   description: string | null;
   imageUrl: string | null;
   isActive: boolean;
+  skuPrefix: string | null;
+  markupPercent: string | null;
 }
 
 export function toCategory(c: ApiCategory): Category {
@@ -16,6 +18,8 @@ export function toCategory(c: ApiCategory): Category {
     description: c.description ?? '',
     imageUrl: c.imageUrl ?? '',
     active: c.isActive,
+    skuPrefix: c.skuPrefix ?? '',
+    markupPercent: c.markupPercent === null ? null : Number(c.markupPercent),
   };
 }
 
@@ -24,5 +28,7 @@ export function fromCategory(c: Partial<Category>) {
     name: c.name,
     description: c.description || null,
     isActive: c.active,
+    skuPrefix: c.skuPrefix || null,
+    markupPercent: c.markupPercent ?? null,
   };
 }

@@ -38,6 +38,7 @@
           @if (canManage()) {
             <td class="actions">
               <ui-button variant="ghost" [icon]="Edit" [ariaLabel]="'Editar ' + product.name" (clicked)="edit.emit(product)" />
+              @if (product.type !== 'service') {<ui-button variant="ghost" [icon]="Duplicate" [ariaLabel]="'Duplicar ' + product.name" (clicked)="duplicate.emit(product)" />}
               <ui-button variant="ghost" [icon]="Deactivate" [ariaLabel]="'Desactivar ' + product.name" (clicked)="delete.emit(product.id!)" />
             </td>
           }
