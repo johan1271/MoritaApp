@@ -5,6 +5,14 @@
       <ui-input placeholder="Cadenas" formControlName="name" />
     </ui-field>
     <ui-field label="Descripción"><ui-input [rows]="3" formControlName="description" /></ui-field>
+    <div class="form-grid">
+      <ui-field label="Inicio del código" hint="Para sugerir códigos como {{ defaultPrefix() }}-014" [control]="form.controls.skuPrefix">
+        <ui-input [placeholder]="defaultPrefix()" [maxlength]="10" formControlName="skuPrefix" />
+      </ui-field>
+      <ui-field label="Ganancia sobre el costo (%)" hint="Vacío: la de Ajustes" [control]="form.controls.markupPercent">
+        <ui-number [max]="1000" formControlName="markupPercent" />
+      </ui-field>
+    </div>
     <h3>Foto</h3>
     <ui-image-selector [previewUrl]="category()?.imageUrl ?? ''" [disabled]="loading()" (fileSelected)="photo = $event" (imageCleared)="photo = null" />
     <ui-checkbox formControlName="active">Activa: se puede usar en productos</ui-checkbox>

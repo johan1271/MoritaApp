@@ -19,6 +19,10 @@ export interface Category {
   description?: string;
   imageUrl?: string;
   active: boolean;
+  /** Con qué empiezan sus códigos: ANI. Vacío: sale del nombre. */
+  skuPrefix?: string;
+  /** Ganancia sobre el costo para sugerir el precio; null, la de la tienda. */
+  markupPercent?: number | null;
 }
 
 // ============================================

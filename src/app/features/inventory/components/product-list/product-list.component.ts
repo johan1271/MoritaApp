@@ -1,5 +1,5 @@
 import { Component, computed, input, output, signal } from '@angular/core';
-import { Ban, SquarePen } from 'lucide-angular';
+import { Ban, Copy, SquarePen } from 'lucide-angular';
 import { Product } from '@core/models';
 import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 import { MoneyPipe } from '@shared/pipes/money.pipe';
@@ -18,6 +18,7 @@ import { UI } from '@ui';
 })
 export class ProductListComponent {
   readonly Edit = SquarePen;
+  readonly Duplicate = Copy;
   readonly Deactivate = Ban;
   readonly pageSize = 10;
 
@@ -25,6 +26,7 @@ export class ProductListComponent {
   canManage = input<boolean>(true);
   emptyText = input<string>('No hay productos.');
   edit = output<Product>();
+  duplicate = output<Product>();
   delete = output<string>();
 
   preview = signal<Product | null>(null);

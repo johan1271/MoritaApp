@@ -16,7 +16,7 @@ Todas las pantallas usan la API; Firebase ya no se usa en el código. Solo queda
 | Vender | De contado o fiado (hasta 6 cuotas, con recargo opcional), con uno o varios medios de pago |
 | Ventas | Historial, anulaciones, devoluciones y cambios |
 | Caja | Apertura, entradas y salidas de efectivo, cierre y diferencias |
-| Productos | Simples, con variantes (color, talla…) o kits; categorías y atributos |
+| Productos | Simples, con variantes (color, talla…) o kits; categorías y atributos. Sugiere código y precio, y permite crear varios a la vez |
 | Clientes | Cupo para fiarles, deuda, cuotas y abonos |
 | Proveedores | Datos de contacto y plazo de pago |
 | Reportes | Ventas y utilidad, más vendidos, cartera e inventario |

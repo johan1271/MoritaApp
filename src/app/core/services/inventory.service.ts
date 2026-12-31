@@ -79,6 +79,40 @@ export class InventoryService {
     }
   }
 
+  /**
+   * Crea varios productos de un solo código: todos o ninguno. Si ya se crearon y algo falla después
+   * (existencias o fotos) no lanza error: devuelve qué quedó pendiente, para no crearlos dos veces.
+   */
+  async addProducts(inputs: ProductInput[]): Promise<string[]> {
+    const { items } = await this.api.post<{ items: ApiProduct[] }>('/products/batch', {
+      products: inputs.map((input) => ({
+        ...this.productBody(input),
+        type: input.type,
+        variants: input.variants.map((v) => this.variantBody(v)),
+      })),
+    });
+    const pending: string[] = [];
+    const bySku = new Map(items.flatMap((p) => p.variants.map((v) => [v.sku, { productId: p.id, variantId: v.id }])));
+    const created = (code: string) => bySku.get(code.toUpperCase())!;
+    try {
+      await this.receive(
+        inputs.flatMap((p) => p.variants).map((v) => ({ ...v, id: created(v.code).variantId })),
+        inputs[0].supplierId,
+      );
+    } catch (error) {
+      pending.push(`No se registraron las existencias (${apiErrorMessage(error, 'error de conexión')}). Agrégalas editando cada producto.`);
+    }
+    for (const { name, photo, variants } of inputs) {
+      if (!photo) continue;
+      try {
+        await this.api.uploadPhoto(`/products/${created(variants[0].code).productId}/photos`, photo);
+      } catch (error) {
+        pending.push(`No se subió la foto de «${name}» (${apiErrorMessage(error, 'error de conexión')}).`);
+      }
+    }
+    return pending;
+  }
+
   /** Envía solo lo que cambió: precio y existencias tienen permisos e historial propios. */
   async updateProduct(current: Product, input: ProductInput): Promise<void> {
     const url = `/products/${current.id}`;
@@ -157,12 +191,16 @@ export class InventoryService {
     return !same(input.components.map(key), current.variants[0].components.map(key));
   }
 
-  private async receive(variants: VariantInput[]) {
+  private async receive(variants: VariantInput[], supplierId = '') {
     const items = variants
       .filter((v) => v.stock > 0)
       .map((v) => ({ variantId: v.id, quantity: v.stock, unitCost: v.cost }));
     if (items.length)
-      await this.api.post('/inventory/receipts', { note: 'Registrado desde la ficha del producto', items });
+      await this.api.post('/inventory/receipts', {
+        note: 'Registrado al crear o editar productos',
+        ...(supplierId && { supplierId }),
+        items,
+      });
   }
 
   /** Sube la nueva y después borra la anterior: si la subida falla, el producto conserva su foto. */

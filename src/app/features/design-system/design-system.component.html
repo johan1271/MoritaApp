@@ -44,6 +44,7 @@
     <div class="row"><ui-checkbox [checked]="true">Marcada</ui-checkbox><ui-checkbox>Sin marcar</ui-checkbox><ui-checkbox [disabled]="true">Desactivada</ui-checkbox></div>
     <ui-search-box [value]="query()" (searchChange)="query.set($event)" />
     <ui-image-selector />
+    <ui-photo-button label="Elegir varias fotos" [multiple]="true" />
   </ui-panel>
 
   <ui-panel heading="Estados y avisos">

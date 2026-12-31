@@ -8,7 +8,7 @@ registerLocaleData(localeEsCo);
 
 const settings: Settings = {
   businessName: 'Morita & Co', taxId: '900', phone: null, address: null,
-  receiptFooter: '<b>Gracias</b>', receiptFormat: 'ticket', returnWindowDays: 8,
+  receiptFooter: '<b>Gracias</b>', receiptFormat: 'ticket', returnWindowDays: 8, markupPercent: null, priceRounding: 100,
 };
 const sale = {
   number: 'VTA-1', status: 'completed', sellerName: 'Ana', customerName: null, soldAt: '2026-12-24T15:00:00Z',

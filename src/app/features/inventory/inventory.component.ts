@@ -1,4 +1,5 @@
 import { Component, inject, signal, computed } from '@angular/core';
+import { Router } from '@angular/router';
 import { InventoryService, ProductInput } from '@core/services/inventory.service';
 import { CategoryService } from '@core/services/category.service';
 import { AuthService } from '@core/services/auth.service';
@@ -13,7 +14,7 @@ import { MoneyPipe } from '@shared/pipes/money.pipe';
 import { ProductListComponent } from './components/product-list/product-list.component';
 import { ProductFormComponent } from './components/product-form/product-form.component';
 import { Option, UI } from '@ui';
-import { Plus } from 'lucide-angular';
+import { Rows3, Plus } from 'lucide-angular';
 
 @Component({
   selector: 'app-inventory',
@@ -24,7 +25,9 @@ import { Plus } from 'lucide-angular';
 export class InventoryComponent {
   // Icons
   readonly Plus = Plus;
+  readonly Several = Rows3;
 
+  readonly router = inject(Router);
   private inventoryService = inject(InventoryService);
   private categoryService = inject(CategoryService);
   private authService = inject(AuthService);
@@ -42,6 +45,7 @@ export class InventoryComponent {
   showForm = signal(false);
   saving = signal(false);
   selectedProduct = signal<Product | null>(null);
+  copyOf = signal<Product | null>(null);
   errorMessage = signal('');
   searchTerm = signal('');
   selectedCategoryFilter = signal<string>('all');
@@ -140,8 +144,10 @@ export class InventoryComponent {
     this.attributes.set(attributes);
   }
 
-  onNewProduct() {
+  /** En blanco, o a partir de otro. */
+  onNewProduct(copyOf: Product | null = null) {
     this.errorMessage.set('');
+    this.copyOf.set(copyOf);
     this.selectedProduct.set(null);
     this.showForm.set(true);
   }

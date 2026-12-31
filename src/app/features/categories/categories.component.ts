@@ -121,7 +121,9 @@ export class CategoriesComponent {
       const categoryData: Partial<Category> = {
         name: formData.name,
         description: formData.description || '',
-        active: formData.active
+        active: formData.active,
+        skuPrefix: formData.skuPrefix,
+        markupPercent: formData.markupPercent
       };
 
       const editing = this.editingCategory();

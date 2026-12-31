@@ -33,6 +33,16 @@ import { UI } from '@ui';
             </ui-field>
           </div>
         </ui-panel>
+        <ui-panel heading="Precios" hint="Para sugerir el precio al escribir el costo de un producto. Siempre se puede cambiar.">
+          <div class="form-grid">
+            <ui-field label="Ganancia sobre el costo (%)" hint="100 es vender al doble. Vacío: no sugerir. Cada categoría puede tener la suya" [control]="form.controls.markupPercent">
+              <ui-number [max]="1000" placeholder="Sin sugerencia" formControlName="markupPercent" />
+            </ui-field>
+            <ui-field label="Redondear hacia arriba">
+              <ui-select formControlName="priceRounding" [options]="roundings" />
+            </ui-field>
+          </div>
+        </ui-panel>
         <ui-panel heading="Devoluciones y cambios">
           <div class="form-grid">
             <ui-field label="Plazo en días" hint="Desde la venta. Vacío: sin límite" [control]="form.controls.returnWindowDays">
@@ -54,6 +64,13 @@ export class SettingsComponent {
     { value: 'letter', label: 'Hoja carta' },
   ];
 
+  readonly roundings = [
+    { value: 1, label: 'Al peso' },
+    { value: 100, label: 'A la centena: $ 23.800' },
+    { value: 500, label: 'De 500 en 500: $ 24.000' },
+    { value: 1000, label: 'Al millar: $ 24.000' },
+  ];
+
   loaded = signal(false);
   saving = signal(false);
   saved = signal(false);
@@ -65,6 +82,8 @@ export class SettingsComponent {
     address: this.fb.control<string | null>(null, Validators.maxLength(200)),
     receiptFooter: this.fb.control<string | null>(null, Validators.maxLength(500)),
     receiptFormat: this.fb.control<ReceiptFormat>('ticket'),
+    markupPercent: this.fb.control<number | null>(null, Validators.max(1000)),
+    priceRounding: this.fb.control(100),
     returnWindowDays: this.fb.control<number | null>(null, [Validators.min(1), Validators.max(3650), Validators.pattern(/^\d+$/)]),
   });
 
@@ -72,7 +91,7 @@ export class SettingsComponent {
     this.service
       .load()
       .then((settings) => {
-        this.form.reset(settings);
+        this.form.reset({ ...settings, markupPercent: settings.markupPercent === null ? null : Number(settings.markupPercent) });
         this.loaded.set(true);
       })
       .catch((error) => this.error.set(apiErrorMessage(error, 'No se pudieron cargar los ajustes')));

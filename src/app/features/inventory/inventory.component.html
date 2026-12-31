@@ -1,6 +1,9 @@
 <ui-page heading="Productos">
   @if (canManage()) {
-    <ui-button pageActions label="Agregar producto" [icon]="Plus" (clicked)="onNewProduct()" />
+    <div class="row" pageActions>
+      <ui-button variant="secondary" label="Agregar varios" [icon]="Several" (clicked)="router.navigate(['/inventory/bulk'])" />
+      <ui-button label="Agregar producto" [icon]="Plus" (clicked)="onNewProduct()" />
+    </div>
   }
 
   <app-catalog-tabs />
@@ -31,6 +34,7 @@
       [products]="filteredProducts()"
       [canManage]="canManage()"
       [emptyText]="filtering() ? 'Ningún producto coincide.' : 'Todavía no hay productos. Agrega el primero para empezar a vender.'"
+      (duplicate)="onNewProduct($event)"
       (edit)="onEditProduct($event)"
       (delete)="onDeleteProduct($event)"
     />
@@ -42,6 +46,7 @@
     [saving]="saving()"
     [error]="errorMessage()"
     [product]="selectedProduct()"
+    [copyOf]="copyOf()"
     [categories]="categories()"
     [suppliers]="suppliers()"
     [attributes]="attributes()"
